@@ -1,0 +1,119 @@
+<view class="page-shell home-page">
+  <!-- 顶部道号、境界与资源栏 -->
+  <view class="hero-header card">
+    <view class="hero-top">
+      <view class="realm-block">
+        <text class="dao-title">{{profile.daoName}}</text>
+        <view class="tag tag-jade realm-tag">{{realm.name}}</view>
+      </view>
+      <view
+        class="sign-btn {{signedToday ? 'signed' : ''}}"
+        bindtap="onSignIn"
+      >
+        {{signedToday ? '今日已签' : '领俸禄 +灵石'}}
+      </view>
+    </view>
+
+    <view class="resource-row">
+      <view class="res-pill">
+        <text class="res-label">灵石</text>
+        <text class="res-val text-gold">{{profile.spiritStones}}</text>
+      </view>
+      <view class="res-pill">
+        <text class="res-label">星辉</text>
+        <text class="res-val text-jade">{{profile.starShards}}</text>
+      </view>
+      <view class="res-pill">
+        <text class="res-label">出战护法</text>
+        <text class="res-val">{{captainName}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 每日天劫快捷横幅 -->
+  <view class="daily-banner card-gold" bindtap="onGoDaily" wx:if="{{dailyPreview}}">
+    <view class="daily-left">
+      <view class="daily-badge">每日天劫 #{{dailyPreview.dayNumber}}</view>
+      <text class="daily-title">讨伐 · {{dailyPreview.bossName}}</text>
+      <text class="daily-sub">{{dailyPreview.twistIcon}} 今日天象：{{dailyPreview.twistName}}</text>
+    </view>
+    <view class="daily-right">
+      <text class="daily-score-label">{{dailyPreview.rankedUsed ? '今日最高分' : '今日排位未战'}}</text>
+      <text class="daily-score text-gold" wx:if="{{dailyPreview.bestScore > 0}}">{{dailyPreview.bestScore}}</text>
+      <view class="daily-go">前往渡劫 →</view>
+    </view>
+  </view>
+
+  <!-- 章节切换标签 -->
+  <view class="section-head">
+    <text class="section-title">主线历练（已通关 {{clearedCount}}/15）</text>
+  </view>
+  <view class="chapter-tabs">
+    <view
+      wx:for="{{chapters}}"
+      wx:key="id"
+      class="chapter-tab {{selectedChapter === item.id ? 'active' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="onSelectChapter"
+    >
+      第{{item.id}}章
+    </view>
+  </view>
+
+  <view class="chapter-desc card">
+    <text class="chapter-name">{{currentChapterInfo.name}}</text>
+    <text class="chapter-sub text-muted">{{currentChapterInfo.subtitle}}</text>
+    <text class="chapter-boss-tip text-crimson">✦ {{currentChapterInfo.bossMechanicDesc}}</text>
+  </view>
+
+  <!-- 关卡列表 -->
+  <view class="stage-list">
+    <view
+      wx:for="{{stageList}}"
+      wx:key="id"
+      class="stage-card card {{item.isBossStage ? 'boss-card' : ''}} {{!item.unlocked ? 'locked' : ''}}"
+      data-id="{{item.id}}"
+      data-unlocked="{{item.unlocked}}"
+      bindtap="onStartStage"
+    >
+      <view class="stage-main">
+        <view class="stage-title-row">
+          <text class="stage-num">第 {{item.id}} 关</text>
+          <text class="stage-name">{{item.name}}</text>
+          <view class="tag tag-crimson" wx:if="{{item.isBossStage}}">妖王</view>
+        </view>
+        <view class="stage-meta">
+          <text class="text-muted">波次 {{item.waves.length}} · 奖励 {{item.rewardStones}} 灵石</text>
+          <text class="hazard-text" wx:if="{{item.hazardLabel}}">✦ {{item.hazardLabel}}</text>
+        </view>
+      </view>
+
+      <view class="stage-action">
+        <view class="stars-row" wx:if="{{item.stars > 0}}">
+          <text class="star {{item.stars >= 1 ? 'lit' : ''}}">★</text>
+          <text class="star {{item.stars >= 2 ? 'lit' : ''}}">★</text>
+          <text class="star {{item.stars >= 3 ? 'lit' : ''}}">★</text>
+        </view>
+        <view class="play-chip {{item.unlocked ? '' : 'locked-chip'}}">
+          {{item.unlocked ? '挑战' : '未解锁'}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部导航栏 -->
+  <view class="bottom-nav">
+    <view class="nav-item active">
+      <text class="nav-icon">⛩️</text>
+      <text>大殿</text>
+    </view>
+    <view class="nav-item" bindtap="onGoUpgrade">
+      <text class="nav-icon">☯️</text>
+      <text>修炼</text>
+    </view>
+    <view class="nav-item" bindtap="onGoDaily">
+      <text class="nav-icon">⚡</text>
+      <text>天劫</text>
+    </view>
+  </view>
+</view>

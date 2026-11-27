@@ -1,0 +1,15 @@
+{
+  "name": "spirit-peg-miniprogram",
+  "version": "1.0.0",
+  "description": "聚灵弹阵 - 国风修仙弹珠自走棋微信小程序（含一键配置与 miniprogram-ci 自动上传）",
+  "private": true,
+  "scripts": {
+    "test": "node tests/verify_engine.js",
+    "configure": "node scripts/configure.js",
+    "preview": "node scripts/ci-upload.js --mode=preview",
+    "upload": "node scripts/ci-upload.js --mode=upload"
+  },
+  "devDependencies": {
+    "miniprogram-ci": "^2.0.10"
+  }
+}

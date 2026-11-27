@@ -1,0 +1,17 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/battle/battle",
+    "pages/upgrade/upgrade",
+    "pages/daily/daily"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#0d1b2a",
+    "navigationBarTitleText": "聚灵弹阵",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#0d1b2a"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

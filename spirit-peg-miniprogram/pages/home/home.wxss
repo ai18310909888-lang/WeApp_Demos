@@ -1,0 +1,268 @@
+.home-page {
+  padding: 24rpx 24rpx calc(150rpx + env(safe-area-inset-bottom));
+}
+
+.hero-header {
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18rpx;
+}
+
+.realm-block {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.dao-title {
+  font-size: 34rpx;
+  font-weight: 800;
+  color: #f7fafc;
+}
+
+.sign-btn {
+  padding: 10rpx 20rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #d69e2e, #f6ad55);
+  color: #1f1404;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.sign-btn.signed {
+  background: rgba(148, 163, 184, 0.2);
+  color: #94a3b8;
+}
+
+.resource-row {
+  display: flex;
+  gap: 14rpx;
+}
+
+.res-pill {
+  flex: 1;
+  background: rgba(8, 18, 28, 0.7);
+  border: 1rpx solid rgba(94, 234, 212, 0.16);
+  border-radius: 14rpx;
+  padding: 12rpx 16rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.res-label {
+  font-size: 20rpx;
+  color: #94a3b8;
+  margin-bottom: 4rpx;
+}
+
+.res-val {
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.daily-banner {
+  padding: 24rpx;
+  margin-bottom: 26rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.daily-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.daily-badge {
+  font-size: 20rpx;
+  color: #fbd38d;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+}
+
+.daily-title {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #fffaf0;
+}
+
+.daily-sub {
+  font-size: 22rpx;
+  color: #cbd5e0;
+}
+
+.daily-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6rpx;
+}
+
+.daily-score-label {
+  font-size: 20rpx;
+  color: #cbd5e0;
+}
+
+.daily-score {
+  font-size: 32rpx;
+  font-weight: 800;
+}
+
+.daily-go {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #1f1404;
+  background: #fbd38d;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+}
+
+.section-head {
+  margin-bottom: 14rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.chapter-tabs {
+  display: flex;
+  gap: 14rpx;
+  margin-bottom: 16rpx;
+}
+
+.chapter-tab {
+  flex: 1;
+  text-align: center;
+  padding: 14rpx 0;
+  border-radius: 14rpx;
+  background: rgba(19, 36, 54, 0.7);
+  border: 2rpx solid rgba(148, 163, 184, 0.18);
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.chapter-tab.active {
+  background: rgba(56, 178, 172, 0.22);
+  border-color: #5eead4;
+  color: #81e6d9;
+}
+
+.chapter-desc {
+  padding: 18rpx 22rpx;
+  margin-bottom: 18rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.chapter-name {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #f7fafc;
+}
+
+.chapter-sub, .chapter-boss-tip {
+  font-size: 22rpx;
+}
+
+.stage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.stage-card {
+  padding: 20rpx 22rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.boss-card {
+  border-color: rgba(252, 129, 129, 0.5);
+  background: linear-gradient(135deg, rgba(56, 22, 34, 0.9), rgba(19, 36, 54, 0.92));
+}
+
+.stage-card.locked {
+  opacity: 0.52;
+}
+
+.stage-main {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.stage-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.stage-num {
+  font-size: 24rpx;
+  color: #81e6d9;
+  font-weight: 700;
+}
+
+.stage-name {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #f7fafc;
+}
+
+.stage-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  font-size: 22rpx;
+}
+
+.hazard-text {
+  color: #d6bcfa;
+}
+
+.stage-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8rpx;
+}
+
+.stars-row {
+  display: flex;
+  gap: 4rpx;
+}
+
+.star {
+  font-size: 24rpx;
+  color: #4a5568;
+}
+
+.star.lit {
+  color: #fbd38d;
+}
+
+.play-chip {
+  padding: 8rpx 22rpx;
+  border-radius: 999rpx;
+  background: #38b2ac;
+  color: #071921;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.locked-chip {
+  background: rgba(113, 128, 150, 0.35);
+  color: #a0aec0;
+}

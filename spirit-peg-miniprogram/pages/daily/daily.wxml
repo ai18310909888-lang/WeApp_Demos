@@ -1,0 +1,121 @@
+<view class="page-shell daily-page" wx:if="{{daily}}">
+  <!-- 顶部每日天劫主海报卡 -->
+  <view class="daily-hero card-gold">
+    <view class="hero-row">
+      <view class="tag tag-gold">每日天劫 #{{daily.dayNumber}}</view>
+      <text class="date-txt">{{daily.dateKey}} · 全服同题公平对决</text>
+    </view>
+    <text class="boss-title">今日妖王：{{daily.bossName}}</text>
+    <view class="twist-box">
+      <text class="twist-name">{{daily.twist.icon}} 天象词条：{{daily.twist.name}}</text>
+      <text class="twist-desc">{{daily.twist.desc}}</text>
+    </view>
+
+    <!-- 今日灵泉倍率一览 -->
+    <view class="cups-preview">
+      <text class="sub-label">今日阵盘：{{daily.boardName}}</text>
+      <view class="cups-row">
+        <view
+          wx:for="{{daily.cups}}"
+          wx:key="index"
+          class="cup-pill {{item >= 10 ? 'high' : ''}}"
+        >{{item}}×</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 今日固定资源一览（符箓 / 灵珠 / 护法） -->
+  <view class="intel-card card">
+    <view class="intel-section">
+      <text class="intel-label">今日赐予符箓（3枚）</text>
+      <view class="intel-chips">
+        <view wx:for="{{pinCards}}" wx:key="key" class="pin-tag" style="border-color: {{item.color}}; color: {{item.color}};">
+          {{item.shortName}} · {{item.name}}
+        </view>
+      </view>
+    </view>
+
+    <view class="intel-section">
+      <text class="intel-label">今日 8 颗灵珠</text>
+      <view class="ball-row">
+        <view wx:for="{{ballCards}}" wx:key="key" class="ball-mini" style="background: {{item.color}};">
+          {{item.shortName}}
+        </view>
+      </view>
+    </view>
+
+    <view class="intel-section">
+      <text class="intel-label">护法三选一</text>
+      <view class="cap-list">
+        <view wx:for="{{captainCards}}" wx:key="id" class="cap-chip">
+          <text class="cap-chip-name" style="color: {{item.color}};">{{item.name}}</text>
+          <text class="cap-chip-desc text-muted">{{item.passiveDesc}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作按钮：先练后打，每日一次正式排位 -->
+  <view class="action-bar">
+    <view class="btn-ghost action-half" bindtap="onStartPractice">
+      <text class="act-main">演武练习</text>
+      <text class="act-sub">无限试摆法</text>
+    </view>
+    <view
+      class="btn-gold action-half {{record.rankedUsed ? 'btn-disabled' : ''}}"
+      bindtap="onStartRanked"
+    >
+      <text class="act-main">{{record.rankedUsed ? '今日已排位' : '正式渡劫'}}</text>
+      <text class="act-sub">{{record.rankedUsed ? ('最高排位分 ' + record.rankedScore) : ('剩余 ' + (record.maxRankedAttempts - record.rankedAttempts) + ' 次 + 灵石奖')}}</text>
+    </view>
+  </view>
+
+  <view
+    class="ad-extra-rank-btn"
+    wx:if="{{record.rankedUsed && !record.adExtraUsed}}"
+    bindtap="onWatchAdExtraRank"
+  >
+    🎬 观看激励视频 · 解锁额外 +1 次正式渡劫排位（每日限 1 次）
+  </view>
+
+  <button class="share-banner btn-primary" open-type="share" wx:if="{{record.bestScore > 0}}">
+    转发我的 {{record.bestScore}} 分战报给微信好友挑战 →
+  </button>
+
+  <!-- 今日仙友排行榜 -->
+  <view class="rank-card card">
+    <view class="rank-head">
+      <text class="rank-title">今日仙友榜</text>
+      <text class="text-jade rank-self" wx:if="{{selfRank > 0}}">当前第 {{selfRank}} 名</text>
+    </view>
+    <view class="rank-list">
+      <view
+        wx:for="{{leaderboard}}"
+        wx:key="index"
+        class="rank-row {{item.isSelf ? 'self-row' : ''}}"
+      >
+        <view class="rank-left">
+          <text class="rank-no {{index < 3 ? 'top3' : ''}}">{{index + 1}}</text>
+          <text class="rank-name">{{item.name}}</text>
+        </view>
+        <text class="rank-score text-gold">{{item.score}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部导航栏 -->
+  <view class="bottom-nav">
+    <view class="nav-item" bindtap="onGoHome">
+      <text class="nav-icon">⛩️</text>
+      <text>大殿</text>
+    </view>
+    <view class="nav-item" bindtap="onGoUpgrade">
+      <text class="nav-icon">☯️</text>
+      <text>修炼</text>
+    </view>
+    <view class="nav-item active">
+      <text class="nav-icon">⚡</text>
+      <text>天劫</text>
+    </view>
+  </view>
+</view>

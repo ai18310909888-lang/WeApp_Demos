@@ -1,0 +1,277 @@
+.daily-page {
+  padding: 24rpx 24rpx calc(150rpx + env(safe-area-inset-bottom));
+}
+
+.daily-hero {
+  padding: 24rpx;
+  margin-bottom: 18rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.hero-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.date-txt {
+  font-size: 22rpx;
+  color: #cbd5e0;
+}
+
+.boss-title {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #fffaf0;
+}
+
+.twist-box {
+  padding: 16rpx 18rpx;
+  border-radius: 14rpx;
+  background: rgba(8, 18, 28, 0.7);
+  border: 1rpx solid rgba(246, 173, 85, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+
+.twist-name {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #fbd38d;
+}
+
+.twist-desc {
+  font-size: 23rpx;
+  color: #e2e8f0;
+  line-height: 1.45;
+}
+
+.cups-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.sub-label {
+  font-size: 22rpx;
+  color: #cbd5e0;
+}
+
+.cups-row {
+  display: flex;
+  gap: 8rpx;
+}
+
+.cup-pill {
+  flex: 1;
+  text-align: center;
+  padding: 8rpx 0;
+  border-radius: 10rpx;
+  background: rgba(13, 27, 42, 0.8);
+  border: 1rpx solid rgba(94, 234, 212, 0.25);
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #81e6d9;
+}
+
+.cup-pill.high {
+  border-color: #fbd38d;
+  color: #fbd38d;
+  background: rgba(214, 158, 46, 0.2);
+}
+
+.intel-card {
+  padding: 22rpx;
+  margin-bottom: 18rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+}
+
+.intel-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.intel-label {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #cbd5e0;
+}
+
+.intel-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.pin-tag {
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  border: 2rpx solid;
+  background: rgba(8, 18, 28, 0.72);
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.ball-row {
+  display: flex;
+  gap: 10rpx;
+}
+
+.ball-mini {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22rpx;
+  font-weight: 800;
+  color: #071921;
+  border: 2rpx solid rgba(255, 255, 255, 0.6);
+}
+
+.cap-list {
+  display: flex;
+  gap: 10rpx;
+}
+
+.cap-chip {
+  flex: 1;
+  padding: 12rpx;
+  border-radius: 12rpx;
+  background: rgba(8, 18, 28, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.cap-chip-name {
+  font-size: 23rpx;
+  font-weight: 700;
+}
+
+.cap-chip-desc {
+  font-size: 19rpx;
+}
+
+.action-bar {
+  display: flex;
+  gap: 14rpx;
+  margin-bottom: 16rpx;
+}
+
+.action-half {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rpx;
+  padding: 18rpx 16rpx;
+}
+
+.act-main {
+  font-size: 30rpx;
+  font-weight: 800;
+}
+
+.act-sub {
+  font-size: 20rpx;
+  opacity: 0.82;
+}
+
+.share-banner {
+  width: 100%;
+  margin-bottom: 18rpx;
+  font-size: 26rpx;
+  line-height: 1.4;
+}
+
+.share-banner::after {
+  border: none;
+}
+
+.rank-card {
+  padding: 22rpx;
+}
+
+.rank-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14rpx;
+}
+
+.rank-title {
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.rank-self {
+  font-size: 23rpx;
+  font-weight: 700;
+}
+
+.rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.rank-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14rpx 16rpx;
+  border-radius: 12rpx;
+  background: rgba(8, 18, 28, 0.65);
+}
+
+.self-row {
+  background: rgba(56, 178, 172, 0.2);
+  border: 1rpx solid rgba(94, 234, 212, 0.5);
+}
+
+.rank-left {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.rank-no {
+  width: 40rpx;
+  text-align: center;
+  font-weight: 800;
+  color: #94a3b8;
+}
+
+.rank-no.top3 {
+  color: #fbd38d;
+}
+
+.rank-name {
+  font-size: 25rpx;
+  font-weight: 600;
+}
+
+.rank-score {
+  font-size: 26rpx;
+  font-weight: 800;
+}
+
+.ad-extra-rank-btn {
+  margin-bottom: 16rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 14rpx;
+  text-align: center;
+  background: linear-gradient(135deg, rgba(214, 158, 46, 0.25), rgba(159, 122, 234, 0.25));
+  border: 2rpx solid rgba(251, 211, 141, 0.65);
+  color: #fbd38d;
+  font-size: 24rpx;
+  font-weight: 700;
+}

@@ -1,0 +1,196 @@
+<view class="battle-page">
+  <!-- 顶部精简状态栏 -->
+  <view class="battle-hud" wx:if="{{ui}}">
+    <view class="hud-left">
+      <text class="hud-title">{{ui.title}}</text>
+      <view class="hud-tags">
+        <text class="hud-chip">波次 {{ui.roundText}}</text>
+        <text class="hud-chip" wx:if="{{ui.mode === 'practice'}}">演武练习</text>
+        <text class="hud-chip chip-gold" wx:if="{{ui.mode === 'daily'}}">正式排位</text>
+        <text class="hud-chip chip-purple" wx:if="{{ui.challengeInfo}}">挑战好友 {{ui.challengeInfo.friendScore}}分</text>
+      </view>
+    </view>
+    <view class="hud-right">
+      <text class="timer-pill" wx:if="{{ui.phase === 'FIGHTING' || ui.phase === 'DROPPING'}}">{{ui.timeLeft}}s</text>
+      <view class="speed-btn" bindtap="onToggleSpeed">{{ui.speedMultiplier}}×</view>
+    </view>
+  </view>
+
+  <!-- 核心 Canvas 2D 画布（上方战场 + 下方八卦聚灵盘） -->
+  <view class="canvas-wrap">
+    <canvas
+      type="2d"
+      id="gameCanvas"
+      class="game-canvas"
+      bindtap="onCanvasTap"
+    ></canvas>
+  </view>
+
+  <!-- 底部操作台：布阵阶段 -->
+  <view class="control-dock" wx:if="{{ui && ui.phase === 'PREPARE'}}">
+    <!-- 灵珠队列预览 + 主线看广告加符箓 -->
+    <view class="ball-queue-row">
+      <text class="dock-label">本轮灵珠</text>
+      <view class="ball-dots">
+        <view
+          wx:for="{{ui.ballSummary}}"
+          wx:key="index"
+          class="ball-dot"
+          style="background: {{item.color}};"
+        >{{item.shortName}}</view>
+      </view>
+      <view
+        class="ad-pin-chip"
+        wx:if="{{ui.canClaimAdPin}}"
+        bindtap="onWatchAdExtraPin"
+      >🎬 +1聚灵阵</view>
+    </view>
+
+    <!-- 每日天劫：护法 3 选 1 -->
+    <view class="captain-pick-row" wx:if="{{ui.availableCaptains.length > 1}}">
+      <view
+        wx:for="{{ui.availableCaptains}}"
+        wx:key="id"
+        class="cap-mini {{ui.selectedCaptainId === item.id ? 'selected' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onSelectCaptain"
+      >
+        <text class="cap-mini-name">{{item.name}}</text>
+        <text class="cap-mini-desc">{{item.passiveDesc}}</text>
+      </view>
+    </view>
+
+    <!-- 手牌符箓 + 开启聚灵按钮 -->
+    <view class="pins-and-drop">
+      <view class="hand-pins">
+        <view
+          wx:for="{{ui.handPins}}"
+          wx:key="slotIndex"
+          class="pin-slot {{item.selected ? 'selected' : ''}} {{item.placed ? 'placed' : ''}}"
+          data-index="{{item.slotIndex}}"
+          bindtap="onSelectHandPin"
+        >
+          <view class="pin-circle" style="border-color: {{item.color}}; color: {{item.color}};">
+            {{item.shortName}}
+          </view>
+          <text class="pin-name">{{item.placed ? '已放' : item.name}}</text>
+        </view>
+      </view>
+
+      <view class="btn-gold drop-btn" bindtap="onStartDrop">
+        <text class="drop-main">开启聚灵</text>
+        <text class="drop-sub">已摆 {{ui.placedCount}}/{{ui.totalPinCount}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部操作台：落球与激战阶段（护法本命神通释放） -->
+  <view class="control-dock combat-dock" wx:if="{{ui && (ui.phase === 'DROPPING' || ui.phase === 'FIGHTING')}}">
+    <view class="combat-tip" wx:if="{{ui.hasBossWarning}}">
+      ⚠️ 妖王蓄力中！速点战场红色阵圈触发【御风闪避】！
+    </view>
+    <view class="combat-tip muted" wx:else>
+      {{ui.phase === 'DROPPING' ? '灵珠入盘聚兵中...' : '全军激战中，蓄满灵力可施展护法神通'}}
+    </view>
+
+    <view
+      class="skill-bar {{ui.skillReady ? 'ready' : ''}}"
+      bindtap="onTriggerSkill"
+    >
+      <view class="skill-fill" style="width: {{ui.energy}}%;"></view>
+      <view class="skill-content">
+        <text class="skill-title">{{ui.captainName}} · {{ui.captainActiveName}}</text>
+        <text class="skill-status">{{ui.skillReady ? '点击释放神通！' : ('蓄能 ' + ui.energy + '%')}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 顿悟三选一弹窗（多轮主线肉鸽强化） -->
+  <view class="modal-mask" wx:if="{{ui && ui.phase === 'PERK_SELECT'}}">
+    <view class="modal-box card-gold">
+      <text class="modal-title">✦ 战间顿悟 · 三选一 ✦</text>
+      <text class="modal-sub">择一道机缘，迎战下一波妖兽！</text>
+      <view class="perk-list">
+        <view
+          wx:for="{{ui.perkChoices}}"
+          wx:key="id"
+          class="perk-card card"
+          data-id="{{item.id}}"
+          bindtap="onChoosePerk"
+        >
+          <view class="perk-head">
+            <text class="perk-name">{{item.name}}</text>
+            <view class="tag tag-jade">{{item.tag}}</view>
+          </view>
+          <text class="perk-desc text-muted">{{item.desc}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 结算弹窗 -->
+  <view class="modal-mask" wx:if="{{summary}}">
+    <view class="modal-box card">
+      <text class="result-badge {{summary.victory ? 'win' : 'lose'}}">
+        {{summary.victory ? '大获全胜' : (summary.mode === 'campaign' ? '惜败撤退' : '渡劫结算')}}
+      </text>
+
+      <view class="result-stars" wx:if="{{summary.mode === 'campaign' && summary.victory}}">
+        <text class="big-star {{summary.stars >= 1 ? 'lit' : ''}}">★</text>
+        <text class="big-star {{summary.stars >= 2 ? 'lit' : ''}}">★</text>
+        <text class="big-star {{summary.stars >= 3 ? 'lit' : ''}}">★</text>
+      </view>
+
+      <view class="score-box" wx:if="{{summary.mode !== 'campaign'}}">
+        <text class="score-label">本局天劫积分</text>
+        <text class="score-num text-gold">{{summary.score}}</text>
+        <text class="challenge-diff" wx:if="{{summary.friendScore > 0}}">
+          {{summary.score >= summary.friendScore ? '🎉 已超越好友战绩！' : ('距离好友还差 ' + (summary.friendScore - summary.score) + ' 分')}}
+        </text>
+      </view>
+
+      <view class="stats-grid">
+        <view class="stat-cell">
+          <text class="stat-k">召唤修士</text>
+          <text class="stat-v text-jade">{{summary.summonedTotal}}</text>
+        </view>
+        <view class="stat-cell">
+          <text class="stat-k">最高灵泉</text>
+          <text class="stat-v text-gold">{{summary.maxCupHit}}×</text>
+        </view>
+        <view class="stat-cell">
+          <text class="stat-k">总计输出</text>
+          <text class="stat-v">{{summary.totalDamage}}</text>
+        </view>
+      </view>
+
+      <view class="reward-strip" wx:if="{{rewardInfo && (rewardInfo.stones > 0 || rewardInfo.shards > 0)}}">
+        <text class="text-gold">获得灵石 +{{rewardInfo.stones}}</text>
+        <text class="text-jade" wx:if="{{rewardInfo.shards > 0}}"> · 星辉 +{{rewardInfo.shards}}</text>
+      </view>
+
+      <view
+        class="ad-double-btn {{rewardDoubled ? 'claimed' : ''}}"
+        wx:if="{{rewardInfo && rewardInfo.stones > 0}}"
+        bindtap="onWatchAdDoubleReward"
+      >
+        {{rewardDoubled ? '✓ 灵石已双倍领取' : ('🎬 看视频灵石翻倍（再领 +' + rewardInfo.stones + ' 灵石）')}}
+      </view>
+
+      <view class="modal-actions">
+        <view class="btn-ghost action-btn" bindtap="onBackHome">返回大殿</view>
+        <view class="btn-primary action-btn" bindtap="onReplay">再来一局</view>
+        <view
+          class="btn-gold action-btn"
+          wx:if="{{summary.mode === 'campaign' && summary.victory && summary.stageId < 15}}"
+          bindtap="onNextStage"
+        >下一关</view>
+        <button
+          class="btn-gold action-btn share-btn"
+          open-type="share"
+          wx:if="{{summary.mode !== 'campaign'}}"
+        >晒战绩</button>
+      </view>
+    </view>
+  </view>
+</view>

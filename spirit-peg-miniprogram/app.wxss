@@ -1,0 +1,158 @@
+/**
+ * 聚灵弹阵 - 国风修仙全局样式
+ * 主题色：深墨青(#0d1b2a) + 古玉青(#38b2ac) + 鎏金(#f6ad55) + 朱砂红(#fc8181)
+ */
+page {
+  background-color: #0d1b2a;
+  color: #edf2f7;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  font-size: 28rpx;
+  box-sizing: border-box;
+  min-height: 100vh;
+}
+
+view, text, scroll-view, button {
+  box-sizing: border-box;
+}
+
+.page-shell {
+  min-height: 100vh;
+  background: radial-gradient(circle at 50% 0%, #1b364d 0%, #0d1b2a 60%, #08121c 100%);
+  padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
+}
+
+.card {
+  background: rgba(19, 36, 54, 0.9);
+  border: 2rpx solid rgba(94, 234, 212, 0.22);
+  border-radius: 20rpx;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.35);
+}
+
+.card-gold {
+  background: linear-gradient(135deg, rgba(44, 34, 20, 0.92), rgba(22, 34, 50, 0.94));
+  border: 2rpx solid rgba(246, 173, 85, 0.48);
+  border-radius: 20rpx;
+  box-shadow: 0 8rpx 28rpx rgba(246, 173, 85, 0.14);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.tag-jade {
+  background: rgba(56, 178, 172, 0.2);
+  color: #81e6d9;
+  border: 1rpx solid rgba(129, 230, 217, 0.45);
+}
+
+.tag-gold {
+  background: rgba(246, 173, 85, 0.2);
+  color: #fbd38d;
+  border: 1rpx solid rgba(251, 211, 141, 0.45);
+}
+
+.tag-crimson {
+  background: rgba(245, 101, 101, 0.2);
+  color: #feb2b2;
+  border: 1rpx solid rgba(254, 178, 178, 0.45);
+}
+
+.tag-purple {
+  background: rgba(159, 122, 234, 0.22);
+  color: #d6bcfa;
+  border: 1rpx solid rgba(214, 188, 250, 0.45);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #2c9c95 0%, #38b2ac 50%, #4fd1c5 100%);
+  color: #071921;
+  font-weight: 700;
+  border-radius: 16rpx;
+  border: none;
+  padding: 18rpx 32rpx;
+  text-align: center;
+  box-shadow: 0 6rpx 18rpx rgba(56, 178, 172, 0.35);
+}
+
+.btn-primary:active {
+  opacity: 0.85;
+  transform: scale(0.98);
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #d69e2e 0%, #f6ad55 55%, #fbd38d 100%);
+  color: #1f1404;
+  font-weight: 700;
+  border-radius: 16rpx;
+  border: none;
+  padding: 18rpx 32rpx;
+  text-align: center;
+  box-shadow: 0 6rpx 20rpx rgba(246, 173, 85, 0.38);
+}
+
+.btn-gold:active {
+  opacity: 0.85;
+  transform: scale(0.98);
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e0;
+  border: 2rpx solid rgba(203, 213, 224, 0.25);
+  border-radius: 16rpx;
+  padding: 16rpx 28rpx;
+  text-align: center;
+  font-weight: 600;
+}
+
+.btn-disabled {
+  background: rgba(113, 128, 150, 0.25) !important;
+  color: #718096 !important;
+  box-shadow: none !important;
+}
+
+/* 底部自定义国风导航栏 */
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  display: flex;
+  background: rgba(9, 20, 32, 0.96);
+  border-top: 2rpx solid rgba(94, 234, 212, 0.22);
+  padding: 12rpx 24rpx calc(14rpx + env(safe-area-inset-bottom));
+  backdrop-filter: blur(12px);
+}
+
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6rpx 0;
+  color: #718096;
+  font-size: 22rpx;
+}
+
+.nav-item.active {
+  color: #5eead4;
+  font-weight: 700;
+}
+
+.nav-icon {
+  font-size: 36rpx;
+  line-height: 1.1;
+  margin-bottom: 4rpx;
+}
+
+.text-gold { color: #fbd38d; }
+.text-jade { color: #81e6d9; }
+.text-crimson { color: #feb2b2; }
+.text-muted { color: #94a3b8; }
