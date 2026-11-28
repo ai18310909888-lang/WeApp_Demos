@@ -8,12 +8,12 @@ const { PLAYER_UNITS } = require('../data/units');
 const { SPECIAL_PINS, getPinStats } = require('../data/pins');
 
 const BOARD_W = 420;
-const BOARD_H = 316;
-const BOARD_TOP = 50;
-const BOARD_BOTTOM = 308;
+const BOARD_H = 262;
+const BOARD_TOP = 46;
+const BOARD_BOTTOM = 254;
 const BOARD_LEFT = 10;
 const BOARD_RIGHT = 410;
-const CUP_TOP = 264;
+const CUP_TOP = 212;
 const CUP_COUNT = 9;
 
 const FIXED_DT = 1 / 60;
@@ -71,17 +71,17 @@ class PegBoardPhysics {
 
   _initBoard() {
     this.pegs = [];
-    // 精简为 6 排宽敞黄金交错玉盾，灵珠干脆下落不反复弹跳、点选更顺手
-    const rows = 6;
-    const startY = BOARD_TOP + 44;
-    const endY = CUP_TOP - 22;
+    // 精简为 5 排宽敞黄金交错玉盾（3~7 颗/排，共 25 颗），盘面更扁、灵珠干脆落杯
+    const rows = 5;
+    const startY = BOARD_TOP + 46;
+    const endY = CUP_TOP - 20;
     const rowSpacing = (endY - startY) / (rows - 1);
     const colSpacing = 46;
     const centerX = BOARD_W / 2;
 
     let idCounter = 0;
     for (let r = 0; r < rows; r++) {
-      const cols = Math.min(8, 3 + r);
+      const cols = 3 + r;
       const totalW = (cols - 1) * colSpacing;
       const startX = centerX - totalW / 2;
       for (let c = 0; c < cols; c++) {
@@ -124,7 +124,7 @@ class PegBoardPhysics {
     } else if (this.hazard.type === 'vortex') {
       this.vortexPos = {
         x: BOARD_W / 2,
-        y: BOARD_TOP + 120,
+        y: BOARD_TOP + 96,
         radius: 16,
         pullRadius: 68
       };

@@ -1248,7 +1248,7 @@ const LEVELS = [
     hazard: null,
     rewardStones: 130,
     rewardShards: 2,
-    enemyScale: 2.55
+    enemyScale: 3.35
   },
   {
     id: 4,
@@ -1597,7 +1597,7 @@ const PUZZLE_STAGES = [
     ],
     hazard: { type: 'vortex', label: '归墟黑洞（触之即吞！）' },
     enemyScale: 2.8,
-    hintPegIndices: [5, 9, 14],
+    hintPegIndices: [4, 8, 13],
     bonusHintPin: 'split',
     rewardStones: 210,
     rewardShards: 4,
@@ -1654,7 +1654,7 @@ const PUZZLE_STAGES = [
       { enemies: [{ id: 'boss_bear', count: 1 }, { id: 'boss_abyss', count: 1 }, { id: 'demon_mage', count: 2 }] }
     ],
     hazard: { type: 'vortex', label: '魔君黑洞（终极破局）' },
-    enemyScale: 1.78,
+    enemyScale: 1.6,
     hintPegIndices: [4, 8, 10],
     bonusHintPin: 'power',
     rewardStones: 500,
@@ -3073,12 +3073,12 @@ const { PLAYER_UNITS } = require('../data/units');
 const { SPECIAL_PINS, getPinStats } = require('../data/pins');
 
 const BOARD_W = 420;
-const BOARD_H = 316;
-const BOARD_TOP = 50;
-const BOARD_BOTTOM = 308;
+const BOARD_H = 262;
+const BOARD_TOP = 46;
+const BOARD_BOTTOM = 254;
 const BOARD_LEFT = 10;
 const BOARD_RIGHT = 410;
-const CUP_TOP = 264;
+const CUP_TOP = 212;
 const CUP_COUNT = 9;
 
 const FIXED_DT = 1 / 60;
@@ -3137,16 +3137,16 @@ class PegBoardPhysics {
   _initBoard() {
     this.pegs = [];
     
-    const rows = 6;
-    const startY = BOARD_TOP + 44;
-    const endY = CUP_TOP - 22;
+    const rows = 5;
+    const startY = BOARD_TOP + 46;
+    const endY = CUP_TOP - 20;
     const rowSpacing = (endY - startY) / (rows - 1);
     const colSpacing = 46;
     const centerX = BOARD_W / 2;
 
     let idCounter = 0;
     for (let r = 0; r < rows; r++) {
-      const cols = Math.min(8, 3 + r);
+      const cols = 3 + r;
       const totalW = (cols - 1) * colSpacing;
       const startX = centerX - totalW / 2;
       for (let c = 0; c < cols; c++) {
@@ -3189,7 +3189,7 @@ class PegBoardPhysics {
     } else if (this.hazard.type === 'vortex') {
       this.vortexPos = {
         x: BOARD_W / 2,
-        y: BOARD_TOP + 120,
+        y: BOARD_TOP + 96,
         radius: 16,
         pullRadius: 68
       };
@@ -3754,9 +3754,9 @@ const { getPlayerUnitStats, ENEMY_UNITS } = require('../data/units');
 const { getCaptainStats } = require('../data/captains');
 
 const ARENA_W = 560;
-const ARENA_H = 300;
-const GROUND_TOP = 72;
-const GROUND_BOTTOM = 266;
+const ARENA_H = 340;
+const GROUND_TOP = 76;
+const GROUND_BOTTOM = 302;
 const ARENA_LEFT = 24;
 const ARENA_RIGHT = 536;
 const MAX_BATTLE_TIME = 65;
@@ -3827,6 +3827,7 @@ class AutoBattleEngine {
     this.captainId = captainId;
     this.captainStar = captainStar;
     this.captainStats = getCaptainStats(captainId, captainStar);
+    
     const capUnit = this.allyUnits.find((u) => u.isCaptain);
     if (capUnit) {
       capUnit.name = this.captainStats.name;
@@ -3856,6 +3857,7 @@ class AutoBattleEngine {
     const swordBase = getPlayerUnitStats('sword', this.unitLevels.sword || 1);
     const golemBase = getPlayerUnitStats('golem', this.unitLevels.golem || 1);
 
+    
     const capHp = Math.round(210 * capBuff.hpMul * this.perkBuffs.hpMul * (1 + (this.captainStar - 1) * 0.16));
     const capAtk = Math.round(24 * capBuff.atkMul * this.perkBuffs.atkMul * (1 + (this.captainStar - 1) * 0.14));
     this.allyUnits.push(this._createAllyUnit({
@@ -3880,6 +3882,7 @@ class AutoBattleEngine {
       isCaptain: true
     }));
 
+    
     this.allyUnits.push(this._createAllyUnit({
       id: 'sword',
       name: swordBase.name,
@@ -3925,7 +3928,7 @@ class AutoBattleEngine {
       speed: opts.speed,
       attackInterval: opts.attackInterval,
       attackTimer: this.rng() * 0.25,
-      attackAnim: 0, // 0 = 无, 0..1 = 完整挥砍/射击三段动画
+      attackAnim: 0, 
       attackAnimDur: Math.min(0.46, opts.attackInterval * 0.62),
       lungeOffset: 0,
       splashRadius: opts.splashRadius || 0,
@@ -3977,6 +3980,7 @@ class AutoBattleEngine {
     this.energy = 100;
     this.screenShake = 0.45;
 
+    
     this.enemyUnits.forEach((e) => {
       const dmg = Math.max(40, Math.round(e.hp * 0.38));
       e.hp = Math.max(1, e.hp - dmg);
@@ -4001,6 +4005,7 @@ class AutoBattleEngine {
       maxLife: 0.55
     });
 
+    
     this.summonFromBall({ unitId: 'elixir', atkMul: 1.35, hpMul: 1.45, splashBonus: true }, 4.2);
     this._syncAllyPeakHp();
   }
@@ -4018,6 +4023,7 @@ class AutoBattleEngine {
     const list = (waveConfig && waveConfig.enemies) || [];
     let guardIdx = 0;
 
+    
     const laneYs = [
       GROUND_TOP + 34,
       (GROUND_TOP + GROUND_BOTTOM) / 2 - 22,
@@ -4112,6 +4118,7 @@ class AutoBattleEngine {
     this.summonedTotal += Math.max(1, Math.round(mult));
     if (mult > this.maxCupHit) this.maxCupHit = mult;
 
+    
     if (this.allyUnits.length >= MAX_ALLIES) {
       const boostRatio = Math.min(0.18, 0.04 * mult);
       this.allyUnits.forEach((u) => {
@@ -4134,6 +4141,7 @@ class AutoBattleEngine {
     else if (base.role === 'splash') roleAtkMul = capBuff.splashMul;
     else if (base.role === 'elite') roleAtkMul = Math.max(capBuff.meleeMul, capBuff.splashMul);
 
+    
     let spawnCount = 1;
     let tier = 1;
     let scaleMul = 1.0;
@@ -4156,6 +4164,7 @@ class AutoBattleEngine {
     }
 
     spawnCount = Math.min(spawnCount, MAX_ALLIES - this.allyUnits.length);
+    
     const powerPerUnit = mult < 1.0
       ? mult * 0.72
       : Math.pow(mult / spawnCount, 0.58);
@@ -4303,6 +4312,7 @@ class AutoBattleEngine {
     this._updateVisuals(dt);
 
     if (!combatActive) {
+      
       this.allyUnits.forEach((u) => { u.walkPhase += dt * 3.2; u.animState = 'idle'; });
       this.enemyUnits.forEach((u) => { u.walkPhase += dt * 2.8; u.animState = 'idle'; });
       return { status: 'idle' };
@@ -4314,16 +4324,21 @@ class AutoBattleEngine {
     this._updateUnitPhysicsAndAnim(this.allyUnits, dt);
     this._updateUnitPhysicsAndAnim(this.enemyUnits, dt);
 
+    
     this._stepUnits(this.allyUnits, this.enemyUnits, dt, 1);
     this._stepUnits(this.enemyUnits, this.allyUnits, dt, -1);
 
+    
     this._applySeparation(this.allyUnits, dt);
     this._applySeparation(this.enemyUnits, dt);
 
+    
     this._stepBossSkills(dt);
 
+    
     this._stepProjectiles(dt);
 
+    
     this._cleanupDead();
 
     if (this.enemyUnits.length === 0) {
@@ -4345,17 +4360,20 @@ class AutoBattleEngine {
       if (u.hitSquash > 0) u.hitSquash = Math.max(0, u.hitSquash - dt * 5.5);
       if (u.stunTimer > 0) u.stunTimer = Math.max(0, u.stunTimer - dt);
 
+      
       if (u.hitFreeze > 0) {
         u.hitFreeze = Math.max(0, u.hitFreeze - dt);
         continue;
       }
 
+      
       if (u.attackAnim > 0) {
         const prevAnim = u.attackAnim;
         const dur = u.attackAnimDur || 0.44;
         u.attackAnim += dt / dur;
         const isRanged = u.range >= 90;
 
+        
         if (prevAnim < 0.36 && u.attackAnim >= 0.36 && u.pendingAttack) {
           const pa = u.pendingAttack;
           u.pendingAttack = null;
@@ -4373,16 +4391,17 @@ class AutoBattleEngine {
           if (u.attackAnim < 0.36) {
             const t = u.attackAnim / 0.36;
             u.lungeOffset = -t * 5;
-            u.lungeY = t * 5; // 施法/拉弓微微浮起聚气
+            u.lungeY = t * 5; 
           } else if (u.attackAnim < 0.65) {
             const t = (u.attackAnim - 0.36) / 0.29;
-            u.lungeOffset = -5 - Math.sin(t * Math.PI) * 6; // 发射后坐力微退
+            u.lungeOffset = -5 - Math.sin(t * Math.PI) * 6; 
             u.lungeY = (1 - t) * 5;
           } else {
             u.lungeOffset *= Math.max(0, 1 - dt * 14);
             u.lungeY = 0;
           }
         } else {
+          
           const dashDist = u.isBoss ? 34 : 28;
           if (u.attackAnim < 0.34) {
             const t = u.attackAnim / 0.34;
@@ -4392,7 +4411,8 @@ class AutoBattleEngine {
             const t = (u.attackAnim - 0.34) / 0.28;
             const burst = Math.sin(t * Math.PI);
             u.lungeOffset = -9 + burst * (dashDist + 9);
-            u.lungeY = burst * (u.isBoss ? 12 : 9); // 扑击小腾空！
+            u.lungeY = burst * (u.isBoss ? 12 : 9); 
+            
             if ((prevAnim < 0.39 && u.attackAnim >= 0.39) || (prevAnim < 0.48 && u.attackAnim >= 0.48)) {
               const dir = u.side === 'ally' ? 1 : -1;
               this._spawnAfterimage(u, u.x + dir * u.lungeOffset, u.y - u.lungeY, dir * 0.22);
@@ -4415,6 +4435,7 @@ class AutoBattleEngine {
         u.lungeY = 0;
       }
 
+      
       if (Math.abs(u.knockbackVx) > 2) {
         u.x += u.knockbackVx * dt;
         u.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, u.x));
@@ -4435,13 +4456,14 @@ class AutoBattleEngine {
           u.knockbackVz = 0;
           u.tumbleAngle = 0;
           u.tumbleSpin = 0;
-          u.hitSquash = 0.65; // 落地弹性压扁一下
+          u.hitSquash = 0.65; 
           this._spawnDust(u.x, u.y + 10, 2, 1.05);
         }
       } else {
         u.tumbleAngle *= Math.max(0, 1 - dt * 10);
       }
 
+      
       if (u.isBoss && u.hasEnragePhase && !u.enraged && u.hp <= u.maxHp * 0.52) {
         u.enraged = true;
         u.atk = Math.round(u.atk * 1.28);
@@ -4502,6 +4524,7 @@ class AutoBattleEngine {
           u.animState = 'walk';
           const prevSin = Math.sin(u.walkPhase);
           u.walkPhase += dt * (u.speed * 0.19);
+          
           if (prevSin < 0 && Math.sin(u.walkPhase) >= 0 && this.rng() < 0.45) {
             this._spawnDust(u.x - forwardDir * 6, u.y + 10, 1, 0.52);
           }
@@ -4535,6 +4558,7 @@ class AutoBattleEngine {
   }
 
   _executeAttackHit(attacker, target, enemyList) {
+    
     if (!target || target.hp <= 0) {
       target = enemyList.find((e) => e.hp > 0);
       if (!target) return;
@@ -4560,6 +4584,7 @@ class AutoBattleEngine {
       const speed = projKind === 'thunder_orb' ? 255 : 350;
       const flightTime = Math.max(0.16, Math.min(0.82, dist / speed));
 
+      
       this.effects.push({
         type: 'muzzle',
         x: sx,
@@ -4592,6 +4617,7 @@ class AutoBattleEngine {
         trail: []
       });
     } else {
+      
       let slashType = 'sword';
       let slashColor = isCrit ? '#fef08a' : '#81e6d9';
       if (attacker.id === 'wolf' || attacker.id === 'boss_wolf_chief') {
@@ -4658,9 +4684,10 @@ class AutoBattleEngine {
     target.hitFlash = 1.0;
     target.hitSquash = isCrit ? 1.0 : 0.72;
     if (isCrit || Math.abs(kbVx) >= 85) {
-      target.hitFreeze = 0.04; // 40ms 打击顿帧！
+      target.hitFreeze = 0.04; 
     }
 
+    
     const sparkDir = kbVx >= 0 ? 1 : -1;
     this._spawnSparks(
       target.x,
@@ -4673,10 +4700,11 @@ class AutoBattleEngine {
     const kbResist = target.isBoss ? 0.22 : (target.scale >= 1.2 ? 0.55 : 1.0);
     if (kbVx) target.knockbackVx += kbVx * kbResist;
     if (kbVz && kbVz * kbResist > 35) {
+      
       target.knockbackVz = Math.max(target.knockbackVz, Math.min(72, kbVz * kbResist * 0.65));
       if (!target.isBoss) {
         const leanDir = kbVx >= 0 ? 1 : -1;
-        target.tumbleAngle = leanDir * 0.28; // 最大后仰约 16°，立刻回正
+        target.tumbleAngle = leanDir * 0.28; 
         target.tumbleSpin = 0;
       }
     }
@@ -4734,6 +4762,7 @@ class AutoBattleEngine {
               this._dealDamage(e, p.dmg, p.color, p.isCrit, dir * 82, p.kind === 'thunder_orb' ? 115 : 48);
             }
           });
+          
           if (p.kind === 'thunder_orb') {
             this.effects.push({
               type: 'lightning',
@@ -4834,6 +4863,7 @@ class AutoBattleEngine {
         const b = units[j];
         const dx = b.x - a.x;
         const dy = b.y - a.y;
+        
         const minD = (a.radius + b.radius) * 1.18;
         const d = Math.hypot(dx, dy) || 0.01;
         if (d < minD) {
@@ -4878,7 +4908,7 @@ class AutoBattleEngine {
       vz: unit.isBoss ? 36 : 58,
       z: 0,
       tumbleAngle: 0,
-      targetFallAngle: flyDir * (Math.PI * 0.48), // 自然向后仰倒约 86° 平躺在地，绝不转 360°
+      targetFallAngle: flyDir * (Math.PI * 0.48), 
       life: 0.72,
       maxLife: 0.72
     });
@@ -4959,6 +4989,7 @@ class AutoBattleEngine {
         d.z = 0;
         d.vz = 0;
       }
+      
       const fallProgress = Math.min(1, (d.maxLife - d.life) / 0.28);
       const eased = 1 - Math.pow(1 - fallProgress, 3);
       d.tumbleAngle = (d.targetFallAngle || 0) * eased;
@@ -5136,7 +5167,7 @@ function computeLayout(canvasW, canvasH) {
   const availW = Math.max(120, canvasW - pad * 2);
   const availH = Math.max(160, canvasH - pad * 2 - gap);
 
-  const arenaMaxH = availH * 0.40;
+  const arenaMaxH = availH * 0.50;
   const arenaScale = Math.min(availW / ARENA_W, arenaMaxH / ARENA_H);
   const arenaDrawW = ARENA_W * arenaScale;
   const arenaDrawH = ARENA_H * arenaScale;
@@ -5247,9 +5278,9 @@ class GameRenderer {
     ctx.fillRect(0, GROUND_TOP, ARENA_W, ARENA_H - GROUND_TOP);
 
     const rowDefs = [
-      { y: GROUND_TOP + 2, h: 66, offset: 0, w: 94 },
-      { y: GROUND_TOP + 68, h: 66, offset: -46, w: 96 },
-      { y: GROUND_TOP + 134, h: 68, offset: -14, w: 98 }
+      { y: GROUND_TOP + 2, h: 76, offset: 0, w: 96 },
+      { y: GROUND_TOP + 78, h: 76, offset: -46, w: 98 },
+      { y: GROUND_TOP + 154, h: 78, offset: -14, w: 100 }
     ];
     const stoneTones = ['#7c7a73', '#73716b', '#83817a', '#6e6c66'];
 
@@ -6376,10 +6407,10 @@ class GameRenderer {
     ctx.strokeStyle = 'rgba(255,255,255,0.05)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(BOARD_W / 2, BOARD_TOP + 150, 72, 0, Math.PI * 2);
+    ctx.arc(BOARD_W / 2, BOARD_TOP + 96, 60, 0, Math.PI * 2);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(BOARD_W / 2, BOARD_TOP + 150, 44, 0, Math.PI * 2);
+    ctx.arc(BOARD_W / 2, BOARD_TOP + 96, 36, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
 

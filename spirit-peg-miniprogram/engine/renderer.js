@@ -52,7 +52,7 @@ function computeLayout(canvasW, canvasH) {
   const gap = 8;
 
   if (isWide) {
-    // 宽屏双栏：左宽幅聚灵盘（420:316），右超大演武场（560:300）
+    // 宽屏双栏：左扁平聚灵盘（420:262），右加高演武场（560:340）
     const availH = Math.max(100, canvasH - pad * 2);
     const maxBoardW = Math.min(canvasW * 0.40, availH * (BOARD_W / BOARD_H));
     const boardScale = maxBoardW / BOARD_W;
@@ -81,11 +81,11 @@ function computeLayout(canvasW, canvasH) {
     return { isWide: true, boardRect, arenaRect };
   }
 
-  // 竖屏双区：上方演武场满宽，下方剩余空间给 420×316 宽幅聚灵盘，上下同宽对齐无黑边
+  // 竖屏双区：上方加高演武场（560×340）满宽，下方扁平 420×262 聚灵盘，上下同宽对齐
   const availW = Math.max(120, canvasW - pad * 2);
   const availH = Math.max(160, canvasH - pad * 2 - gap);
 
-  const arenaMaxH = availH * 0.40;
+  const arenaMaxH = availH * 0.50;
   const arenaScale = Math.min(availW / ARENA_W, arenaMaxH / ARENA_H);
   const arenaDrawW = ARENA_W * arenaScale;
   const arenaDrawH = ARENA_H * arenaScale;
@@ -196,9 +196,9 @@ class GameRenderer {
     ctx.fillRect(0, GROUND_TOP, ARENA_W, ARENA_H - GROUND_TOP);
 
     const rowDefs = [
-      { y: GROUND_TOP + 2, h: 66, offset: 0, w: 94 },
-      { y: GROUND_TOP + 68, h: 66, offset: -46, w: 96 },
-      { y: GROUND_TOP + 134, h: 68, offset: -14, w: 98 }
+      { y: GROUND_TOP + 2, h: 76, offset: 0, w: 96 },
+      { y: GROUND_TOP + 78, h: 76, offset: -46, w: 98 },
+      { y: GROUND_TOP + 154, h: 78, offset: -14, w: 100 }
     ];
     const stoneTones = ['#7c7a73', '#73716b', '#83817a', '#6e6c66'];
 
@@ -1329,10 +1329,10 @@ class GameRenderer {
     ctx.strokeStyle = 'rgba(255,255,255,0.05)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(BOARD_W / 2, BOARD_TOP + 150, 72, 0, Math.PI * 2);
+    ctx.arc(BOARD_W / 2, BOARD_TOP + 96, 60, 0, Math.PI * 2);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(BOARD_W / 2, BOARD_TOP + 150, 44, 0, Math.PI * 2);
+    ctx.arc(BOARD_W / 2, BOARD_TOP + 96, 36, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
 

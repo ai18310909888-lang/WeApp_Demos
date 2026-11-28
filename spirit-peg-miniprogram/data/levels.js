@@ -164,7 +164,7 @@ const LEVELS = [
     hazard: null,
     rewardStones: 130,
     rewardShards: 2,
-    enemyScale: 2.55
+    enemyScale: 3.35
   },
   {
     id: 4,

@@ -9,9 +9,9 @@ const { getPlayerUnitStats, ENEMY_UNITS } = require('../data/units');
 const { getCaptainStats } = require('../data/captains');
 
 const ARENA_W = 560;
-const ARENA_H = 300;
-const GROUND_TOP = 72;
-const GROUND_BOTTOM = 266;
+const ARENA_H = 340;
+const GROUND_TOP = 76;
+const GROUND_BOTTOM = 302;
 const ARENA_LEFT = 24;
 const ARENA_RIGHT = 536;
 const MAX_BATTLE_TIME = 65;

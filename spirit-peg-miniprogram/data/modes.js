@@ -109,7 +109,7 @@ const PUZZLE_STAGES = [
     ],
     hazard: { type: 'vortex', label: '归墟黑洞（触之即吞！）' },
     enemyScale: 2.8,
-    hintPegIndices: [5, 9, 14],
+    hintPegIndices: [4, 8, 13],
     bonusHintPin: 'split',
     rewardStones: 210,
     rewardShards: 4,
@@ -166,7 +166,7 @@ const PUZZLE_STAGES = [
       { enemies: [{ id: 'boss_bear', count: 1 }, { id: 'boss_abyss', count: 1 }, { id: 'demon_mage', count: 2 }] }
     ],
     hazard: { type: 'vortex', label: '魔君黑洞（终极破局）' },
-    enemyScale: 1.78,
+    enemyScale: 1.6,
     hintPegIndices: [4, 8, 10],
     bonusHintPin: 'power',
     rewardStones: 500,
