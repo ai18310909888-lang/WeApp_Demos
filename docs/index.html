@@ -192,10 +192,10 @@
         padding: 8px 14px 10px;
       }
       #battle-dock {
-        height: 98px;
+        height: 112px;
       }
       #battle-dock.tall-dock {
-        height: 136px;
+        height: 148px;
       }
     }
     .canvas-box canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
@@ -870,8 +870,6 @@ module.exports = {
 });
 
 __define("data/pins.js", function(module, exports, require) {
-
-
 const SPECIAL_PINS = {
   bomb: {
     id: 'bomb',
@@ -881,7 +879,7 @@ const SPECIAL_PINS = {
     color: '#fc8181',
     bgColor: '#742a2a',
     desc: '首颗灵珠触碰后引爆天雷，震碎周围阵眼（甚至破开冰封）并赋予灵珠溅射雷伤。',
-    baseValue: 0.35,
+    baseValue: 0.35, 
     perLevel: 0.08,
     unlockCost: 0,
     upgradeBaseCost: 60
@@ -890,11 +888,11 @@ const SPECIAL_PINS = {
     id: 'spring',
     name: '御风阵',
     shortName: '风',
-    tag: '强力弹射',
+    tag: '顺风导流',
     color: '#68d391',
     bgColor: '#22543d',
-    desc: '高弹力灵风阵眼，将灵珠猛烈弹向两侧高倍率灵泉，是绕开黑洞的利器。',
-    baseValue: 1.55,
+    desc: '顺风导流阵眼，将灵珠干脆甩向两侧高倍率灵泉（单珠仅触发一次，绝不乱弹）。',
+    baseValue: 1.55, 
     perLevel: 0.08,
     unlockCost: 0,
     upgradeBaseCost: 60
@@ -907,7 +905,7 @@ const SPECIAL_PINS = {
     color: '#b794f4',
     bgColor: '#44337a',
     desc: '灵珠撞击后分身化出额外一颗灵珠（每阵最多触发次数随等级提升），爆兵核心！',
-    baseValue: 2,
+    baseValue: 2, 
     perLevel: 1,
     unlockCost: 0,
     upgradeBaseCost: 90
@@ -920,7 +918,7 @@ const SPECIAL_PINS = {
     color: '#f6ad55',
     bgColor: '#7b341e',
     desc: '经过此阵眼的灵珠，召唤出的修士攻击力大幅提升（可叠加）。',
-    baseValue: 0.5,
+    baseValue: 0.5, 
     perLevel: 0.1,
     unlockCost: 80,
     upgradeBaseCost: 75
@@ -933,7 +931,7 @@ const SPECIAL_PINS = {
     color: '#63b3ed',
     bgColor: '#2a4365',
     desc: '经过此阵眼的灵珠，召唤出的修士气血暴涨，化身铜墙铁壁。',
-    baseValue: 1.0,
+    baseValue: 1.0, 
     perLevel: 0.18,
     unlockCost: 80,
     upgradeBaseCost: 75
@@ -972,7 +970,6 @@ module.exports = {
   SPECIAL_PIN_LIST,
   getPinStats
 };
-
 });
 
 __define("data/captains.js", function(module, exports, require) {
@@ -1198,6 +1195,7 @@ const ROGUE_PERKS = [
 ];
 
 const LEVELS = [
+  
   {
     id: 1,
     chapter: 1,
@@ -1237,9 +1235,9 @@ const LEVELS = [
     id: 3,
     chapter: 1,
     name: '毒蛛幽径 · 限时斩首',
-    missionTag: '35秒斩首',
-    timeLimit: 35,
-    story: { speaker: '青鸾剑仙', line: '万毒妖姬正在林间聚毒！必须在 35 秒内将其速斩，切莫恋战！' },
+    missionTag: '38秒斩首',
+    timeLimit: 38,
+    story: { speaker: '青鸾剑仙', line: '万毒妖姬正在林间聚毒！必须在 38 秒内将其速斩，切莫恋战！' },
     boardId: 'classic',
     rounds: 2,
     balls: ['sword', 'archer', 'golem', 'thunder', 'sword', 'archer'],
@@ -1250,7 +1248,7 @@ const LEVELS = [
     hazard: null,
     rewardStones: 130,
     rewardShards: 2,
-    enemyScale: 3.65
+    enemyScale: 2.55
   },
   {
     id: 4,
@@ -1291,6 +1289,7 @@ const LEVELS = [
     enemyScale: 5.0
   },
 
+  
   {
     id: 6,
     chapter: 2,
@@ -1385,6 +1384,7 @@ const LEVELS = [
     enemyScale: 9.6
   },
 
+  
   {
     id: 11,
     chapter: 3,
@@ -1501,7 +1501,6 @@ __define("data/modes.js", function(module, exports, require) {
 const { BOARD_TEMPLATES } = require('./levels');
 const { hashString } = require('../engine/prng');
 
-
 function getTowerFloorConfig(floor = 1) {
   const f = Math.max(1, Number(floor) || 1);
   const isBossFloor = f % 3 === 0;
@@ -1509,6 +1508,7 @@ function getTowerFloorConfig(floor = 1) {
   const boardId = boardCycle[(f - 1) % boardCycle.length];
   const board = BOARD_TEMPLATES[boardId];
 
+  
   const hazards = [
     null,
     { type: 'wind', strength: 58, label: '妖塔罡风' },
@@ -1519,6 +1519,7 @@ function getTowerFloorConfig(floor = 1) {
   ];
   const hazard = f <= 1 ? null : hazards[f % hazards.length];
 
+  
   const bossCycle = ['boss_wolf_chief', 'boss_rock_lord', 'boss_venom_queen', 'boss_bear', 'boss_frost', 'boss_abyss'];
   const bossId = bossCycle[(Math.floor((f - 1) / 3)) % bossCycle.length];
 
@@ -1539,6 +1540,7 @@ function getTowerFloorConfig(floor = 1) {
     enemies = [{ id: 'flame_guard', count: 2 }, { id: 'demon_mage', count: 3 }, { id: 'ice_golem', count: 1 }];
   }
 
+  
   const enemyScale = Number((1.15 + (f - 1) * 0.62).toFixed(2));
   const balls = f <= 2
     ? ['sword', 'archer', 'golem', 'sword', 'archer', 'thunder']
@@ -1561,7 +1563,6 @@ function getTowerFloorConfig(floor = 1) {
       : (f === 1 ? { speaker: '玄岳长老', line: '无尽镇妖塔每过一层可得顿悟机缘，看看你能闯至第几层！' } : null)
   };
 }
-
 
 const PUZZLE_STAGES = [
   {
@@ -1596,7 +1597,7 @@ const PUZZLE_STAGES = [
     ],
     hazard: { type: 'vortex', label: '归墟黑洞（触之即吞！）' },
     enemyScale: 2.8,
-    hintPegIndices: [3, 5, 11],
+    hintPegIndices: [5, 9, 14],
     bonusHintPin: 'split',
     rewardStones: 210,
     rewardShards: 4,
@@ -1614,8 +1615,8 @@ const PUZZLE_STAGES = [
       { enemies: [{ id: 'boss_frost', count: 1 }, { id: 'ice_golem', count: 2 }, { id: 'wraith', count: 2 }] }
     ],
     hazard: { type: 'wind', strength: 88, label: '东向狂风（顺势冲右 12×）' },
-    enemyScale: 2.45,
-    hintPegIndices: [5, 10, 16],
+    enemyScale: 1.82,
+    hintPegIndices: [4, 6, 9],
     bonusHintPin: 'spring',
     rewardStones: 260,
     rewardShards: 5,
@@ -1653,8 +1654,8 @@ const PUZZLE_STAGES = [
       { enemies: [{ id: 'boss_bear', count: 1 }, { id: 'boss_abyss', count: 1 }, { id: 'demon_mage', count: 2 }] }
     ],
     hazard: { type: 'vortex', label: '魔君黑洞（终极破局）' },
-    enemyScale: 2.55,
-    hintPegIndices: [3, 5, 14],
+    enemyScale: 1.78,
+    hintPegIndices: [4, 8, 10],
     bonusHintPin: 'power',
     rewardStones: 500,
     rewardShards: 12,
@@ -3071,25 +3072,25 @@ const { createPRNG } = require('./prng');
 const { PLAYER_UNITS } = require('../data/units');
 const { SPECIAL_PINS, getPinStats } = require('../data/pins');
 
-const BOARD_W = 360;
-const BOARD_H = 368;
-const BOARD_TOP = 60;
-const BOARD_BOTTOM = 360;
-const BOARD_LEFT = 12;
-const BOARD_RIGHT = 348;
-const CUP_TOP = 314;
+const BOARD_W = 420;
+const BOARD_H = 316;
+const BOARD_TOP = 50;
+const BOARD_BOTTOM = 308;
+const BOARD_LEFT = 10;
+const BOARD_RIGHT = 410;
+const CUP_TOP = 264;
 const CUP_COUNT = 9;
 
 const FIXED_DT = 1 / 60;
 const SUBSTEPS = 2;
-const BASE_GRAVITY = 650;
-const BALL_RADIUS = 7.2;
-const PEG_RADIUS = 6.0;
-const SPECIAL_PEG_RADIUS = 10.5;
-const MAX_ACTIVE_BALLS = 22;
-const MAX_SPRING_HITS_PER_BALL = 2;
-const BALL_FORCE_GRAVITY_AGE = 5.5;
-const BALL_MAX_AGE = 8.0;
+const BASE_GRAVITY = 780;
+const BALL_RADIUS = 7.6;
+const PEG_RADIUS = 6.2;
+const SPECIAL_PEG_RADIUS = 11.2;
+const MAX_ACTIVE_BALLS = 14;
+const MAX_SPRING_HITS_PER_BALL = 1;
+const BALL_FORCE_GRAVITY_AGE = 3.5;
+const BALL_MAX_AGE = 5.0;
 
 function formatCupMult(mult) {
   if (mult >= 10 || Math.abs(mult - Math.round(mult)) < 0.05) {
@@ -3135,11 +3136,12 @@ class PegBoardPhysics {
 
   _initBoard() {
     this.pegs = [];
-    const rows = 7;
-    const startY = BOARD_TOP + 50;
+    
+    const rows = 6;
+    const startY = BOARD_TOP + 44;
     const endY = CUP_TOP - 22;
     const rowSpacing = (endY - startY) / (rows - 1);
-    const colSpacing = 38;
+    const colSpacing = 46;
     const centerX = BOARD_W / 2;
 
     let idCounter = 0;
@@ -3187,9 +3189,9 @@ class PegBoardPhysics {
     } else if (this.hazard.type === 'vortex') {
       this.vortexPos = {
         x: BOARD_W / 2,
-        y: BOARD_TOP + 140,
+        y: BOARD_TOP + 120,
         radius: 16,
-        pullRadius: 66
+        pullRadius: 68
       };
     }
   }
@@ -3314,6 +3316,7 @@ class PegBoardPhysics {
       splitCooldown: 0,
       springCooldown: 0,
       springHits: 0,
+      hitCooldowns: {},
       stuckTime: 0,
       age: 0,
       trail: []
@@ -3334,6 +3337,7 @@ class PegBoardPhysics {
 
     if (!this.isDropping) return;
 
+    
     if (this.ballQueue.length > 0) {
       this.dropTimer -= dt;
       if (this.dropTimer <= 0) {
@@ -3430,17 +3434,27 @@ class PegBoardPhysics {
       b.age += dt;
       if (b.splitCooldown > 0) b.splitCooldown -= dt;
       if (b.springCooldown > 0) b.springCooldown -= dt;
+      if (b.hitCooldowns) {
+        const keys = Object.keys(b.hitCooldowns);
+        for (let k = 0; k < keys.length; k++) {
+          b.hitCooldowns[keys[k]] -= dt;
+          if (b.hitCooldowns[keys[k]] <= 0) delete b.hitCooldowns[keys[k]];
+        }
+      }
 
+      
       if (b.age >= BALL_MAX_AGE) {
         this._settleBallIntoCup(b, i);
         continue;
       }
 
+      
       if (b.trail.length === 0 || Math.hypot(b.x - b.trail[b.trail.length - 1].x, b.y - b.trail[b.trail.length - 1].y) > 4) {
         b.trail.push({ x: b.x, y: b.y });
         if (b.trail.length > 6) b.trail.shift();
       }
 
+      
       const forcingDown = b.age >= BALL_FORCE_GRAVITY_AGE;
       const effGravity = forcingDown ? BASE_GRAVITY * 2.2 : gravity;
       b.vy += effGravity * dt;
@@ -3449,6 +3463,7 @@ class PegBoardPhysics {
       }
       b.vx += windAccel * dt + quakeImpulse;
 
+      
       if (this.vortexPos && !forcingDown) {
         const dx = this.vortexPos.x - b.x;
         const dy = this.vortexPos.y - b.y;
@@ -3471,6 +3486,7 @@ class PegBoardPhysics {
         }
       }
 
+      
       b.vx *= 0.996;
       b.vy *= 0.998;
       const speed = Math.hypot(b.vx, b.vy);
@@ -3482,11 +3498,13 @@ class PegBoardPhysics {
       b.x += b.vx * dt;
       b.y += b.vy * dt;
 
+      
       if (b.y - b.radius < BOARD_TOP + 6) {
         b.y = BOARD_TOP + 6 + b.radius;
         b.vy = Math.abs(b.vy) * 0.45 + 30;
       }
 
+      
       if (speed < 22) {
         b.stuckTime += dt;
         if (b.stuckTime > 0.35) {
@@ -3498,14 +3516,16 @@ class PegBoardPhysics {
         b.stuckTime = 0;
       }
 
+      
       if (b.x - b.radius < BOARD_LEFT) {
         b.x = BOARD_LEFT + b.radius;
-        b.vx = Math.abs(b.vx) * 0.68 + 10;
+        b.vx = Math.abs(b.vx) * 0.46 + 8;
       } else if (b.x + b.radius > BOARD_RIGHT) {
         b.x = BOARD_RIGHT - b.radius;
-        b.vx = -Math.abs(b.vx) * 0.68 - 10;
+        b.vx = -Math.abs(b.vx) * 0.46 - 8;
       }
 
+      
       for (let j = 0; j < this.pegs.length; j++) {
         const peg = this.pegs[j];
         if (peg.destroyed) continue;
@@ -3524,21 +3544,33 @@ class PegBoardPhysics {
 
           const vn = b.vx * nx + b.vy * ny;
           if (vn < 0) {
-            const restitution = forcingDown
-              ? 0.28
-              : (peg.specialPinId === 'spring' && b.springHits < MAX_SPRING_HITS_PER_BALL ? 0.72 : 0.60);
+            
+            const restitution = forcingDown ? 0.16 : 0.30;
             b.vx -= (1 + restitution) * vn * nx;
             b.vy -= (1 + restitution) * vn * ny;
-            b.vx += (this.rng() - 0.5) * 24;
+            if (b.vy < -48) b.vy = -48;
+            
+            const slideDir = nx >= 0 ? 1 : -1;
+            if (Math.abs(b.vx) < 62) {
+              b.vx = slideDir * (68 + this.rng() * 24);
+            } else {
+              b.vx += (this.rng() - 0.5) * 14;
+            }
           }
 
-          peg.hitFlash = 1.0;
-          if (!forcingDown) {
-            this._handlePegSpecial(peg, b, nx, ny, newlySpawned);
+          const onCooldown = b.hitCooldowns && b.hitCooldowns[peg.index] > 0;
+          if (!onCooldown) {
+            if (!b.hitCooldowns) b.hitCooldowns = {};
+            b.hitCooldowns[peg.index] = 0.20;
+            peg.hitFlash = 1.0;
+            if (!forcingDown) {
+              this._handlePegSpecial(peg, b, nx, ny, newlySpawned);
+            }
           }
         }
       }
 
+      
       if (b.y + b.radius > CUP_TOP) {
         for (let k = 1; k < CUP_COUNT; k++) {
           const wallX = BOARD_LEFT + k * cupWidth;
@@ -3546,15 +3578,16 @@ class PegBoardPhysics {
           if (distToWall < b.radius + 1.8) {
             if (b.x < wallX) {
               b.x = wallX - b.radius - 1.8;
-              b.vx = -Math.abs(b.vx) * 0.5;
+              b.vx = -Math.abs(b.vx) * 0.42;
             } else {
               b.x = wallX + b.radius + 1.8;
-              b.vx = Math.abs(b.vx) * 0.5;
+              b.vx = Math.abs(b.vx) * 0.42;
             }
           }
         }
       }
 
+      
       if (b.y >= BOARD_BOTTOM - 10) {
         this._settleBallIntoCup(b, i);
       }
@@ -3588,7 +3621,7 @@ class PegBoardPhysics {
         const other = this.pegs[k];
         if (other !== peg && !other.locked && !other.specialPinId && !other.destroyed) {
           const d = Math.hypot(other.x - peg.x, other.y - peg.y);
-          if (d <= 48) {
+          if (d <= 56) {
             other.destroyed = true;
             this._spawnParticles(other.x, other.y, '#fc8181', 5);
           }
@@ -3601,47 +3634,45 @@ class PegBoardPhysics {
           break;
         }
       }
-      ball.vx += (ball.x >= BOARD_W / 2 ? 1 : -1) * 135;
-      ball.vy = -95;
-      this._spawnParticles(peg.x, peg.y, '#fc8181', 16);
-      this.floatingTexts.push({ x: peg.x, y: peg.y - 10, text: '天雷破阵！', color: '#feb2b2', life: 0.95 });
+      ball.vx += (ball.x >= BOARD_W / 2 ? 1 : -1) * 145;
+      ball.vy = Math.max(20, ball.vy * 0.4);
+      this._spawnParticles(peg.x, peg.y, '#fc8181', 14);
+      this.floatingTexts.push({ x: peg.x, y: peg.y - 10, text: '天雷破阵！', color: '#feb2b2', life: 0.9 });
     } else if (pinId === 'spring') {
+      
       if (ball.springHits >= MAX_SPRING_HITS_PER_BALL || ball.springCooldown > 0) {
         return;
       }
       ball.springHits += 1;
-      ball.springCooldown = 0.25;
+      ball.springCooldown = 0.35;
       const sideDir = ball.x >= BOARD_W / 2 ? 1 : -1;
-      const boost = Math.min(2.0, stats.value);
-      if (ball.springHits === 1) {
-        ball.vx = sideDir * (145 * boost) + nx * 40;
-        ball.vy = -Math.min(130, 88 * boost);
-      } else {
-        ball.vx = sideDir * (92 * boost) + nx * 25;
-        ball.vy = Math.min(ball.vy, -32);
-      }
+      const boost = Math.min(1.9, stats.value);
+      ball.vx = sideDir * (190 * boost) + nx * 30;
+      ball.vy = Math.max(45, Math.abs(ball.vy) * 0.35);
       this._spawnParticles(peg.x, peg.y, '#68d391', 9);
-      this.floatingTexts.push({ x: peg.x, y: peg.y - 8, text: '御风弹射', color: '#9ae6b4', life: 0.7 });
+      this.floatingTexts.push({ x: peg.x, y: peg.y - 8, text: '御风导流', color: '#9ae6b4', life: 0.7 });
     } else if (pinId === 'split') {
+      
       if (peg.remainingSplits > 0 && ball.splitCooldown <= 0 && this.balls.length + newlySpawned.length < MAX_ACTIVE_BALLS) {
         peg.remainingSplits -= 1;
-        ball.splitCooldown = 0.3;
+        ball.splitCooldown = 0.35;
         const clone = {
           ...ball,
           id: ++this.dropIndex,
-          x: ball.x + (nx >= 0 ? -9 : 9),
-          y: ball.y - 2,
-          vx: -ball.vx * 0.85 + (nx >= 0 ? -65 : 65),
-          vy: Math.min(ball.vy, -60),
-          splitCooldown: 0.4,
-          springCooldown: 0.2,
-          springHits: Math.min(1, ball.springHits),
-          age: Math.min(ball.age, 1.5),
+          x: ball.x + (nx >= 0 ? -11 : 11),
+          y: ball.y + 2,
+          vx: -ball.vx * 0.75 + (nx >= 0 ? -75 : 75),
+          vy: Math.max(60, Math.abs(ball.vy) * 0.65),
+          splitCooldown: 0.45,
+          springCooldown: 0.25,
+          springHits: ball.springHits,
+          hitCooldowns: { [peg.index]: 0.25 },
+          age: Math.min(ball.age, 1.0),
           trail: []
         };
         newlySpawned.push(clone);
         this._spawnParticles(peg.x, peg.y, '#b794f4', 10);
-        this.floatingTexts.push({ x: peg.x, y: peg.y - 10, text: '聚灵化双！', color: '#d6bcfa', life: 0.8 });
+        this.floatingTexts.push({ x: peg.x, y: peg.y - 10, text: '聚灵化双！', color: '#d6bcfa', life: 0.75 });
       }
     } else if (pinId === 'power') {
       ball.atkMul = Math.min(3.2, ball.atkMul + stats.value);
@@ -5066,15 +5097,15 @@ function roundRectPath(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-
 function computeLayout(canvasW, canvasH) {
   const isWide = canvasW / Math.max(1, canvasH) >= 1.18;
   const pad = 6;
   const gap = 8;
 
   if (isWide) {
+    
     const availH = Math.max(100, canvasH - pad * 2);
-    const maxBoardW = Math.min(canvasW * 0.34, availH * (BOARD_W / BOARD_H));
+    const maxBoardW = Math.min(canvasW * 0.40, availH * (BOARD_W / BOARD_H));
     const boardScale = maxBoardW / BOARD_W;
     const boardDrawW = BOARD_W * boardScale;
     const boardDrawH = BOARD_H * boardScale;
@@ -5101,10 +5132,11 @@ function computeLayout(canvasW, canvasH) {
     return { isWide: true, boardRect, arenaRect };
   }
 
+  
   const availW = Math.max(120, canvasW - pad * 2);
   const availH = Math.max(160, canvasH - pad * 2 - gap);
 
-  const arenaMaxH = availH * 0.42;
+  const arenaMaxH = availH * 0.40;
   const arenaScale = Math.min(availW / ARENA_W, arenaMaxH / ARENA_H);
   const arenaDrawW = ARENA_W * arenaScale;
   const arenaDrawH = ARENA_H * arenaScale;
@@ -5148,9 +5180,11 @@ class GameRenderer {
     const layout = computeLayout(canvasWidth, canvasHeight);
 
     ctx.save();
+    
     ctx.fillStyle = '#1b1412';
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
+    
     const ar = layout.arenaRect;
     ctx.save();
     roundRectPath(ctx, ar.x, ar.y, ar.w, ar.h, 10);
@@ -5167,11 +5201,13 @@ class GameRenderer {
     this._drawArena(ctx, state);
     ctx.restore();
 
+    
     ctx.strokeStyle = '#0d0908';
     ctx.lineWidth = 3;
     roundRectPath(ctx, ar.x, ar.y, ar.w, ar.h, 10);
     ctx.stroke();
 
+    
     const br = layout.boardRect;
     ctx.save();
     roundRectPath(ctx, br.x, br.y, br.w, br.h, 10);
@@ -5189,18 +5225,24 @@ class GameRenderer {
     ctx.restore();
   }
 
+  
+  
+  
   _drawArena(ctx, state) {
     const { battle, phase, timeLeft } = state;
 
+    
     const wallGrad = ctx.createLinearGradient(0, 0, 0, GROUND_TOP);
     wallGrad.addColorStop(0, '#1e1b18');
     wallGrad.addColorStop(1, '#2f2b27');
     ctx.fillStyle = wallGrad;
     ctx.fillRect(0, 0, ARENA_W, GROUND_TOP + 6);
 
+    
     ctx.fillStyle = '#3a3630';
     ctx.fillRect(0, GROUND_TOP - 4, ARENA_W, 8);
 
+    
     ctx.fillStyle = '#5c5a54';
     ctx.fillRect(0, GROUND_TOP, ARENA_W, ARENA_H - GROUND_TOP);
 
@@ -5218,6 +5260,7 @@ class GameRenderer {
         ctx.fillStyle = tone;
         ctx.fill();
 
+        
         ctx.strokeStyle = 'rgba(255,255,255,0.12)';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
@@ -5225,11 +5268,13 @@ class GameRenderer {
         ctx.lineTo(x + row.w - 18, row.y + 4);
         ctx.stroke();
 
+        
         roundRectPath(ctx, x + 2, row.y + 2, row.w - 4, row.h - 4, 18);
         ctx.strokeStyle = '#252320';
         ctx.lineWidth = 2.4;
         ctx.stroke();
 
+        
         if ((rIdx + c) % 3 === 1) {
           ctx.strokeStyle = 'rgba(30,28,25,0.45)';
           ctx.lineWidth = 1.3;
@@ -5242,6 +5287,7 @@ class GameRenderer {
       }
     });
 
+    
     ctx.fillStyle = '#48453f';
     ctx.fillRect(0, GROUND_BOTTOM + 6, ARENA_W, ARENA_H - GROUND_BOTTOM);
     ctx.strokeStyle = '#1f1d1a';
@@ -5251,12 +5297,14 @@ class GameRenderer {
     ctx.lineTo(ARENA_W, GROUND_BOTTOM + 6);
     ctx.stroke();
 
+    
     const gateGrad = ctx.createLinearGradient(0, GROUND_TOP, 38, GROUND_TOP);
     gateGrad.addColorStop(0, 'rgba(56,178,172,0.22)');
     gateGrad.addColorStop(1, 'rgba(56,178,172,0)');
     ctx.fillStyle = gateGrad;
     ctx.fillRect(0, GROUND_TOP, 38, GROUND_BOTTOM - GROUND_TOP);
 
+    
     if (battle.bossWarning) {
       const w = battle.bossWarning;
       const ratio = 1 - w.timer / w.maxTimer;
@@ -5285,12 +5333,16 @@ class GameRenderer {
       ctx.restore();
     }
 
+    
     this._drawDustPuffs(ctx, battle.dustPuffs);
 
+    
     this._drawArenaEffects(ctx, battle.effects);
 
+    
     this._drawAfterimages(ctx, battle.afterimages || []);
 
+    
     const renderList = battle.allyUnits
       .concat(battle.enemyUnits)
       .concat(battle.dyingUnits.map((d) => ({ ...d, _dying: true })))
@@ -5300,20 +5352,26 @@ class GameRenderer {
       this._drawCharacter(ctx, renderList[i]);
     }
 
+    
     this._drawSlashArcs(ctx, battle.slashArcs);
 
+    
     this._drawProjectiles(ctx, battle.projectiles);
 
+    
     this._drawHitSparks(ctx, battle.hitSparks || []);
 
+    
     this._drawDamageTexts(ctx, battle.damageTexts);
 
+    
     this._drawArenaHUD(ctx, battle, phase, timeLeft);
   }
 
   _drawArenaHUD(ctx, battle, phase, timeLeft) {
     const stats = battle.getArmyHpStats();
 
+    
     const barY = 10;
     const barW = 138;
     const barH = 14;
@@ -5337,6 +5395,7 @@ class GameRenderer {
     ctx.font = 'bold 10px sans-serif';
     ctx.fillText(`护阵 ${Math.max(0, Math.round(battle.baseHp))}`, 12, barY + 26);
 
+    
     const rX = ARENA_W - barW - 10;
     roundRectPath(ctx, rX, barY, barW, barH, 7);
     ctx.fillStyle = '#15191d';
@@ -5354,6 +5413,7 @@ class GameRenderer {
     ctx.textAlign = 'right';
     ctx.fillText(`敌方 ${stats.enemyPct}%`, rX + barW - 6, barY + 10.5);
 
+    
     const sec = Math.max(0, timeLeft || 0);
     const minStr = Math.floor(sec / 60);
     const secStr = String(sec % 60).padStart(2, '0');
@@ -5366,6 +5426,7 @@ class GameRenderer {
     ctx.strokeText(timeText, ARENA_W / 2, barY + 11);
     ctx.fillText(timeText, ARENA_W / 2, barY + 11);
 
+    
     if (stats.boss) {
       const bw = 200;
       const bh = 11;
@@ -5382,6 +5443,7 @@ class GameRenderer {
       ctx.lineWidth = 2;
       ctx.stroke();
 
+      
       ctx.beginPath();
       ctx.arc(bx - 1, by + bh / 2, 7.5, 0, Math.PI * 2);
       ctx.fillStyle = stats.boss.enraged ? '#d6bcfa' : '#fff5f5';
@@ -5400,6 +5462,9 @@ class GameRenderer {
     }
   }
 
+  
+  
+  
   _drawCharacter(ctx, u) {
     const isDying = Boolean(u._dying);
     const alpha = isDying ? Math.max(0, u.life / u.maxLife) : 1;
@@ -5423,11 +5488,13 @@ class GameRenderer {
       ctx.save();
       ctx.globalAlpha = alpha;
 
+      
       ctx.beginPath();
       ctx.ellipse(u.x + lungeX * 0.65, footY, drawSize * 0.30 * shScale, drawSize * 0.10 * shScale, 0, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(15, 12, 10, ${0.42 * shScale})`;
       ctx.fill();
 
+      
       if (!isDying && (u.isCaptain || u.tier >= 3 || u.isBoss)) {
         ctx.save();
         const ringColor = u.isBoss
@@ -5454,6 +5521,7 @@ class GameRenderer {
         ctx.restore();
       }
 
+      
       let atkTilt = 0;
       const walkStep = isWalking ? Math.abs(Math.sin(u.walkPhase)) : 0;
       let stretchY = isWalking
@@ -5463,8 +5531,8 @@ class GameRenderer {
       if (u.attackAnim > 0) {
         if (u.attackAnim < 0.34) {
           const t = u.attackAnim / 0.34;
-          atkTilt = -0.20 * facing * t; // 蓄力后仰
-          stretchY = 1 - 0.12 * t;       // 蓄力压低重心
+          atkTilt = -0.20 * facing * t; 
+          stretchY = 1 - 0.12 * t;       
         } else if (u.attackAnim < 0.64) {
           const t = (u.attackAnim - 0.34) / 0.30;
           const burst = Math.sin(t * Math.PI);
@@ -5473,6 +5541,7 @@ class GameRenderer {
         }
       }
 
+      
       let hitTilt = 0;
       if (u.hitSquash > 0.02 && !isDying) {
         const sq = u.hitSquash;
@@ -5494,6 +5563,7 @@ class GameRenderer {
 
       ctx.drawImage(spriteImg, -drawSize / 2, -drawSize + 4, drawSize, drawSize);
 
+      
       if (u.attackAnim > 0.04 && u.attackAnim < 0.35 && !isDying) {
         const charge = u.attackAnim / 0.35;
         const glowR = (3.5 + charge * 6.5) * (u.isBoss ? 1.35 : 1);
@@ -5512,6 +5582,7 @@ class GameRenderer {
         ctx.restore();
       }
 
+      
       if (u.hitFlash > 0.22 && !isDying) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
@@ -5520,6 +5591,7 @@ class GameRenderer {
         ctx.restore();
       }
 
+      
       if (u.hitFlash > 0.38 && !isDying) {
         const sparkR = 7 + u.hitFlash * 6;
         ctx.save();
@@ -5545,6 +5617,7 @@ class GameRenderer {
 
       ctx.restore();
 
+      
       if (!isDying && !u.isBoss && u.hp < u.maxHp) {
         const bw = Math.round(drawSize * 0.54);
         const bx = u.x + lungeX - bw / 2;
@@ -5555,6 +5628,7 @@ class GameRenderer {
         ctx.fillRect(bx, by, bw * Math.max(0, u.hp / u.maxHp), 3.5);
       }
 
+      
       if (!isDying && u.side === 'ally' && (u.tier >= 3 || u.isCaptain)) {
         const cx = u.x + lungeX;
         const cy = footY - zHeight - drawSize - 7;
@@ -5588,6 +5662,7 @@ class GameRenderer {
       return;
     }
 
+    
     ctx.save();
     ctx.globalAlpha = alpha;
     const shScale = Math.max(0.45, 1 - zHeight / 130);
@@ -5612,6 +5687,7 @@ class GameRenderer {
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
 
+    
     ctx.save();
     ctx.translate(-2, -10);
     ctx.rotate(armAngle);
@@ -5621,6 +5697,7 @@ class GameRenderer {
     roundRectPath(ctx, -20, -3.5, 24, 7, 2);
     ctx.fill();
     ctx.stroke();
+    
     ctx.beginPath();
     ctx.arc(-20, -1, 6, 0, Math.PI * 2);
     ctx.fillStyle = '#6b4226';
@@ -5637,6 +5714,7 @@ class GameRenderer {
     }
     ctx.restore();
 
+    
     ctx.fillStyle = '#8b5a2b';
     ctx.strokeStyle = '#1a110b';
     ctx.lineWidth = 2.3;
@@ -5655,6 +5733,7 @@ class GameRenderer {
     ctx.lineWidth = 2.4;
     ctx.stroke();
 
+    
     [-11, 11].forEach((wx) => {
       ctx.save();
       ctx.translate(wx, 1);
@@ -5666,6 +5745,7 @@ class GameRenderer {
       ctx.strokeStyle = '#1a110b';
       ctx.lineWidth = 2.2;
       ctx.stroke();
+      
       ctx.beginPath();
       ctx.moveTo(-6, 0); ctx.lineTo(6, 0);
       ctx.moveTo(0, -6); ctx.lineTo(0, 6);
@@ -5691,6 +5771,7 @@ class GameRenderer {
     ctx.lineCap = 'round';
     const outline = '#17110e';
 
+    
     if (vt === 'elixir' || (vt === 'boss_abyss' && u.enraged)) {
       ctx.save();
       ctx.strokeStyle = vt === 'elixir' ? '#f6e05e' : '#d6bcfa';
@@ -5701,6 +5782,7 @@ class GameRenderer {
       ctx.restore();
     }
 
+    
     ctx.strokeStyle = outline;
     ctx.lineWidth = isHeavy ? 5.2 : 4.2;
     ctx.beginPath();
@@ -5715,6 +5797,7 @@ class GameRenderer {
     ctx.moveTo(4, -5); ctx.lineTo(5 + legSwing, 6);
     ctx.stroke();
 
+    
     const bodyW = isHeavy ? 18 : (isProphet ? 15 : 13);
     const bodyH = isProphet ? 22 : (isHeavy ? 18 : 15);
     const bodyY = -5 - bodyH;
@@ -5741,6 +5824,7 @@ class GameRenderer {
     else if (vt === 'boss_prophet') { robeColor = '#f7fafc'; trimColor = '#d69e2e'; }
     else if (vt === 'boss_abyss') { robeColor = '#322659'; trimColor = '#f6e05e'; }
 
+    
     if (isBoss || vt === 'captain' || vt === 'elixir') {
       ctx.fillStyle = vt === 'boss_prophet' ? '#c53030' : (vt === 'captain' ? '#e53e3e' : '#551a1a');
       ctx.strokeStyle = outline;
@@ -5754,6 +5838,7 @@ class GameRenderer {
       ctx.stroke();
     }
 
+    
     roundRectPath(ctx, -bodyW / 2, bodyY, bodyW, bodyH, isProphet ? 4 : 5);
     ctx.fillStyle = robeColor;
     ctx.fill();
@@ -5761,15 +5846,18 @@ class GameRenderer {
     ctx.lineWidth = 2.2;
     ctx.stroke();
 
+    
     ctx.fillStyle = trimColor;
     ctx.fillRect(-bodyW / 2 + 1.5, -10, bodyW - 3, 3.2);
     if (isProphet) {
       ctx.fillRect(-2, bodyY + 2, 4, bodyH - 3);
     }
 
+    
     const headY = bodyY - 8;
     const headR = isHeavy ? 8.5 : 8;
 
+    
     ctx.beginPath();
     ctx.arc(0, headY, headR, 0, Math.PI * 2);
     ctx.fillStyle = vt === 'boss_bear' ? '#8c5332' : (vt === 'boss_abyss' ? '#cbd5e0' : '#fcd8b4');
@@ -5778,18 +5866,22 @@ class GameRenderer {
     ctx.lineWidth = 2.2;
     ctx.stroke();
 
+    
     if (vt === 'golem' || vt === 'heavy_orc' || vt === 'boss_rock') {
+      
       roundRectPath(ctx, -9, headY - 9, 18, 17, 5);
       ctx.fillStyle = '#718096';
       ctx.fill();
       ctx.strokeStyle = outline;
       ctx.lineWidth = 2.2;
       ctx.stroke();
+      
       ctx.strokeStyle = '#1a202c';
       ctx.lineWidth = 1.6;
       [-3, 0, 3].forEach((sx) => {
         ctx.beginPath(); ctx.moveTo(sx, headY - 2); ctx.lineTo(sx, headY + 5); ctx.stroke();
       });
+      
       ctx.fillStyle = vt === 'boss_rock' ? '#f6ad55' : '#e53e3e';
       ctx.beginPath();
       ctx.moveTo(-2, headY - 9);
@@ -5801,6 +5893,7 @@ class GameRenderer {
       ctx.lineWidth = 1.8;
       ctx.stroke();
     } else if (vt === 'boss_prophet') {
+      
       ctx.fillStyle = '#f7fafc';
       ctx.strokeStyle = outline;
       ctx.lineWidth = 2.2;
@@ -5811,6 +5904,7 @@ class GameRenderer {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+      
       ctx.strokeStyle = '#d69e2e';
       ctx.lineWidth = 2.2;
       ctx.beginPath();
@@ -5818,6 +5912,7 @@ class GameRenderer {
       ctx.stroke();
       this._drawCartoonFace(ctx, headY, true, '#2b6cb0');
     } else if (vt === 'boss_abyss') {
+      
       ctx.fillStyle = '#553c9a';
       ctx.strokeStyle = outline;
       ctx.lineWidth = 2.2;
@@ -5834,6 +5929,7 @@ class GameRenderer {
       ctx.stroke();
       this._drawCartoonFace(ctx, headY, true, '#e53e3e');
     } else if (vt === 'archer') {
+      
       ctx.fillStyle = '#d6b47c';
       ctx.strokeStyle = outline;
       ctx.lineWidth = 2.1;
@@ -5846,6 +5942,7 @@ class GameRenderer {
       ctx.stroke();
       this._drawCartoonFace(ctx, headY + 1, false);
     } else if (vt === 'captain' || vt === 'elixir') {
+      
       ctx.fillStyle = vt === 'captain' ? '#c53030' : '#2d3748';
       ctx.strokeStyle = outline;
       ctx.lineWidth = 2;
@@ -5858,6 +5955,7 @@ class GameRenderer {
       ctx.strokeRect(-3.5, headY - 14, 7, 5);
       this._drawCartoonFace(ctx, headY + 1, false);
     } else if (vt === 'boss_bear') {
+      
       [-7, 7].forEach((ex) => {
         ctx.beginPath(); ctx.arc(ex, headY - 7, 4, 0, Math.PI * 2);
         ctx.fillStyle = '#744225'; ctx.fill(); ctx.stroke();
@@ -5866,6 +5964,7 @@ class GameRenderer {
       ctx.fillRect(-8, headY - 6, 16, 3);
       this._drawCartoonFace(ctx, headY + 1, true, '#e53e3e');
     } else {
+      
       ctx.fillStyle = robeColor;
       ctx.strokeStyle = outline;
       ctx.lineWidth = 2.1;
@@ -5876,28 +5975,33 @@ class GameRenderer {
       this._drawCartoonFace(ctx, headY + 1, u.side === 'enemy');
     }
 
+    
     ctx.save();
     ctx.translate(4, bodyY + 6);
     ctx.rotate(swing);
 
     if (vt === 'archer' || vt === 'enemy_archer') {
+      
       ctx.strokeStyle = '#6b4226';
       ctx.lineWidth = 2.8;
       ctx.beginPath();
       ctx.arc(3, 0, 10, -Math.PI * 0.45, Math.PI * 0.45);
       ctx.stroke();
+      
       const pull = u.attackAnim > 0 && u.attackAnim < 0.5 ? -5 : 0;
       ctx.strokeStyle = '#edf2f7';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(5, -9.5); ctx.lineTo(3 + pull, 0); ctx.lineTo(5, 9.5);
       ctx.stroke();
+      
       ctx.strokeStyle = '#fef08a';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(3 + pull, 0); ctx.lineTo(15 + pull, 0);
       ctx.stroke();
     } else if (isProphet || vt === 'venom_mage' || vt === 'dark_mage' || vt === 'flame_mage') {
+      
       ctx.strokeStyle = '#6b4226';
       ctx.lineWidth = 3.2;
       ctx.beginPath();
@@ -5912,6 +6016,7 @@ class GameRenderer {
       ctx.lineWidth = 1.8;
       ctx.stroke();
     } else if (vt === 'axe_goblin' || vt === 'boss_rock' || vt === 'boss_bear') {
+      
       ctx.strokeStyle = '#5c3a21';
       ctx.lineWidth = 3.2;
       ctx.beginPath();
@@ -5929,6 +6034,7 @@ class GameRenderer {
       ctx.fill();
       ctx.stroke();
     } else {
+      
       const bladeLen = isHeavy || isBoss ? 22 : 17;
       ctx.strokeStyle = outline;
       ctx.lineWidth = 5.4;
@@ -5938,6 +6044,7 @@ class GameRenderer {
       ctx.lineWidth = 2.8;
       ctx.beginPath(); ctx.moveTo(1, 2); ctx.lineTo(6, -bladeLen); ctx.stroke();
 
+      
       ctx.strokeStyle = '#d69e2e';
       ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(-2, -1); ctx.lineTo(6, 1); ctx.stroke();
@@ -5947,6 +6054,7 @@ class GameRenderer {
   }
 
   _drawCartoonFace(ctx, y, angry, eyeColor) {
+    
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
     ctx.arc(2.5, y - 1, 2.3, 0, Math.PI * 2);
@@ -5964,6 +6072,7 @@ class GameRenderer {
       ctx.stroke();
     }
 
+    
     ctx.fillStyle = '#17110e';
     ctx.beginPath();
     ctx.arc(2.5, y + 3.2, 2.1, 0, Math.PI);
@@ -6025,6 +6134,7 @@ class GameRenderer {
       ctx.scale(a.dir, 1);
 
       if (a.slashType === 'claw') {
+        
         ctx.rotate(-0.45);
         for (let k = -1; k <= 1; k++) {
           const ox = k * 7;
@@ -6045,6 +6155,7 @@ class GameRenderer {
           ctx.stroke();
         }
       } else if (a.slashType === 'heavy') {
+        
         const r = a.radius * (0.85 + progress * 0.35);
         ctx.beginPath();
         ctx.arc(-4, 0, r, -Math.PI * 0.55, Math.PI * 0.48);
@@ -6065,6 +6176,7 @@ class GameRenderer {
         ctx.lineWidth = 2.4;
         ctx.stroke();
       } else {
+        
         const r = a.radius * (0.88 + progress * 0.28);
         ctx.beginPath();
         ctx.arc(-4, 0, r, -Math.PI * 0.52, Math.PI * 0.46);
@@ -6093,6 +6205,7 @@ class GameRenderer {
     for (let i = 0; i < projectiles.length; i++) {
       const p = projectiles[i];
 
+      
       if (p.trail && p.trail.length > 1) {
         ctx.save();
         ctx.lineCap = 'round';
@@ -6119,12 +6232,14 @@ class GameRenderer {
         ctx.strokeStyle = '#fef08a';
         ctx.lineWidth = 2.2;
         ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(10, 0); ctx.stroke();
+        
         ctx.fillStyle = '#81e6d9';
         ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-16, -4); ctx.lineTo(-8, 0); ctx.lineTo(-16, 4); ctx.closePath(); ctx.fill();
         ctx.fillStyle = '#ffffff';
         ctx.beginPath(); ctx.moveTo(13, 0); ctx.lineTo(6, -4); ctx.lineTo(6, 4); ctx.closePath(); ctx.fill();
       } else if (p.kind === 'thunder_orb') {
         ctx.rotate(p.spin || 0);
+        
         ctx.beginPath();
         ctx.arc(0, 0, 10, 0, Math.PI * 2);
         ctx.fillStyle = '#9f7aea';
@@ -6202,6 +6317,7 @@ class GameRenderer {
         ctx.lineWidth = 2.6;
         ctx.stroke();
       } else if (ef.type === 'lightning') {
+        
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.strokeStyle = '#1b0d30';
@@ -6242,15 +6358,20 @@ class GameRenderer {
     ctx.restore();
   }
 
+  
+  
+  
   _drawPegBoard(ctx, state) {
     const { physics, phase } = state;
 
+    
     const bgGrad = ctx.createLinearGradient(0, BOARD_TOP, 0, BOARD_H);
     bgGrad.addColorStop(0, '#0f473e');
     bgGrad.addColorStop(1, '#092e28');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, BOARD_W, BOARD_H);
 
+    
     ctx.save();
     ctx.strokeStyle = 'rgba(255,255,255,0.05)';
     ctx.lineWidth = 2;
@@ -6262,8 +6383,10 @@ class GameRenderer {
     ctx.stroke();
     ctx.restore();
 
+    
     this._drawBoardCrest(ctx);
 
+    
     ctx.save();
     ctx.beginPath();
     ctx.ellipse(BOARD_W / 2, BOARD_TOP + 22, 13, 5, 0, 0, Math.PI * 2);
@@ -6274,6 +6397,7 @@ class GameRenderer {
     ctx.stroke();
     ctx.restore();
 
+    
     if (physics.hazard && physics.hazard.label) {
       ctx.save();
       roundRectPath(ctx, BOARD_W / 2 - 80, BOARD_TOP + 31, 160, 17, 8.5);
@@ -6286,6 +6410,7 @@ class GameRenderer {
       ctx.restore();
     }
 
+    
     if (physics.vortexPos) {
       const vp = physics.vortexPos;
       ctx.save();
@@ -6310,6 +6435,7 @@ class GameRenderer {
       ctx.restore();
     }
 
+    
     const hintSet = Array.isArray(state.hintPegIndices) ? state.hintPegIndices : [];
     for (let i = 0; i < physics.pegs.length; i++) {
       const p = physics.pegs[i];
@@ -6338,8 +6464,10 @@ class GameRenderer {
       }
     }
 
+    
     this._drawCups(ctx, physics);
 
+    
     for (let i = 0; i < physics.balls.length; i++) {
       const b = physics.balls[i];
       for (let t = 0; t < b.trail.length; t++) {
@@ -6366,6 +6494,7 @@ class GameRenderer {
       ctx.fillText(b.label, b.x, b.y + 3);
     }
 
+    
     for (let i = 0; i < physics.particles.length; i++) {
       const pt = physics.particles[i];
       ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
@@ -6389,6 +6518,7 @@ class GameRenderer {
     }
     ctx.globalAlpha = 1;
 
+    
     if (phase === 'PREPARE') {
       ctx.save();
       roundRectPath(ctx, BOARD_W / 2 - 96, CUP_TOP - 22, 192, 18, 9);
@@ -6406,78 +6536,86 @@ class GameRenderer {
   }
 
   _drawBoardCrest(ctx) {
+    ctx.save();
+    const sy = BOARD_TOP / 60;
+    ctx.scale(1, sy);
+    
     ctx.fillStyle = '#2d1414';
-    ctx.fillRect(0, 0, BOARD_W, BOARD_TOP);
+    ctx.fillRect(0, 0, BOARD_W, 60);
 
+    
     ctx.strokeStyle = '#140c0a';
     ctx.lineWidth = 2.2;
-    [36, BOARD_W - 36].forEach((tx) => {
+    [38, BOARD_W - 38].forEach((tx) => {
       ctx.fillStyle = '#e7d8b9';
-      roundRectPath(ctx, tx - 22, 22, 44, 42, 4);
+      roundRectPath(ctx, tx - 24, 20, 48, 40, 4);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#c53030';
       ctx.beginPath();
-      ctx.moveTo(tx - 28, 26);
-      ctx.lineTo(tx, 6);
-      ctx.lineTo(tx + 28, 26);
+      ctx.moveTo(tx - 30, 24);
+      ctx.lineTo(tx, 5);
+      ctx.lineTo(tx + 30, 24);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#1b1412';
-      roundRectPath(ctx, tx - 5, 34, 10, 14, 5);
+      roundRectPath(ctx, tx - 5, 32, 10, 14, 5);
       ctx.fill();
     });
 
+    
     ctx.fillStyle = '#ded0b2';
-    ctx.fillRect(56, 30, BOARD_W - 112, 34);
-    ctx.strokeRect(56, 30, BOARD_W - 112, 34);
+    ctx.fillRect(60, 28, BOARD_W - 120, 32);
+    ctx.strokeRect(60, 28, BOARD_W - 120, 32);
 
     ctx.fillStyle = '#c53030';
     ctx.beginPath();
-    ctx.moveTo(64, 34); ctx.quadraticCurveTo(92, 54, 114, 42); ctx.lineTo(114, 56); ctx.lineTo(64, 56); ctx.closePath();
+    ctx.moveTo(68, 32); ctx.quadraticCurveTo(106, 52, 134, 40); ctx.lineTo(134, 54); ctx.lineTo(68, 54); ctx.closePath();
     ctx.fill(); ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(BOARD_W - 64, 34); ctx.quadraticCurveTo(BOARD_W - 92, 54, BOARD_W - 114, 42); ctx.lineTo(BOARD_W - 114, 56); ctx.lineTo(BOARD_W - 64, 56); ctx.closePath();
+    ctx.moveTo(BOARD_W - 68, 32); ctx.quadraticCurveTo(BOARD_W - 106, 52, BOARD_W - 134, 40); ctx.lineTo(BOARD_W - 134, 54); ctx.lineTo(BOARD_W - 68, 54); ctx.closePath();
     ctx.fill(); ctx.stroke();
 
+    
     const cx = BOARD_W / 2;
     ctx.fillStyle = '#f6ad55';
     ctx.beginPath();
-    ctx.moveTo(cx - 22, 20); ctx.lineTo(cx - 26, 6); ctx.lineTo(cx - 10, 14);
-    ctx.lineTo(cx, 3); ctx.lineTo(cx + 10, 14); ctx.lineTo(cx + 26, 6); ctx.lineTo(cx + 22, 20);
+    ctx.moveTo(cx - 22, 19); ctx.lineTo(cx - 26, 6); ctx.lineTo(cx - 10, 13);
+    ctx.lineTo(cx, 3); ctx.lineTo(cx + 10, 13); ctx.lineTo(cx + 26, 6); ctx.lineTo(cx + 22, 19);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = '#1a5e63';
     ctx.beginPath();
-    ctx.moveTo(cx - 21, 19);
-    ctx.lineTo(cx + 21, 19);
-    ctx.lineTo(cx + 18, 42);
-    ctx.quadraticCurveTo(cx, 57, cx, 57);
-    ctx.quadraticCurveTo(cx, 57, cx - 18, 42);
+    ctx.moveTo(cx - 21, 18);
+    ctx.lineTo(cx + 21, 18);
+    ctx.lineTo(cx + 18, 40);
+    ctx.quadraticCurveTo(cx, 55, cx, 55);
+    ctx.quadraticCurveTo(cx, 55, cx - 18, 40);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = '#fffbeb';
     ctx.beginPath();
-    ctx.arc(cx, 35, 9, 0, Math.PI * 2);
+    ctx.arc(cx, 33, 9, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#140c0a';
     ctx.beginPath();
-    ctx.arc(cx, 35, 3.6, 0, Math.PI * 2);
+    ctx.arc(cx, 33, 3.6, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = '#e7d8b9';
-    ctx.fillRect(0, BOARD_TOP - 5, BOARD_W, 5);
+    ctx.fillRect(0, 55, BOARD_W, 5);
     ctx.strokeStyle = '#140c0a';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(0, BOARD_TOP); ctx.lineTo(BOARD_W, BOARD_TOP);
+    ctx.moveTo(0, 60); ctx.lineTo(BOARD_W, 60);
     ctx.stroke();
+    ctx.restore();
   }
 
   _drawNormalShieldPeg(ctx, p, isPrepare) {
@@ -6489,6 +6627,7 @@ class GameRenderer {
       ctx.scale(s, s);
     }
 
+    
     ctx.beginPath();
     ctx.moveTo(-r * 0.95, -r * 0.85);
     ctx.lineTo(r * 0.95, -r * 0.85);
@@ -6522,6 +6661,7 @@ class GameRenderer {
       ctx.scale(s, s);
     }
 
+    
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.fillStyle = cfg.color;
@@ -6530,17 +6670,20 @@ class GameRenderer {
     ctx.lineWidth = 2.4;
     ctx.stroke();
 
+    
     ctx.beginPath();
     ctx.arc(0, 0, r - 2.3, 0, Math.PI * 2);
     ctx.strokeStyle = 'rgba(255,255,255,0.65)';
     ctx.lineWidth = 1.2;
     ctx.stroke();
 
+    
     ctx.fillStyle = '#120d0a';
     ctx.font = '900 10px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(cfg.shortName, 0, 3.6);
 
+    
     if (p.specialPinId === 'split' && p.remainingSplits > 0) {
       ctx.beginPath();
       ctx.arc(r - 1, -r + 1, 5.2, 0, Math.PI * 2);
@@ -6557,6 +6700,7 @@ class GameRenderer {
     const cupW = (BOARD_RIGHT - BOARD_LEFT) / CUP_COUNT;
     const cupH = BOARD_BOTTOM - CUP_TOP - 8;
 
+    
     roundRectPath(ctx, BOARD_LEFT - 2, CUP_TOP - 2, BOARD_RIGHT - BOARD_LEFT + 4, cupH + 4, 6);
     ctx.fillStyle = '#0c1916';
     ctx.fill();
@@ -6566,6 +6710,7 @@ class GameRenderer {
       const mult = physics.cups[i];
       const flash = physics.cupFlash[i] || 0;
 
+      
       let bg = '#4a5568';
       let fg = '#edf2f7';
       if (mult >= 8) { bg = '#f6c85f'; fg = '#241404'; }
@@ -6598,6 +6743,7 @@ class GameRenderer {
       }
     }
 
+    
     if (physics.totalBallsCount > 0) {
       const barY = BOARD_BOTTOM - 6;
       const barW = BOARD_RIGHT - BOARD_LEFT;
@@ -6616,6 +6762,7 @@ class GameRenderer {
   
   renderUnitPortrait(ctx, width, height, visualType) {
     ctx.clearRect(0, 0, width, height);
+    
     roundRectPath(ctx, 2, 2, width - 4, height - 4, 12);
     ctx.fillStyle = '#6c6a64';
     ctx.fill();
@@ -6623,6 +6770,7 @@ class GameRenderer {
     ctx.lineWidth = 2;
     ctx.stroke();
 
+    
     ctx.beginPath();
     ctx.ellipse(width * 0.5, height * 0.78, width * 0.28, height * 0.08, 0, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(15,13,12,0.34)';
@@ -7305,6 +7453,7 @@ module.exports = {
       const audioService = __require('services/audio.js');
       const spriteStore = __require('engine/sprites.js');
       const { CHAPTERS, LEVELS } = __require('data/levels.js');
+      const { PUZZLE_STAGES } = __require('data/modes.js');
       const { PLAYER_UNIT_LIST, getPlayerUnitStats, PLAYER_UNITS } = __require('data/units.js');
       const { SPECIAL_PIN_LIST, SPECIAL_PINS, getPinStats } = __require('data/pins.js');
       const { CAPTAIN_LIST, CAPTAINS, getCaptainStats } = __require('data/captains.js');
@@ -7854,8 +8003,7 @@ module.exports = {
         }
         appState.lastUiPhase = ui.phase;
 
-        if (ui.phase === 'PREPARE') {
-          const storyBox = document.getElementById('story-float');
+        const storyBox = document.getElementById('story-float');
         if (storyBox) {
           if (ui.storyBanner && ui.phase === 'PREPARE') {
             storyBox.style.display = 'block';
@@ -7864,6 +8012,7 @@ module.exports = {
             storyBox.style.display = 'none';
           }
         }
+        if (ui.phase === 'PREPARE') {
         const prepSig = JSON.stringify([ui.roundText, ui.selectedCaptainId, ui.canClaimAdPin, ui.canClaimAdBuff, ui.canClaimAdHint, ui.placedCount, ui.totalPinCount, ui.handPins, ui.ballSummary]);
           if (appState.lastPrepareSig === prepSig && document.getElementById('btn-drop')) return;
           appState.lastPrepareSig = prepSig;

@@ -21,11 +21,11 @@ const SPECIAL_PINS = {
     id: 'spring',
     name: '御风阵',
     shortName: '风',
-    tag: '强力弹射',
+    tag: '顺风导流',
     color: '#68d391',
     bgColor: '#22543d',
-    desc: '高弹力灵风阵眼，将灵珠猛烈弹向两侧高倍率灵泉，是绕开黑洞的利器。',
-    baseValue: 1.55, // 弹射速度倍率
+    desc: '顺风导流阵眼，将灵珠干脆甩向两侧高倍率灵泉（单珠仅触发一次，绝不乱弹）。',
+    baseValue: 1.55, // 导流速度倍率
     perLevel: 0.08,
     unlockCost: 0,
     upgradeBaseCost: 60

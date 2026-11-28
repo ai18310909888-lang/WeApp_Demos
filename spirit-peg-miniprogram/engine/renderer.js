@@ -52,9 +52,9 @@ function computeLayout(canvasW, canvasH) {
   const gap = 8;
 
   if (isWide) {
-    // 宽屏双栏：左聚灵盘（300:400），右超大演武场（560:300）
+    // 宽屏双栏：左宽幅聚灵盘（420:316），右超大演武场（560:300）
     const availH = Math.max(100, canvasH - pad * 2);
-    const maxBoardW = Math.min(canvasW * 0.34, availH * (BOARD_W / BOARD_H));
+    const maxBoardW = Math.min(canvasW * 0.40, availH * (BOARD_W / BOARD_H));
     const boardScale = maxBoardW / BOARD_W;
     const boardDrawW = BOARD_W * boardScale;
     const boardDrawH = BOARD_H * boardScale;
@@ -81,11 +81,11 @@ function computeLayout(canvasW, canvasH) {
     return { isWide: true, boardRect, arenaRect };
   }
 
-  // 竖屏双区：上方演武场满宽，下方剩余全部空间给 360×368 宽幅聚灵盘，消除左右大黑边
+  // 竖屏双区：上方演武场满宽，下方剩余空间给 420×316 宽幅聚灵盘，上下同宽对齐无黑边
   const availW = Math.max(120, canvasW - pad * 2);
   const availH = Math.max(160, canvasH - pad * 2 - gap);
 
-  const arenaMaxH = availH * 0.42;
+  const arenaMaxH = availH * 0.40;
   const arenaScale = Math.min(availW / ARENA_W, arenaMaxH / ARENA_H);
   const arenaDrawW = ARENA_W * arenaScale;
   const arenaDrawH = ARENA_H * arenaScale;
@@ -1489,89 +1489,86 @@ class GameRenderer {
   }
 
   _drawBoardCrest(ctx) {
+    ctx.save();
+    const sy = BOARD_TOP / 60;
+    ctx.scale(1, sy);
     // 顶部暗红夜空底
     ctx.fillStyle = '#2d1414';
-    ctx.fillRect(0, 0, BOARD_W, BOARD_TOP);
+    ctx.fillRect(0, 0, BOARD_W, 60);
 
     // 左右仙楼塔顶 + 红旗
     ctx.strokeStyle = '#140c0a';
     ctx.lineWidth = 2.2;
-    [36, BOARD_W - 36].forEach((tx) => {
-      // 塔身
+    [38, BOARD_W - 38].forEach((tx) => {
       ctx.fillStyle = '#e7d8b9';
-      roundRectPath(ctx, tx - 22, 22, 44, 42, 4);
+      roundRectPath(ctx, tx - 24, 20, 48, 40, 4);
       ctx.fill();
       ctx.stroke();
-      // 朱红飞檐屋顶
       ctx.fillStyle = '#c53030';
       ctx.beginPath();
-      ctx.moveTo(tx - 28, 26);
-      ctx.lineTo(tx, 6);
-      ctx.lineTo(tx + 28, 26);
+      ctx.moveTo(tx - 30, 24);
+      ctx.lineTo(tx, 5);
+      ctx.lineTo(tx + 30, 24);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      // 塔窗
       ctx.fillStyle = '#1b1412';
-      roundRectPath(ctx, tx - 5, 34, 10, 14, 5);
+      roundRectPath(ctx, tx - 5, 32, 10, 14, 5);
       ctx.fill();
     });
 
     // 中央横墙 + 赤红帷幔
     ctx.fillStyle = '#ded0b2';
-    ctx.fillRect(56, 30, BOARD_W - 112, 34);
-    ctx.strokeRect(56, 30, BOARD_W - 112, 34);
+    ctx.fillRect(60, 28, BOARD_W - 120, 32);
+    ctx.strokeRect(60, 28, BOARD_W - 120, 32);
 
-    // 左右绯红绸带
     ctx.fillStyle = '#c53030';
     ctx.beginPath();
-    ctx.moveTo(64, 34); ctx.quadraticCurveTo(92, 54, 114, 42); ctx.lineTo(114, 56); ctx.lineTo(64, 56); ctx.closePath();
+    ctx.moveTo(68, 32); ctx.quadraticCurveTo(106, 52, 134, 40); ctx.lineTo(134, 54); ctx.lineTo(68, 54); ctx.closePath();
     ctx.fill(); ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(BOARD_W - 64, 34); ctx.quadraticCurveTo(BOARD_W - 92, 54, BOARD_W - 114, 42); ctx.lineTo(BOARD_W - 114, 56); ctx.lineTo(BOARD_W - 64, 56); ctx.closePath();
+    ctx.moveTo(BOARD_W - 68, 32); ctx.quadraticCurveTo(BOARD_W - 106, 52, BOARD_W - 134, 40); ctx.lineTo(BOARD_W - 134, 54); ctx.lineTo(BOARD_W - 68, 54); ctx.closePath();
     ctx.fill(); ctx.stroke();
 
     // 中央金冠灵阵盾徽
     const cx = BOARD_W / 2;
     ctx.fillStyle = '#f6ad55';
     ctx.beginPath();
-    ctx.moveTo(cx - 22, 20); ctx.lineTo(cx - 26, 6); ctx.lineTo(cx - 10, 14);
-    ctx.lineTo(cx, 3); ctx.lineTo(cx + 10, 14); ctx.lineTo(cx + 26, 6); ctx.lineTo(cx + 22, 20);
+    ctx.moveTo(cx - 22, 19); ctx.lineTo(cx - 26, 6); ctx.lineTo(cx - 10, 13);
+    ctx.lineTo(cx, 3); ctx.lineTo(cx + 10, 13); ctx.lineTo(cx + 26, 6); ctx.lineTo(cx + 22, 19);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // 盾牌主体
     ctx.fillStyle = '#1a5e63';
     ctx.beginPath();
-    ctx.moveTo(cx - 21, 19);
-    ctx.lineTo(cx + 21, 19);
-    ctx.lineTo(cx + 18, 42);
-    ctx.quadraticCurveTo(cx, 57, cx, 57);
-    ctx.quadraticCurveTo(cx, 57, cx - 18, 42);
+    ctx.moveTo(cx - 21, 18);
+    ctx.lineTo(cx + 21, 18);
+    ctx.lineTo(cx + 18, 40);
+    ctx.quadraticCurveTo(cx, 55, cx, 55);
+    ctx.quadraticCurveTo(cx, 55, cx - 18, 40);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    // 中央亮白八卦/仙阵眼
     ctx.fillStyle = '#fffbeb';
     ctx.beginPath();
-    ctx.arc(cx, 35, 9, 0, Math.PI * 2);
+    ctx.arc(cx, 33, 9, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#140c0a';
     ctx.beginPath();
-    ctx.arc(cx, 35, 3.6, 0, Math.PI * 2);
+    ctx.arc(cx, 33, 3.6, 0, Math.PI * 2);
     ctx.fill();
 
-    // 下沿金边分隔条
     ctx.fillStyle = '#e7d8b9';
-    ctx.fillRect(0, BOARD_TOP - 5, BOARD_W, 5);
+    ctx.fillRect(0, 55, BOARD_W, 5);
     ctx.strokeStyle = '#140c0a';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(0, BOARD_TOP); ctx.lineTo(BOARD_W, BOARD_TOP);
+    ctx.moveTo(0, 60); ctx.lineTo(BOARD_W, 60);
     ctx.stroke();
+    ctx.restore();
   }
 
   _drawNormalShieldPeg(ctx, p, isPrepare) {
