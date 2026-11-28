@@ -1,5 +1,6 @@
 const storage = require('../../services/storage');
 const adService = require('../../services/ad');
+const spriteStore = require('../../engine/sprites');
 const { decodeShareQuery, buildShareCard } = require('../../services/share');
 const { GameController } = require('../../engine/controller');
 
@@ -95,6 +96,7 @@ Page({
         this._canvasWidth = info.width;
         this._canvasHeight = info.height;
 
+        spriteStore.preloadForCanvas(canvas);
         this._startLoop();
       });
   },

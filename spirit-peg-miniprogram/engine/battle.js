@@ -111,6 +111,7 @@ class AutoBattleEngine {
           skillCooldown: cfg.skillCooldown || 6.5,
           skillTimer: cfg.skillCooldown ? cfg.skillCooldown * 0.65 : 99,
           skillName: cfg.skillName || '妖王重击',
+          animState: 'idle',
           hitFlash: 0,
           stunTimer: 0
         });
@@ -119,7 +120,7 @@ class AutoBattleEngine {
   }
 
   /**
-   * 灵珠落入灵泉杯口时召唤修士大军
+   * 灵珠落入灵泉杯口时召唤修士大军，从左侧山门滑步出列至阵型位
    */
   summonFromBall(ball, cupMultiplier) {
     this.summonedTotal += cupMultiplier;
@@ -143,9 +144,14 @@ class AutoBattleEngine {
     const atk = Math.round(base.atk * ball.atkMul * capBuff.atkMul * roleAtkMul * this.perkBuffs.atkMul * Math.pow(mergePower, 0.92));
     const speed = base.speed * capBuff.speedMul * this.perkBuffs.speedMul;
 
+    const isFrontline = base.role === 'melee' || base.role === 'elite';
+
     for (let i = 0; i < entityCount; i++) {
-      const laneY = ARENA_TOP + 20 + this.rng() * (ARENA_BOTTOM - ARENA_TOP - 40);
-      const startX = ARENA_LEFT + 6 + this.rng() * 22;
+      const laneY = ARENA_TOP + 22 + this.rng() * (ARENA_BOTTOM - ARENA_TOP - 44);
+      const startX = ARENA_LEFT + 2 + this.rng() * 10;
+      const rallyX = isFrontline
+        ? 86 + this.rng() * 44
+        : 44 + this.rng() * 40;
       this.allyUnits.push({
         uid: ++this.uidCounter,
         side: 'ally',
@@ -157,6 +163,8 @@ class AutoBattleEngine {
         accent: base.accent,
         x: startX,
         y: laneY,
+        rallyX,
+        rallyY: laneY,
         hp,
         maxHp: hp,
         atk,
@@ -167,6 +175,7 @@ class AutoBattleEngine {
         splashRadius: base.splashRadius + (ball.splashBonus ? 30 : 0),
         radius: base.radius + (mergePower > 1.5 ? 2 : 0),
         isEliteMerged: mergePower > 1.5,
+        animState: 'move',
         hitFlash: 0,
         stunTimer: 0
       });
@@ -174,6 +183,55 @@ class AutoBattleEngine {
 
     // 召唤成功给长老少量充能
     this.energy = Math.min(100, this.energy + Math.min(12, cupMultiplier * 1.4));
+  }
+
+  /**
+   * 落球聚兵期（DROPPING）：我方修士丝滑出列集结，敌方在右侧蓄势待命不提前偷家
+   */
+  stepRally(dt) {
+    this._updateEffects(dt);
+    this._updateProjectiles(dt);
+
+    for (let i = 0; i < this.allyUnits.length; i++) {
+      const u = this.allyUnits[i];
+      const tx = u.rallyX != null ? u.rallyX : 96;
+      const ty = u.rallyY != null ? u.rallyY : u.y;
+      const dx = tx - u.x;
+      const dy = ty - u.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 3) {
+        const stepSpd = Math.max(105, u.speed * 1.9);
+        const move = Math.min(dist, stepSpd * dt);
+        u.x += (dx / dist) * move;
+        u.y += (dy / dist) * move;
+        u.animState = 'move';
+      } else {
+        u.animState = 'idle';
+      }
+    }
+
+    for (let i = 0; i < this.enemyUnits.length; i++) {
+      this.enemyUnits[i].animState = 'idle';
+    }
+
+    this._applySeparation(this.allyUnits, dt, 16);
+    this._applySeparation(this.enemyUnits, dt, 16);
+  }
+
+  /**
+   * 全部灵珠落完，正式吹响全军对冲号角
+   */
+  beginCharge() {
+    this.battleTime = 0;
+    this.effects.push({
+      type: 'banner',
+      x: 180,
+      y: 96,
+      text: '阵成 · 全军出击！',
+      color: '#fbd38d',
+      life: 1.15,
+      maxLife: 1.15
+    });
   }
 
   /**
@@ -335,24 +393,27 @@ class AutoBattleEngine {
       if (u.hitFlash > 0) u.hitFlash = Math.max(0, u.hitFlash - dt * 5);
       if (u.stunTimer > 0) {
         u.stunTimer -= dt;
+        u.animState = 'idle';
         continue;
       }
       u.attackTimer -= dt * frenzyFactor;
 
       const target = this._findNearest(u, this.enemyUnits);
       if (!target) {
-        // 向前推进
         u.x = Math.min(ARENA_RIGHT - 20, u.x + u.speed * dt);
+        u.animState = u.x < ARENA_RIGHT - 22 ? 'move' : 'idle';
         continue;
       }
 
       const dist = Math.hypot(target.x - u.x, target.y - u.y);
       if (dist <= u.range + target.radius) {
+        u.animState = 'attack';
         if (u.attackTimer <= 0) {
           u.attackTimer = u.attackInterval;
           this._performAttack(u, target, this.enemyUnits);
         }
       } else {
+        u.animState = 'move';
         const dx = (target.x - u.x) / dist;
         const dy = (target.y - u.y) / dist;
         u.x += dx * u.speed * dt;
@@ -366,6 +427,7 @@ class AutoBattleEngine {
       if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt * 5);
       if (e.stunTimer > 0) {
         e.stunTimer -= dt;
+        e.animState = 'idle';
         continue;
       }
       e.attackTimer -= dt;
@@ -392,11 +454,13 @@ class AutoBattleEngine {
       if (target) {
         const dist = Math.hypot(target.x - e.x, target.y - e.y);
         if (dist <= e.range + target.radius) {
+          e.animState = 'attack';
           if (e.attackTimer <= 0) {
             e.attackTimer = e.attackInterval;
             this._performAttack(e, target, this.allyUnits);
           }
         } else {
+          e.animState = 'move';
           const dx = (target.x - e.x) / dist;
           const dy = (target.y - e.y) / dist;
           e.x += dx * e.speed * dt;
@@ -405,21 +469,27 @@ class AutoBattleEngine {
       } else {
         // 敌军直扑宗门山门
         if (e.x > ARENA_LEFT + 14) {
+          e.animState = 'move';
           e.x -= e.speed * dt;
-        } else if (e.attackTimer <= 0) {
-          e.attackTimer = e.attackInterval;
-          this.baseHp = Math.max(0, this.baseHp - e.atk);
-          this.damageTexts.push({
-            x: ARENA_LEFT + 12,
-            y: ARENA_TOP + 24,
-            text: `-${e.atk}`,
-            color: '#fc8181',
-            life: 0.7
-          });
+        } else {
+          e.animState = 'attack';
+          if (e.attackTimer <= 0) {
+            e.attackTimer = e.attackInterval;
+            this.baseHp = Math.max(0, this.baseHp - e.atk);
+            this.damageTexts.push({
+              x: ARENA_LEFT + 12,
+              y: ARENA_TOP + 24,
+              text: `-${e.atk}`,
+              color: '#fc8181',
+              life: 0.7
+            });
+          }
         }
       }
     }
 
+    this._applySeparation(this.allyUnits, dt, 15);
+    this._applySeparation(this.enemyUnits, dt, 15);
     this._cleanupDead();
 
     // 判定胜负
@@ -434,6 +504,35 @@ class AutoBattleEngine {
       return { status: 'timeout' };
     }
     return { status: 'fighting' };
+  }
+
+  /**
+   * 同阵营单位柔和排斥力：避免爆兵重叠成一团，并约束在战场边界内
+   */
+  _applySeparation(units, dt, minSpacing) {
+    const n = units.length;
+    for (let i = 0; i < n; i++) {
+      const a = units[i];
+      for (let j = i + 1; j < n; j++) {
+        const b = units[j];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const d2 = dx * dx + dy * dy;
+        const space = minSpacing + (a.isBoss || b.isBoss ? 10 : 0);
+        if (d2 > 0.01 && d2 < space * space) {
+          const d = Math.sqrt(d2);
+          const push = ((space - d) / space) * 34 * dt;
+          const nx = dx / d;
+          const ny = dy / d;
+          a.x -= nx * push;
+          a.y -= ny * push;
+          b.x += nx * push;
+          b.y += ny * push;
+        }
+      }
+      a.x = Math.max(ARENA_LEFT + 6, Math.min(ARENA_RIGHT - 6, a.x));
+      a.y = Math.max(ARENA_TOP + 18, Math.min(ARENA_BOTTOM - 12, a.y));
+    }
   }
 
   _findNearest(unit, pool) {

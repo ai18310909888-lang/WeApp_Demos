@@ -19,7 +19,7 @@ const CUP_COUNT = 7;
 
 const FIXED_DT = 1 / 60;
 const SUBSTEPS = 2;
-const BASE_GRAVITY = 560;
+const BASE_GRAVITY = 640;
 const BALL_RADIUS = 7.5;
 const PEG_RADIUS = 6.2;
 const SPECIAL_PEG_RADIUS = 10.5;
@@ -262,7 +262,7 @@ class PegBoardPhysics {
       this.dropTimer -= dt;
       if (this.dropTimer <= 0) {
         this._spawnNextBall();
-        this.dropTimer = 0.34;
+        this.dropTimer = 0.22;
       }
     }
 

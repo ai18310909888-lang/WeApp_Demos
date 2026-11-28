@@ -109,6 +109,7 @@ class GameController {
       onEvent: (ev) => {
         if (ev.type === 'drop_complete' && this.phase === 'DROPPING') {
           this.phase = 'FIGHTING';
+          this.battle.beginCharge();
           this._emitUI(true);
         }
       }
@@ -318,13 +319,16 @@ class GameController {
   _fixedStep(dt) {
     this.physics.step(dt);
 
-    const isCombatActive = this.phase === 'DROPPING' || this.phase === 'FIGHTING';
-    const res = this.battle.step(dt, isCombatActive);
+    if (this.phase === 'DROPPING') {
+      // 落球聚兵期：我方修士丝滑入场列阵，敌方在右侧蓄势待命，不提前偷家
+      this.battle.stepRally(dt);
+      return;
+    }
 
     if (this.phase === 'FIGHTING') {
+      const res = this.battle.step(dt, true);
       if (res.status === 'wave_cleared') {
         if (this.currentRound + 1 < this.totalRounds) {
-          // 进入顿悟三选一
           this.phase = 'PERK_SELECT';
           this.perkChoices = this._rollPerks(3);
           this._emitUI(true);
@@ -334,15 +338,10 @@ class GameController {
       } else if (res.status === 'defeat' || res.status === 'timeout') {
         this._finishGame(false);
       }
-    } else if (this.phase === 'DROPPING' && res.status === 'wave_cleared' && this.physics.dropFinished) {
-      if (this.currentRound + 1 < this.totalRounds) {
-        this.phase = 'PERK_SELECT';
-        this.perkChoices = this._rollPerks(3);
-        this._emitUI(true);
-      } else {
-        this._finishGame(true);
-      }
+      return;
     }
+
+    this.battle.step(dt, false);
   }
 
   _rollPerks(count) {

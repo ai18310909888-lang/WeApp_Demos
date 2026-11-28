@@ -31,7 +31,9 @@
   <!-- Tab 1: 兵营演武 -->
   <view class="list-wrap" wx:if="{{activeTab === 'units'}}">
     <view wx:for="{{units}}" wx:key="id" class="item-card card">
-      <view class="unit-avatar" style="background: {{item.ballColor}};">{{item.shortName}}</view>
+      <view class="unit-avatar" style="border-color: {{item.ballColor}};">
+        <image class="unit-sprite-img" src="/assets/sprites/{{item.id}}.png" mode="aspectFit"></image>
+      </view>
       <view class="item-body">
         <view class="item-head">
           <text class="item-name">{{item.name}}</text>
