@@ -1,6 +1,10 @@
 /**
  * 单局游戏状态机主控制器（纯 JS，零 wx 依赖）
- * 节奏核心：布阵 -> 同步推进交战+实时落珠增援 -> 战间顿悟(支持全拿) -> 胜负结算(支持惜败复活翻盘)
+ * 支持 4 大玩法模式：
+ * - campaign（主线 15 关，含剧情对话、限时斩首、高星护法试炼、线性难度爬坡）
+ * - tower（无尽镇妖塔：无限肉鸽爬塔，逐层线性加难 + 每层顿悟）
+ * - puzzle（残局破阵：5 关策略解谜 + 看视频解锁阵眼秘籍提示）
+ * - daily / practice / challenge（每日天劫）
  */
 
 const { PegBoardPhysics, FIXED_DT, BOARD_W, BOARD_H } = require('./physics');
@@ -8,6 +12,7 @@ const { AutoBattleEngine, MAX_BATTLE_TIME } = require('./battle');
 const { GameRenderer, computeLayout } = require('./renderer');
 const { createPRNG, hashString } = require('./prng');
 const { getLevelById, getBoardTemplate, ROGUE_PERKS } = require('../data/levels');
+const { getTowerFloorConfig, getPuzzleById } = require('../data/modes');
 const { getDailyChallenge } = require('../data/daily');
 const { SPECIAL_PINS } = require('../data/pins');
 const { PLAYER_UNITS } = require('../data/units');
@@ -27,21 +32,34 @@ class GameController {
     this.uiSyncTimer = 0;
     this.renderer = new GameRenderer();
 
-    this.phase = 'PREPARE'; // PREPARE | DROPPING | FIGHTING | PERK_SELECT | VICTORY | DEFEAT
+    this.phase = 'PREPARE';
     this.currentRound = 0;
     this.totalRounds = 1;
+    this.towerFloor = 1;
+    this.towerFloorsCleared = 0;
     this.perkChoices = [];
     this.extraBallsNextRound = [];
+
+    // 单局激励视频状态
     this.adPinUsed = false;
+    this.adBuffUsed = false;
     this.adPerkAllUsed = false;
     this.adReviveUsed = false;
+    this.adHintUsed = false;
+    this.hintPegIndices = [];
+
+    this.storyBanner = null;
+    this.missionTag = '';
 
     if (this.mode === 'campaign') {
       const lv = getLevelById(config.stageId || 1);
       const board = getBoardTemplate(lv.boardId);
+      const capId = lv.trialCaptain ? lv.trialCaptain.id : (this.profile.selectedCaptain || 'xuanyue');
       this.stageData = {
         id: lv.id,
         title: `第${lv.id}关 · ${lv.name}`,
+        missionTag: lv.missionTag || '守阵突围',
+        story: lv.story || null,
         seed: hashString(`campaign-stage-${lv.id}`),
         cups: board.cups.slice(),
         boardName: board.name,
@@ -49,12 +67,57 @@ class GameController {
         waves: lv.waves,
         hazard: lv.hazard,
         enemyScale: lv.enemyScale,
+        timeLimit: lv.timeLimit || MAX_BATTLE_TIME,
+        trialCaptain: lv.trialCaptain || null,
         rewardStones: lv.rewardStones,
         rewardShards: lv.rewardShards,
-        availableCaptains: [this.profile.selectedCaptain || 'xuanyue'],
+        availableCaptains: [capId],
         initialHandPins: this.profile.equippedPins.slice()
       };
       this.totalRounds = lv.waves.length;
+    } else if (this.mode === 'tower') {
+      this.towerFloor = 1;
+      const tf = getTowerFloorConfig(1);
+      this.stageData = {
+        id: 1,
+        title: tf.title,
+        missionTag: '无尽爬塔',
+        story: tf.story,
+        seed: tf.seed,
+        cups: tf.cups.slice(),
+        boardName: tf.boardName,
+        balls: tf.balls.slice(),
+        waves: [tf.wave],
+        hazard: tf.hazard,
+        enemyScale: tf.enemyScale,
+        timeLimit: MAX_BATTLE_TIME,
+        availableCaptains: [this.profile.selectedCaptain || 'xuanyue'],
+        initialHandPins: this.profile.equippedPins.slice()
+      };
+      this.totalRounds = 999;
+    } else if (this.mode === 'puzzle') {
+      const pz = getPuzzleById(config.puzzleId || config.stageId || 1);
+      const board = getBoardTemplate(pz.boardId);
+      this.puzzleData = pz;
+      this.stageData = {
+        id: pz.id,
+        title: pz.name,
+        missionTag: `残局 ${pz.difficulty}`,
+        story: pz.story || null,
+        seed: hashString(`puzzle-stage-${pz.id}`),
+        cups: board.cups.slice(),
+        boardName: board.name,
+        balls: pz.balls.slice(),
+        waves: pz.waves,
+        hazard: pz.hazard,
+        enemyScale: pz.enemyScale,
+        timeLimit: pz.timeLimit || MAX_BATTLE_TIME,
+        rewardStones: pz.rewardStones,
+        rewardShards: pz.rewardShards,
+        availableCaptains: ['xuanjizi'],
+        initialHandPins: pz.pins.slice()
+      };
+      this.totalRounds = pz.waves.length;
     } else {
       const daily = getDailyChallenge(config.dateKey);
       this.dailyData = daily;
@@ -62,6 +125,8 @@ class GameController {
         id: daily.dayNumber,
         dateKey: daily.dateKey,
         title: daily.title,
+        missionTag: '每日天劫',
+        story: null,
         seed: daily.seed,
         cups: daily.cups.slice(),
         boardName: daily.boardName,
@@ -69,12 +134,16 @@ class GameController {
         waves: daily.waves,
         hazard: daily.hazard,
         enemyScale: daily.enemyScale,
+        timeLimit: MAX_BATTLE_TIME,
         twist: daily.twist,
         availableCaptains: daily.captainIds.slice(),
         initialHandPins: daily.pins.slice()
       };
       this.totalRounds = 1;
     }
+
+    this.storyBanner = this.stageData.story || null;
+    this.missionTag = this.stageData.missionTag || '';
 
     this.selectedCaptainId = this.stageData.availableCaptains[0];
     this.handPins = this.stageData.initialHandPins.map((pinId, idx) => ({
@@ -84,10 +153,16 @@ class GameController {
     }));
     this.selectedHandSlotIndex = 0;
 
-    const isFairDaily = this.mode !== 'campaign';
-    const unitLevels = isFairDaily ? {} : (this.profile.unitLevels || {});
-    const pinLevels = isFairDaily ? {} : (this.profile.pinLevels || {});
-    const captainStar = isFairDaily ? 1 : ((this.profile.captainStars && this.profile.captainStars[this.selectedCaptainId]) || 1);
+    // 每日天劫与残局采用统一公平 Lv.1；主线与镇妖塔采用玩家局外养成等级
+    const useProgression = this.mode === 'campaign' || this.mode === 'tower';
+    const unitLevels = useProgression ? (this.profile.unitLevels || {}) : {};
+    const pinLevels = useProgression ? (this.profile.pinLevels || {}) : {};
+    let captainStar = 1;
+    if (this.stageData.trialCaptain) {
+      captainStar = this.stageData.trialCaptain.star || 3;
+    } else if (useProgression) {
+      captainStar = (this.profile.captainStars && this.profile.captainStars[this.selectedCaptainId]) || 1;
+    }
 
     this.physics = new PegBoardPhysics({
       seed: this.stageData.seed,
@@ -114,11 +189,17 @@ class GameController {
       seed: this.stageData.seed,
       unitLevels,
       captainId: this.selectedCaptainId,
-      captainStar
+      captainStar,
+      timeLimit: this.stageData.timeLimit
     });
 
-    // 布阵期同时展示我方先锋与敌方阵容（含大 Boss）
     this.battle.spawnEnemyWave(this.stageData.waves[0], this.stageData.enemyScale);
+    this._emitUI();
+  }
+
+  dismissStory() {
+    if (!this.storyBanner) return;
+    this.storyBanner = null;
     this._emitUI();
   }
 
@@ -133,7 +214,7 @@ class GameController {
     if (this.phase !== 'PREPARE') return;
     if (this.stageData.availableCaptains.indexOf(captainId) === -1) return;
     this.selectedCaptainId = captainId;
-    const star = this.mode === 'campaign'
+    const star = (this.mode === 'campaign' || this.mode === 'tower')
       ? ((this.profile.captainStars && this.profile.captainStars[captainId]) || 1)
       : 1;
     this.battle.setCaptain(captainId, star);
@@ -147,10 +228,10 @@ class GameController {
   }
 
   /**
-   * 激励视频 1：战前增援 +1 枚聚灵阵
+   * 激励视频 1：战前增援 +1 枚聚灵阵（主线 & 镇妖塔可用）
    */
   grantAdBonusPin(pinId = 'split') {
-    if (this.mode !== 'campaign' || this.phase !== 'PREPARE' || this.adPinUsed) {
+    if ((this.mode !== 'campaign' && this.mode !== 'tower') || this.phase !== 'PREPARE' || this.adPinUsed) {
       return false;
     }
     if (!SPECIAL_PINS[pinId]) return false;
@@ -167,10 +248,48 @@ class GameController {
   }
 
   /**
-   * 激励视频 2：战间顿悟「三道机缘全拿」
+   * 激励视频 2：战前宗门秘法（本局全军攻血 +35%，主线 & 镇妖塔可用）
+   */
+  grantAdBattleBuff() {
+    if ((this.mode !== 'campaign' && this.mode !== 'tower') || this.phase !== 'PREPARE' || this.adBuffUsed) {
+      return false;
+    }
+    this.adBuffUsed = true;
+    this.battle.applyAdBattleBuff();
+    audioService.playSfx('skill');
+    this._emitUI();
+    return true;
+  }
+
+  /**
+   * 激励视频 3：残局破阵秘籍提示（盘面高亮推荐落点 + 额外赠 1 枚强力符箓）
+   */
+  grantAdPuzzleHint() {
+    if (this.mode !== 'puzzle' || this.phase !== 'PREPARE' || this.adHintUsed || !this.puzzleData) {
+      return false;
+    }
+    this.adHintUsed = true;
+    this.hintPegIndices = (this.puzzleData.hintPegIndices || []).slice();
+    const bonusPin = this.puzzleData.bonusHintPin || 'split';
+    if (SPECIAL_PINS[bonusPin]) {
+      const newIndex = this.handPins.length;
+      this.handPins.push({
+        slotId: newIndex,
+        pinId: bonusPin,
+        placedPegIndex: null
+      });
+      this.selectedHandSlotIndex = newIndex;
+    }
+    audioService.playSfx('special_hit');
+    this._emitUI();
+    return true;
+  }
+
+  /**
+   * 激励视频 4：战间顿悟「三道机缘全拿」
    */
   chooseAllPerks() {
-    if (this.mode !== 'campaign' || this.phase !== 'PERK_SELECT' || this.adPerkAllUsed) {
+    if ((this.mode !== 'campaign' && this.mode !== 'tower') || this.phase !== 'PERK_SELECT' || this.adPerkAllUsed) {
       return false;
     }
     this.adPerkAllUsed = true;
@@ -180,10 +299,10 @@ class GameController {
   }
 
   /**
-   * 激励视频 3：主线惜败原地复活翻盘（震伤敌军 + 空投 3 颗精英灵珠续战）
+   * 激励视频 5：主线/镇妖塔惜败原地复活翻盘
    */
   reviveFromAd() {
-    if (this.mode !== 'campaign' || this.phase !== 'DEFEAT' || this.adReviveUsed) {
+    if ((this.mode !== 'campaign' && this.mode !== 'tower') || this.phase !== 'DEFEAT' || this.adReviveUsed) {
       return false;
     }
     this.adReviveUsed = true;
@@ -205,9 +324,6 @@ class GameController {
     return ok;
   }
 
-  /**
-   * 供脚本或逻辑直接按 pegIndex 放置/移除符箓
-   */
   togglePinAtPegIndex(pegIndex) {
     if (this.phase !== 'PREPARE') return false;
     const peg = this.physics.pegs[pegIndex];
@@ -242,14 +358,13 @@ class GameController {
     return false;
   }
 
-  /**
-   * 同步画布点击事件：通过 computeLayout 精准映射到宽屏双栏或竖屏双区
-   */
   handleCanvasTap(px, py, canvasWidth, canvasHeight) {
     if (!canvasWidth || !canvasHeight) return;
+    if (this.storyBanner) {
+      this.storyBanner = null;
+    }
     const layout = computeLayout(canvasWidth, canvasHeight);
 
-    // 战斗中点击演武场区域 -> 触发 Boss 技能闪避
     if (this.phase === 'DROPPING' || this.phase === 'FIGHTING') {
       const ar = layout.arenaRect;
       if (px >= ar.x && px <= ar.x + ar.w && py >= ar.y && py <= ar.y + ar.h) {
@@ -263,7 +378,6 @@ class GameController {
       return;
     }
 
-    // 布阵期点击聚灵盘区域 -> 放置/收回符箓
     if (this.phase === 'PREPARE') {
       const br = layout.boardRect;
       if (px >= br.x && px <= br.x + br.w && py >= br.y && py <= br.y + br.h) {
@@ -277,11 +391,9 @@ class GameController {
     }
   }
 
-  /**
-   * 点击「开启聚灵」：双方先锋立刻开战推进，同时钉板开始连续落珠增援！
-   */
   startDrop() {
     if (this.phase !== 'PREPARE') return false;
+    this.storyBanner = null;
     this.phase = 'DROPPING';
     const roundBalls = this.stageData.balls.concat(this.extraBallsNextRound);
     this.extraBallsNextRound = [];
@@ -320,7 +432,41 @@ class GameController {
   _advanceToNextRound() {
     this.currentRound += 1;
     this.perkChoices = [];
+
+    if (this.mode === 'tower') {
+      // 无尽镇妖塔：动态生成下一层更强配置并保留本局已叠顿悟！
+      this.towerFloor += 1;
+      const tf = getTowerFloorConfig(this.towerFloor);
+      this.stageData.id = tf.floor;
+      this.stageData.title = tf.title;
+      this.stageData.boardName = tf.boardName;
+      this.stageData.seed = tf.seed;
+      this.stageData.balls = tf.balls.slice();
+      this.stageData.hazard = tf.hazard;
+      this.stageData.enemyScale = tf.enemyScale;
+      this.storyBanner = tf.story;
+      this.adPerkAllUsed = false; // 镇妖塔允许每层再选一次视频全拿！
+
+      this.physics.cups = tf.cups.slice();
+      this.physics.hazard = tf.hazard;
+      this.physics.prepareRound(tf.seed);
+      this._syncHandPinsAfterRound();
+      this.battle.prepareNextWave();
+      this.battle.spawnEnemyWave(tf.wave, tf.enemyScale);
+      this.phase = 'PREPARE';
+      this._emitUI();
+      return;
+    }
+
     this.physics.prepareRound(this.stageData.seed + this.currentRound * 997);
+    this._syncHandPinsAfterRound();
+    this.battle.prepareNextWave();
+    this.battle.spawnEnemyWave(this.stageData.waves[this.currentRound], this.stageData.enemyScale);
+    this.phase = 'PREPARE';
+    this._emitUI();
+  }
+
+  _syncHandPinsAfterRound() {
     this.handPins.forEach((slot) => {
       if (slot.placedPegIndex !== null) {
         const peg = this.physics.pegs[slot.placedPegIndex];
@@ -330,10 +476,6 @@ class GameController {
       }
     });
     this.selectedHandSlotIndex = this.handPins.findIndex((s) => s.placedPegIndex === null);
-    this.battle.prepareNextWave();
-    this.battle.spawnEnemyWave(this.stageData.waves[this.currentRound], this.stageData.enemyScale);
-    this.phase = 'PREPARE';
-    this._emitUI();
   }
 
   update(realDt) {
@@ -357,11 +499,16 @@ class GameController {
   _fixedStep(dt) {
     this.physics.step(dt);
 
-    // 关键机制升级：DROPPING 和 FIGHTING 都是实时交战态，边推进打斗边落珠实时增援！
     if (this.phase === 'DROPPING' || this.phase === 'FIGHTING') {
       const res = this.battle.step(dt, true);
       if (res.status === 'wave_cleared') {
-        if (this.currentRound + 1 < this.totalRounds) {
+        if (this.mode === 'tower') {
+          this.towerFloorsCleared = this.towerFloor;
+          this.phase = 'PERK_SELECT';
+          this.perkChoices = this._rollPerks(3);
+          audioService.playSfx('victory');
+          this._emitUI();
+        } else if (this.currentRound + 1 < this.totalRounds) {
           this.phase = 'PERK_SELECT';
           this.perkChoices = this._rollPerks(3);
           this._emitUI();
@@ -402,6 +549,9 @@ class GameController {
       victory,
       mode: this.mode,
       stageId: this.stageData.id,
+      puzzleId: this.mode === 'puzzle' ? this.stageData.id : 0,
+      floorsCleared: this.mode === 'tower' ? this.towerFloorsCleared : 0,
+      currentTowerFloor: this.mode === 'tower' ? this.towerFloor : 0,
       dateKey: this.stageData.dateKey || '',
       title: this.stageData.title,
       stars,
@@ -414,7 +564,7 @@ class GameController {
       placements: this.physics.getSpecialPlacements(),
       rewardStones: victory ? (this.stageData.rewardStones || 0) : 0,
       rewardShards: victory ? (this.stageData.rewardShards || 0) : 0,
-      canRevive: !victory && this.mode === 'campaign' && !this.adReviveUsed,
+      canRevive: !victory && (this.mode === 'campaign' || this.mode === 'tower') && !this.adReviveUsed,
       friendScore: this.challengeInfo ? this.challengeInfo.friendScore : 0
     };
 
@@ -429,7 +579,8 @@ class GameController {
       battle: this.battle,
       phase: this.phase,
       selectedHandSlotIndex: this.selectedHandSlotIndex,
-      timeLeft: Math.max(0, Math.ceil(MAX_BATTLE_TIME - this.battle.battleTime)),
+      hintPegIndices: this.hintPegIndices,
+      timeLeft: Math.max(0, Math.ceil((this.battle.timeLimit || MAX_BATTLE_TIME) - this.battle.battleTime)),
       roundBallTotal: roundBalls.length
     });
   }
@@ -442,12 +593,16 @@ class GameController {
       return { id, shortName: u.shortName, color: u.ballColor };
     });
 
+    const isGrowthMode = this.mode === 'campaign' || this.mode === 'tower';
+
     return {
       phase: this.phase,
       mode: this.mode,
       title: this.stageData.title,
+      missionTag: this.missionTag,
+      storyBanner: this.storyBanner,
       boardName: this.stageData.boardName,
-      roundText: `${this.currentRound + 1}/${this.totalRounds}`,
+      roundText: this.mode === 'tower' ? `第 ${this.towerFloor} 层` : `${this.currentRound + 1}/${this.totalRounds}`,
       speedMultiplier: this.speedMultiplier,
       energy: Math.floor(this.battle.energy),
       skillReady: this.battle.energy >= 100,
@@ -482,11 +637,13 @@ class GameController {
       enemyAliveCount: this.battle.enemyUnits.length,
       ballSummary,
       perkChoices: this.perkChoices,
-      timeLeft: Math.max(0, Math.ceil(MAX_BATTLE_TIME - this.battle.battleTime)),
+      timeLeft: Math.max(0, Math.ceil((this.battle.timeLimit || MAX_BATTLE_TIME) - this.battle.battleTime)),
       hasBossWarning: Boolean(this.battle.bossWarning),
-      canClaimAdPin: this.mode === 'campaign' && this.phase === 'PREPARE' && !this.adPinUsed,
-      canClaimAdAllPerks: this.mode === 'campaign' && this.phase === 'PERK_SELECT' && !this.adPerkAllUsed,
-      canRevive: this.mode === 'campaign' && !this.adReviveUsed,
+      canClaimAdPin: isGrowthMode && this.phase === 'PREPARE' && !this.adPinUsed,
+      canClaimAdBuff: isGrowthMode && this.phase === 'PREPARE' && !this.adBuffUsed,
+      canClaimAdHint: this.mode === 'puzzle' && this.phase === 'PREPARE' && !this.adHintUsed,
+      canClaimAdAllPerks: isGrowthMode && this.phase === 'PERK_SELECT' && !this.adPerkAllUsed,
+      canRevive: isGrowthMode && !this.adReviveUsed,
       twist: this.stageData.twist || null,
       challengeInfo: this.challengeInfo
     };

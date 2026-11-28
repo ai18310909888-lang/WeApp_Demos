@@ -17,6 +17,12 @@
     </view>
   </view>
 
+  <!-- 战前国风剧情气泡（点击即收起，不阻塞操作） -->
+  <view class="story-banner" wx:if="{{ui && ui.storyBanner && ui.phase === 'PREPARE'}}" bindtap="onDismissStory">
+    <text class="story-speaker">【{{ui.storyBanner.speaker}}】</text>
+    <text class="story-line">{{ui.storyBanner.line}}</text>
+  </view>
+
   <!-- 核心 Canvas 2D 画布（上方战场 + 下方八卦聚灵盘） -->
   <view class="canvas-wrap">
     <canvas
@@ -29,9 +35,9 @@
 
   <!-- 底部操作台：布阵阶段 -->
   <view class="control-dock {{ui.availableCaptains.length > 1 ? 'tall-dock' : ''}}" wx:if="{{ui && ui.phase === 'PREPARE'}}">
-    <!-- 灵珠队列预览 + 主线看广告加符箓 -->
+    <!-- 灵珠队列预览 + 激励视频战前秘法/增援 -->
     <view class="ball-queue-row">
-      <text class="dock-label">本轮灵珠</text>
+      <text class="dock-label">灵珠</text>
       <view class="ball-dots">
         <view
           wx:for="{{ui.ballSummary}}"
@@ -40,11 +46,11 @@
           style="background: {{item.color}};"
         >{{item.shortName}}</view>
       </view>
-      <view
-        class="ad-pin-chip"
-        wx:if="{{ui.canClaimAdPin}}"
-        bindtap="onWatchAdExtraPin"
-      >🎬 +1聚灵阵</view>
+      <view class="ad-chip-group">
+        <view class="ad-pin-chip" wx:if="{{ui.canClaimAdBuff}}" bindtap="onWatchAdBattleBuff">🎬 攻血+35%</view>
+        <view class="ad-pin-chip" wx:if="{{ui.canClaimAdPin}}" bindtap="onWatchAdExtraPin">🎬 +1聚灵阵</view>
+        <view class="ad-pin-chip" wx:if="{{ui.canClaimAdHint}}" bindtap="onWatchAdPuzzleHint">🎬 阵眼秘籍</view>
+      </view>
     </view>
 
     <!-- 每日天劫：护法 3 选 1（带立绘头像） -->

@@ -53,12 +53,29 @@ class AutoBattleEngine {
       hpMul: 1.0,
       speedMul: 1.0
     };
+    this.timeLimit = options.timeLimit || MAX_BATTLE_TIME;
 
     this.bossWarning = null;
     this.hasBoss = false;
     this.waveEnemyInitialHp = 1;
     this.waveAllyPeakHp = 1;
     this.vanguardSpawned = false;
+  }
+
+  setTimeLimit(seconds) {
+    this.timeLimit = Math.max(15, Number(seconds) || MAX_BATTLE_TIME);
+  }
+
+  applyAdBattleBuff() {
+    this.perkBuffs.atkMul *= 1.35;
+    this.perkBuffs.hpMul *= 1.35;
+    this.allyUnits.forEach((u) => {
+      u.atk = Math.round(u.atk * 1.35);
+      u.maxHp = Math.round(u.maxHp * 1.35);
+      u.hp = Math.round(u.hp * 1.35);
+    });
+    this._syncAllyPeakHp();
+    this._spawnDamageText(160, GROUND_TOP + 26, '✦ 宗门秘法：全军攻血 +35%！', '#fbd38d', true);
   }
 
   setCaptain(captainId, captainStar = 1) {
@@ -602,7 +619,7 @@ class AutoBattleEngine {
     if (this.baseHp <= 0) {
       return { status: 'defeat' };
     }
-    if (this.battleTime >= MAX_BATTLE_TIME) {
+    if (this.battleTime >= (this.timeLimit || MAX_BATTLE_TIME)) {
       return { status: 'timeout' };
     }
     return { status: 'ongoing' };

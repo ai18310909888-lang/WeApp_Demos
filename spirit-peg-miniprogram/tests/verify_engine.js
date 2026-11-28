@@ -242,6 +242,64 @@ async function testRewardedVideoAdFlows() {
   console.log('✓ 激励视频 6 大变现闭环（含顿悟全拿、惜败天兵复活）验证通过');
 }
 
+async function testNewModesAndLinearDifficulty() {
+  const { PUZZLE_STAGES } = require('../data/modes');
+  const adService = require('../services/ad');
+
+  // 1. 验证第 3 关零养成卡点（促看广告或养成），且使用战前秘法 + 顿悟全拿后可爽快翻盘
+  const s3Lv1 = simulateRun('campaign', { stageId: 3 });
+  assert.strictEqual(s3Lv1.victory, false, '第 3 关零养成应形成首个卡点以引导养成/看广告');
+
+  let s3AdSum = null;
+  const c3 = new GameController({ mode: 'campaign', stageId: 3, profile: storage.resetProfileForTest(), onFinish: (s) => { s3AdSum = s; } });
+  const buffAd = await adService.showRewardedVideo('battle_buff', '战前秘法');
+  assert.strictEqual(buffAd.rewarded, true);
+  assert.strictEqual(c3.grantAdBattleBuff(), true);
+  assert.strictEqual(c3.grantAdBonusPin('split'), true);
+  [4, 9, 14, 7].forEach((idx) => c3.togglePinAtPegIndex(idx));
+  c3.startDrop();
+  for (let i = 0; i < 120 * 60 && !s3AdSum; i++) {
+    c3.update(1 / 60);
+    if (c3.phase === 'PERK_SELECT') { c3.chooseAllPerks(); c3.startDrop(); }
+    if (c3.battle.energy >= 100 && (c3.phase === 'DROPPING' || c3.phase === 'FIGHTING')) c3.triggerCaptainSkill();
+  }
+  assert.strictEqual(s3AdSum && s3AdSum.victory, true, '第 3 关开启战前秘法与顿悟全拿后应能翻盘通关');
+
+  // 2. 验证无尽镇妖塔：可连爬多层，每层线性递增并记录最高层
+  let towerSum = null;
+  const tc = new GameController({ mode: 'tower', profile: storage.resetProfileForTest(), onFinish: (s) => { towerSum = s; } });
+  [4, 9, 14].forEach((idx) => tc.togglePinAtPegIndex(idx));
+  tc.startDrop();
+  for (let i = 0; i < 240 * 60 && !towerSum; i++) {
+    tc.update(1 / 60);
+    if (tc.phase === 'PERK_SELECT') { tc.choosePerk(tc.perkChoices[0].id); tc.startDrop(); }
+    if (tc.battle.energy >= 100 && (tc.phase === 'DROPPING' || tc.phase === 'FIGHTING')) tc.triggerCaptainSkill();
+  }
+  assert.ok(towerSum && towerSum.floorsCleared >= 2, `镇妖塔应至少能爬过 2 层，实际 ${towerSum && towerSum.floorsCleared}`);
+  const towerSave = storage.recordTowerResult(towerSum.floorsCleared);
+  assert.strictEqual(towerSave.bestFloor, towerSum.floorsCleared);
+
+  // 3. 验证残局破阵 + 看视频解锁阵眼秘籍高亮
+  assert.strictEqual(PUZZLE_STAGES.length, 5);
+  let pzSum = null;
+  const pc = new GameController({ mode: 'puzzle', puzzleId: 1, profile: storage.resetProfileForTest(), onFinish: (s) => { pzSum = s; } });
+  const hintAd = await adService.showRewardedVideo('puzzle_hint', '残局秘籍');
+  assert.strictEqual(hintAd.rewarded, true);
+  assert.strictEqual(pc.grantAdPuzzleHint(), true);
+  assert.ok(pc.hintPegIndices.length > 0, '残局秘籍应输出推荐阵眼');
+  pc.hintPegIndices.concat([8]).forEach((idx) => pc.togglePinAtPegIndex(idx));
+  pc.startDrop();
+  for (let i = 0; i < 120 * 60 && !pzSum; i++) {
+    pc.update(1 / 60);
+    if (pc.battle.energy >= 100 && (pc.phase === 'DROPPING' || pc.phase === 'FIGHTING')) pc.triggerCaptainSkill();
+  }
+  assert.strictEqual(pzSum && pzSum.victory, true, '残局一按秘籍阵眼摆法应可破局');
+  const pzSave = storage.recordPuzzleResult(1, 160, 3);
+  assert.strictEqual(pzSave.isFirstClear, true);
+
+  console.log(`✓ 线性卡点、无尽镇妖塔（实测连爬 ${towerSum.floorsCleared} 层）与残局破阵（含阵眼秘籍）闭环全部通过`);
+}
+
 async function main() {
   const rootDir = path.resolve(__dirname, '..');
   checkAllJsonFiles(rootDir);
@@ -250,6 +308,7 @@ async function main() {
   testSpringNoInfiniteLoop();
   testDeterminismAndDifficultyCurve();
   await testRewardedVideoAdFlows();
+  await testNewModesAndLinearDifficulty();
   console.log('\n🎉 全部核心模块与压测验证通过！');
 }
 

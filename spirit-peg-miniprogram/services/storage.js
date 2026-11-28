@@ -365,6 +365,35 @@ function selectCaptain(captainId) {
   return { ok: true, message: `已任命【${CAPTAINS[captainId].name}】出战`, profile: p };
 }
 
+function recordTowerResult(floorsCleared) {
+  const p = getProfile();
+  const cleared = Math.max(0, Number(floorsCleared) || 0);
+  const isNewRecord = cleared > (p.towerBestFloor || 0);
+  if (isNewRecord) p.towerBestFloor = cleared;
+  const actualStones = cleared * 45 + (isNewRecord && cleared > 0 ? 40 : 0);
+  const actualShards = Math.floor(cleared / 2);
+  p.spiritStones += actualStones;
+  p.starShards += actualShards;
+  saveProfile(p);
+  return { profile: p, actualStones, actualShards, isNewRecord, bestFloor: p.towerBestFloor };
+}
+
+function recordPuzzleResult(puzzleId, baseStones = 160, baseShards = 3) {
+  const p = getProfile();
+  if (!p.clearedPuzzles || typeof p.clearedPuzzles !== 'object') {
+    p.clearedPuzzles = {};
+  }
+  const key = String(puzzleId);
+  const isFirstClear = !p.clearedPuzzles[key];
+  p.clearedPuzzles[key] = true;
+  const actualStones = isFirstClear ? baseStones : Math.round(baseStones * 0.35);
+  const actualShards = isFirstClear ? baseShards : 0;
+  p.spiritStones += actualStones;
+  p.starShards += actualShards;
+  saveProfile(p);
+  return { profile: p, actualStones, actualShards, isFirstClear };
+}
+
 function resetProfileForTest() {
   const def = createDefaultProfile();
   writeRaw(def);
@@ -379,6 +408,8 @@ module.exports = {
   getClearedStageCount,
   claimDailySignIn,
   recordCampaignResult,
+  recordTowerResult,
+  recordPuzzleResult,
   getDailyRecord,
   recordDailyResult,
   addSpiritStones,

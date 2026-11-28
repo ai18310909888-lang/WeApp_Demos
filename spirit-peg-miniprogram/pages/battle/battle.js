@@ -67,6 +67,7 @@ Page({
     this._controller = new GameController({
       mode,
       stageId: Number(opts.stageId) || 1,
+      puzzleId: Number(opts.puzzleId) || 1,
       dateKey: challengeInfo ? challengeInfo.dateKey : opts.dateKey,
       profile,
       challengeInfo,
@@ -228,6 +229,36 @@ Page({
     });
   },
 
+  onDismissStory() {
+    if (this._controller) this._controller.dismissStory();
+  },
+
+  onWatchAdBattleBuff() {
+    if (!this._controller) return;
+    adService.showRewardedVideo('battle_buff', '宗门秘法：本局全军攻击与气血 +35%').then((res) => {
+      if (res.rewarded) {
+        if (this._controller.grantAdBattleBuff()) {
+          wx.showToast({ title: '宗门秘法生效！全军攻血+35%', icon: 'success' });
+        }
+      } else {
+        wx.showToast({ title: res.message, icon: 'none' });
+      }
+    });
+  },
+
+  onWatchAdPuzzleHint() {
+    if (!this._controller) return;
+    adService.showRewardedVideo('puzzle_hint', '解锁残局最佳阵眼提示并获赠 1 枚增援符箓').then((res) => {
+      if (res.rewarded) {
+        if (this._controller.grantAdPuzzleHint()) {
+          wx.showToast({ title: '已高亮推荐阵眼并增援符箓！', icon: 'success' });
+        }
+      } else {
+        wx.showToast({ title: res.message, icon: 'none' });
+      }
+    });
+  },
+
   onWatchAdRevive() {
     if (!this._controller) return;
     adService.showRewardedVideo('revive', '天兵增援原地复活并震伤全场妖兽').then((res) => {
@@ -251,6 +282,21 @@ Page({
         summary.rewardStones,
         summary.rewardShards
       );
+      rewardInfo = {
+        stones: res.actualStones,
+        shards: res.actualShards,
+        isFirstClear: res.isFirstClear
+      };
+    } else if (summary.mode === 'tower') {
+      const res = storage.recordTowerResult(summary.floorsCleared);
+      rewardInfo = {
+        stones: res.actualStones,
+        shards: res.actualShards,
+        isNewRecord: res.isNewRecord,
+        bestFloor: res.bestFloor
+      };
+    } else if (summary.mode === 'puzzle' && summary.victory) {
+      const res = storage.recordPuzzleResult(summary.puzzleId, summary.rewardStones, summary.rewardShards);
       rewardInfo = {
         stones: res.actualStones,
         shards: res.actualShards,

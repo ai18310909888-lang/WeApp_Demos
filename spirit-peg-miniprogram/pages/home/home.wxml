@@ -44,62 +44,111 @@
     </view>
   </view>
 
-  <!-- 章节切换标签 -->
-  <view class="section-head">
-    <text class="section-title">主线历练（已通关 {{clearedCount}}/15）</text>
-  </view>
-  <view class="chapter-tabs">
-    <view
-      wx:for="{{chapters}}"
-      wx:key="id"
-      class="chapter-tab {{selectedChapter === item.id ? 'active' : ''}}"
-      data-id="{{item.id}}"
-      bindtap="onSelectChapter"
-    >
-      第{{item.id}}章
+  <!-- 拓展玩法双入口：无尽镇妖塔 + 残局破阵 -->
+  <view class="mode-grid">
+    <view class="mode-card card-gold" bindtap="onStartTower">
+      <view class="mode-head">
+        <text class="mode-title">🏯 无尽镇妖塔</text>
+        <text class="mode-tag">肉鸽爬塔</text>
+      </view>
+      <text class="mode-sub">最高记录：第 {{profile.towerBestFloor || 0}} 层</text>
+      <text class="mode-go">每层顿悟 · 立即登塔 →</text>
+    </view>
+
+    <view class="mode-card card {{homeTab === 'puzzle' ? 'mode-active' : ''}}" bindtap="onTogglePuzzleTab">
+      <view class="mode-head">
+        <text class="mode-title">🧩 残局破阵</text>
+        <text class="mode-tag jade">{{puzzleClearedCount}}/5</text>
+      </view>
+      <text class="mode-sub">限定死局 · 巧布一击破阵</text>
+      <text class="mode-go">{{homeTab === 'puzzle' ? '返回主线历练' : '查看 5 大残局 →'}}</text>
     </view>
   </view>
 
-  <view class="chapter-desc card">
-    <text class="chapter-name">{{currentChapterInfo.name}}</text>
-    <text class="chapter-sub text-muted">{{currentChapterInfo.subtitle}}</text>
-    <text class="chapter-boss-tip text-crimson">✦ {{currentChapterInfo.bossMechanicDesc}}</text>
-  </view>
-
-  <!-- 关卡列表 -->
-  <view class="stage-list">
-    <view
-      wx:for="{{stageList}}"
-      wx:key="id"
-      class="stage-card card {{item.isBossStage ? 'boss-card' : ''}} {{!item.unlocked ? 'locked' : ''}}"
-      data-id="{{item.id}}"
-      data-unlocked="{{item.unlocked}}"
-      bindtap="onStartStage"
-    >
-      <view class="stage-main">
-        <view class="stage-title-row">
-          <text class="stage-num">第 {{item.id}} 关</text>
-          <text class="stage-name">{{item.name}}</text>
-          <view class="tag tag-crimson" wx:if="{{item.isBossStage}}">妖王</view>
+  <!-- 残局破阵列表 -->
+  <block wx:if="{{homeTab === 'puzzle'}}">
+    <view class="section-head">
+      <text class="section-title">残局破阵（已破 {{puzzleClearedCount}}/5）</text>
+    </view>
+    <view class="stage-list">
+      <view
+        wx:for="{{puzzleList}}"
+        wx:key="id"
+        class="stage-card card"
+        data-id="{{item.id}}"
+        bindtap="onStartPuzzle"
+      >
+        <view class="stage-main">
+          <view class="stage-title-row">
+            <text class="stage-name">{{item.name}}</text>
+            <view class="tag tag-gold">{{item.difficulty}}</view>
+            <view class="tag tag-jade" wx:if="{{item.cleared}}">已破</view>
+          </view>
+          <text class="text-muted">{{item.subtitle}}</text>
+          <text class="hazard-text">首通奖励：{{item.rewardStones}} 灵石 · {{item.rewardShards}} 星辉</text>
         </view>
-        <view class="stage-meta">
-          <text class="text-muted">波次 {{item.waves.length}} · 奖励 {{item.rewardStones}} 灵石</text>
-          <text class="hazard-text" wx:if="{{item.hazardLabel}}">✦ {{item.hazardLabel}}</text>
-        </view>
+        <view class="play-chip">破局</view>
       </view>
+    </view>
+  </block>
 
-      <view class="stage-action">
-        <view class="stars-row" wx:if="{{item.stars > 0}}">
-          <text class="star {{item.stars >= 1 ? 'lit' : ''}}">★</text>
-          <text class="star {{item.stars >= 2 ? 'lit' : ''}}">★</text>
-          <text class="star {{item.stars >= 3 ? 'lit' : ''}}">★</text>
+  <!-- 主线历练列表 -->
+  <block wx:else>
+    <view class="section-head">
+      <text class="section-title">主线历练（已通关 {{clearedCount}}/15）</text>
+    </view>
+    <view class="chapter-tabs">
+      <view
+        wx:for="{{chapters}}"
+        wx:key="id"
+        class="chapter-tab {{selectedChapter === item.id ? 'active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onSelectChapter"
+      >
+        第{{item.id}}章
+      </view>
+    </view>
+
+    <view class="chapter-desc card">
+      <text class="chapter-name">{{currentChapterInfo.name}}</text>
+      <text class="chapter-sub text-muted">{{currentChapterInfo.subtitle}}</text>
+      <text class="chapter-boss-tip text-crimson">✦ {{currentChapterInfo.bossMechanicDesc}}</text>
+    </view>
+
+    <view class="stage-list">
+      <view
+        wx:for="{{stageList}}"
+        wx:key="id"
+        class="stage-card card {{item.isBossStage ? 'boss-card' : ''}} {{!item.unlocked ? 'locked' : ''}}"
+        data-id="{{item.id}}"
+        data-unlocked="{{item.unlocked}}"
+        bindtap="onStartStage"
+      >
+        <view class="stage-main">
+          <view class="stage-title-row">
+            <text class="stage-num">第 {{item.id}} 关</text>
+            <text class="stage-name">{{item.name}}</text>
+            <view class="tag {{item.isBossStage ? 'tag-crimson' : 'tag-jade'}}" wx:if="{{item.missionTag}}">{{item.missionTag}}</view>
+          </view>
+          <view class="stage-meta">
+            <text class="text-muted">波次 {{item.waves.length}} · 奖励 {{item.rewardStones}} 灵石</text>
+            <text class="hazard-text" wx:if="{{item.hazardLabel}}">✦ {{item.hazardLabel}}</text>
+          </view>
         </view>
-        <view class="play-chip {{item.unlocked ? '' : 'locked-chip'}}">
-          {{item.unlocked ? '挑战' : '未解锁'}}
+
+        <view class="stage-action">
+          <view class="stars-row" wx:if="{{item.stars > 0}}">
+            <text class="star {{item.stars >= 1 ? 'lit' : ''}}">★</text>
+            <text class="star {{item.stars >= 2 ? 'lit' : ''}}">★</text>
+            <text class="star {{item.stars >= 3 ? 'lit' : ''}}">★</text>
+          </view>
+          <view class="play-chip {{item.unlocked ? '' : 'locked-chip'}}">
+            {{item.unlocked ? '挑战' : '未解锁'}}
+          </view>
         </view>
       </view>
     </view>
-  </view>
+  </block>
 
   <!-- 底部导航栏 -->
   <view class="bottom-nav">

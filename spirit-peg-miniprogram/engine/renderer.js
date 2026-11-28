@@ -1388,7 +1388,8 @@ class GameRenderer {
       ctx.restore();
     }
 
-    // 5. 象牙白小盾牌钉子 & 鲜明图标圆章特殊符箓
+    // 5. 象牙白小盾牌钉子 & 鲜明图标圆章特殊符箓（残局支持推荐阵眼高亮）
+    const hintSet = Array.isArray(state.hintPegIndices) ? state.hintPegIndices : [];
     for (let i = 0; i < physics.pegs.length; i++) {
       const p = physics.pegs[i];
       if (p.destroyed) continue;
@@ -1396,6 +1397,23 @@ class GameRenderer {
         this._drawSpecialPin(ctx, p);
       } else {
         this._drawNormalShieldPeg(ctx, p, phase === 'PREPARE');
+        if (phase === 'PREPARE' && hintSet.indexOf(p.index) !== -1) {
+          const pulse = 1 + Math.sin(this.time * 7) * 0.14;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 13 * pulse, 0, Math.PI * 2);
+          ctx.strokeStyle = '#f6e05e';
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.strokeStyle = '#140c0a';
+          ctx.lineWidth = 2.4;
+          ctx.font = 'bold 9px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeText('荐', p.x, p.y - 13);
+          ctx.fillText('荐', p.x, p.y - 13);
+          ctx.restore();
+        }
       }
     }
 

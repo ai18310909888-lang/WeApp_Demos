@@ -200,6 +200,14 @@
     }
     .canvas-box canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
 
+    .story-float {
+      position: absolute; top: 6px; left: 8px; right: 8px; z-index: 15;
+      padding: 7px 11px; border-radius: 12px;
+      background: rgba(24, 13, 11, 0.92);
+      border: 2px solid rgba(246, 173, 85, 0.72);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+      font-size: 12px; line-height: 1.4; cursor: pointer;
+    }
     .battle-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 8px 10px; border-radius: 14px;
@@ -1110,23 +1118,23 @@ const CHAPTERS = [
   {
     id: 1,
     name: '第一章 · 青云山麓',
-    subtitle: '初入山门，迎战青丘妖首与裂地熊王',
+    subtitle: '妖潮突袭青云外门，布聚灵弹阵守山退妖',
     themeColor: '#38b2ac',
-    bossMechanicDesc: '妖兽领主逐关进化，第 5 关妖熊王震地重锤 + 震盘干扰'
+    bossMechanicDesc: '第 3 关起妖力陡增，第 5 关裂地妖熊王震地破阵'
   },
   {
     id: 2,
     name: '第二章 · 幽冥寒渊',
-    subtitle: '深入冰谷，智破玄冰封泉大阵',
+    subtitle: '追击妖踪深入极寒冰谷，破除玄冰封泉',
     themeColor: '#4299e1',
-    bossMechanicDesc: '第 10 关玄冰大法尊极寒冰瀑 + 冰封高倍杯口，需引雷破冰'
+    bossMechanicDesc: '寒雾浮空与冰封 12× 灵泉交织，第 10 关直面玄冰大法尊'
   },
   {
     id: 3,
     name: '第三章 · 赤炎魔域',
-    subtitle: '直面魔窟，死斗噬灵魔君二阶段',
+    subtitle: '杀入九幽魔窟腹地，镇压二阶段噬灵魔君',
     themeColor: '#9f7aea',
-    bossMechanicDesc: '第 15 关噬灵魔君狂暴二阶段 + 盘心黑洞，需御风绕道'
+    bossMechanicDesc: '归墟黑洞与焚风肆虐，第 15 关噬灵魔君半血狂暴'
   }
 ];
 
@@ -1194,6 +1202,8 @@ const LEVELS = [
     id: 1,
     chapter: 1,
     name: '山门试炼 · 狼督',
+    missionTag: '守阵突围',
+    story: { speaker: '玄岳长老', line: '青丘狼妖叩关！速将符箓置入八卦盘，借两翼灵泉唤门下弟子退敌！' },
     boardId: 'gentle',
     rounds: 1,
     balls: ['sword', 'archer', 'sword', 'golem', 'sword', 'archer'],
@@ -1201,14 +1211,16 @@ const LEVELS = [
       { enemies: [{ id: 'boss_wolf_chief', count: 1 }, { id: 'wolf', count: 3 }, { id: 'fox', count: 1 }] }
     ],
     hazard: null,
-    rewardStones: 65,
+    rewardStones: 70,
     rewardShards: 1,
-    enemyScale: 0.85
+    enemyScale: 0.95
   },
   {
     id: 2,
     chapter: 1,
     name: '林间巨岩 · 斧霸',
+    missionTag: '守阵突围',
+    story: { speaker: '巨岩斧霸', line: '山门小辈也敢挡路？今日便砸碎你们的护山大阵！' },
     boardId: 'classic',
     rounds: 2,
     balls: ['sword', 'archer', 'golem', 'sword', 'archer', 'sword'],
@@ -1217,14 +1229,17 @@ const LEVELS = [
       { enemies: [{ id: 'boss_rock_lord', count: 1 }, { id: 'wolf', count: 2 }, { id: 'fox', count: 2 }] }
     ],
     hazard: null,
-    rewardStones: 85,
+    rewardStones: 95,
     rewardShards: 1,
-    enemyScale: 1.28
+    enemyScale: 1.85
   },
   {
     id: 3,
     chapter: 1,
-    name: '毒蛛幽径 · 毒姬',
+    name: '毒蛛幽径 · 限时斩首',
+    missionTag: '35秒斩首',
+    timeLimit: 35,
+    story: { speaker: '青鸾剑仙', line: '万毒妖姬正在林间聚毒！必须在 35 秒内将其速斩，切莫恋战！' },
     boardId: 'classic',
     rounds: 2,
     balls: ['sword', 'archer', 'golem', 'thunder', 'sword', 'archer'],
@@ -1233,14 +1248,17 @@ const LEVELS = [
       { enemies: [{ id: 'boss_venom_queen', count: 1 }, { id: 'rock', count: 2 }, { id: 'spider', count: 2 }] }
     ],
     hazard: null,
-    rewardStones: 115,
+    rewardStones: 130,
     rewardShards: 2,
-    enemyScale: 2.25
+    enemyScale: 3.65
   },
   {
     id: 4,
     chapter: 1,
-    name: '古崖妖风 · 双煞',
+    name: '古崖妖风 · 护法试炼',
+    missionTag: '紫霄试炼',
+    trialCaptain: { id: 'zixiao', star: 3 },
+    story: { speaker: '紫霄雷尊', line: '山谷妖风阵阵，且借老夫三成雷法一用，看紫霄天雷如何清场！' },
     boardId: 'fortune',
     rounds: 2,
     balls: ['sword', 'golem', 'archer', 'thunder', 'sword', 'archer', 'golem'],
@@ -1248,16 +1266,18 @@ const LEVELS = [
       { enemies: [{ id: 'boss_rock_lord', count: 1 }, { id: 'fox', count: 2 }, { id: 'spider', count: 2 }] },
       { enemies: [{ id: 'boss_venom_queen', count: 1 }, { id: 'rock', count: 2 }, { id: 'spider', count: 2 }] }
     ],
-    hazard: { type: 'wind', strength: 52, label: '山谷妖风' },
-    rewardStones: 145,
-    rewardShards: 2,
-    enemyScale: 2.9
+    hazard: { type: 'wind', strength: 56, label: '山谷妖风' },
+    rewardStones: 165,
+    rewardShards: 3,
+    enemyScale: 4.1
   },
   {
     id: 5,
     chapter: 1,
     name: '裂地妖熊王',
+    missionTag: '章节妖王',
     isBossStage: true,
+    story: { speaker: '裂地妖熊王', line: '吼！！敢伤我山麓部众，看本王震碎你的八卦灵盘！' },
     boardId: 'classic',
     rounds: 2,
     balls: ['sword', 'golem', 'archer', 'thunder', 'sword', 'golem', 'archer'],
@@ -1266,15 +1286,17 @@ const LEVELS = [
       { enemies: [{ id: 'boss_bear', count: 1 }, { id: 'rock', count: 2 }, { id: 'fox', count: 2 }] }
     ],
     hazard: { type: 'quake', label: '妖熊震盘（落球微震）' },
-    rewardStones: 230,
+    rewardStones: 260,
     rewardShards: 5,
-    enemyScale: 3.75
+    enemyScale: 5.0
   },
 
   {
     id: 6,
     chapter: 2,
     name: '霜雪栈道 · 冰卫',
+    missionTag: '守阵突围',
+    story: { speaker: '玄岳长老', line: '踏入幽冥寒渊，寒渊铁卫身披玄冰重甲，需先提升兵种修为方可破防！' },
     boardId: 'gentle',
     rounds: 2,
     balls: ['sword', 'golem', 'archer', 'thunder', 'elixir', 'sword', 'archer'],
@@ -1283,14 +1305,17 @@ const LEVELS = [
       { enemies: [{ id: 'boss_rock_lord', count: 1 }, { id: 'ice_golem', count: 2 }, { id: 'wraith', count: 2 }] }
     ],
     hazard: null,
-    rewardStones: 195,
-    rewardShards: 2,
-    enemyScale: 2.85
+    rewardStones: 240,
+    rewardShards: 3,
+    enemyScale: 5.9
   },
   {
     id: 7,
     chapter: 2,
-    name: '寒雾鬼域 · 毒法',
+    name: '寒雾鬼域 · 限时破雾',
+    missionTag: '38秒斩首',
+    timeLimit: 38,
+    story: { speaker: '凌风真人', line: '寒雾削弱阵盘重力，速速在 38 秒内击溃鬼域首领！' },
     boardId: 'classic',
     rounds: 2,
     balls: ['golem', 'archer', 'thunder', 'elixir', 'sword', 'archer', 'thunder'],
@@ -1299,14 +1324,16 @@ const LEVELS = [
       { enemies: [{ id: 'boss_venom_queen', count: 1 }, { id: 'ice_golem', count: 2 }, { id: 'wraith', count: 2 }] }
     ],
     hazard: { type: 'low_gravity', label: '寒雾浮空（低重力）' },
-    rewardStones: 225,
+    rewardStones: 280,
     rewardShards: 3,
-    enemyScale: 3.3
+    enemyScale: 6.8
   },
   {
     id: 8,
     chapter: 2,
-    name: '冰封古坛 · 熊魔',
+    name: '冰封古坛 · 破冰之战',
+    missionTag: '天象绝境',
+    story: { speaker: '玄岳长老', line: '两侧 12× 灵泉已遭玄冰封冻！务必以引雷符震碎冰层！' },
     boardId: 'classic',
     rounds: 2,
     balls: ['golem', 'sword', 'archer', 'thunder', 'elixir', 'golem', 'archer'],
@@ -1315,14 +1342,17 @@ const LEVELS = [
       { enemies: [{ id: 'boss_bear', count: 1 }, { id: 'ice_golem', count: 2 }, { id: 'wraith', count: 2 }] }
     ],
     hazard: { type: 'frozen_cups', cupIndices: [0, 8], label: '寒冰封泉（两侧 12× 结冰）' },
-    rewardStones: 265,
-    rewardShards: 3,
-    enemyScale: 3.75
+    rewardStones: 320,
+    rewardShards: 4,
+    enemyScale: 7.7
   },
   {
     id: 9,
     chapter: 2,
-    name: '雪渊朔风 · 冰尊影',
+    name: '雪渊朔风 · 护法试炼',
+    missionTag: '玄机试炼',
+    trialCaptain: { id: 'xuanjizi', star: 4 },
+    story: { speaker: '玄机子', line: '北溟朔风刺骨，老道亲授四星奇门阵法，助你一探冰尊虚实！' },
     boardId: 'fortune',
     rounds: 2,
     balls: ['golem', 'archer', 'thunder', 'elixir', 'sword', 'thunder', 'elixir'],
@@ -1330,16 +1360,18 @@ const LEVELS = [
       { enemies: [{ id: 'ice_golem', count: 3 }, { id: 'wraith', count: 3 }] },
       { enemies: [{ id: 'boss_frost', count: 1 }, { id: 'ice_golem', count: 2 }, { id: 'wraith', count: 2 }] }
     ],
-    hazard: { type: 'wind', strength: -68, label: '北溟朔风' },
-    rewardStones: 300,
+    hazard: { type: 'wind', strength: -70, label: '北溟朔风' },
+    rewardStones: 360,
     rewardShards: 4,
-    enemyScale: 4.2
+    enemyScale: 8.6
   },
   {
     id: 10,
     chapter: 2,
     name: '玄冰大法尊',
+    missionTag: '章节妖王',
     isBossStage: true,
+    story: { speaker: '玄冰大法尊', line: '凡尘蝼蚁，安敢窥探万载冰宫？极寒冰瀑之下，皆化齑粉！' },
     boardId: 'classic',
     rounds: 2,
     balls: ['golem', 'archer', 'thunder', 'elixir', 'golem', 'sword', 'thunder', 'elixir'],
@@ -1348,15 +1380,17 @@ const LEVELS = [
       { enemies: [{ id: 'boss_frost', count: 1 }, { id: 'ice_golem', count: 2 }, { id: 'wraith', count: 3 }] }
     ],
     hazard: { type: 'frozen_cups', cupIndices: [0, 8], label: '妖尊封泉（引雷破冰！）' },
-    rewardStones: 400,
+    rewardStones: 480,
     rewardShards: 8,
-    enemyScale: 4.7
+    enemyScale: 9.6
   },
 
   {
     id: 11,
     chapter: 3,
     name: '熔岩前哨 · 魔将',
+    missionTag: '守阵突围',
+    story: { speaker: '焚天长老', line: '前方便是赤炎魔域，熔岩魔将自带烈焰溅射，切记强化玄甲前排！' },
     boardId: 'classic',
     rounds: 2,
     balls: ['golem', 'archer', 'thunder', 'elixir', 'golem', 'thunder', 'elixir'],
@@ -1365,14 +1399,16 @@ const LEVELS = [
       { enemies: [{ id: 'boss_bear', count: 1 }, { id: 'flame_guard', count: 2 }, { id: 'demon_mage', count: 2 }] }
     ],
     hazard: null,
-    rewardStones: 340,
-    rewardShards: 4,
-    enemyScale: 5.25
+    rewardStones: 420,
+    rewardShards: 5,
+    enemyScale: 10.6
   },
   {
     id: 12,
     chapter: 3,
-    name: '魔火祭坛 · 黑洞',
+    name: '魔火祭坛 · 黑洞绝境',
+    missionTag: '天象绝境',
+    story: { speaker: '玄岳长老', line: '祭坛中心裂开噬灵黑洞！灵珠一旦落入便被吞噬，快用御风阵改道！' },
     boardId: 'fortune',
     rounds: 2,
     balls: ['golem', 'archer', 'thunder', 'elixir', 'sword', 'thunder', 'elixir'],
@@ -1381,14 +1417,17 @@ const LEVELS = [
       { enemies: [{ id: 'boss_frost', count: 1 }, { id: 'flame_guard', count: 2 }, { id: 'demon_mage', count: 2 }] }
     ],
     hazard: { type: 'vortex', label: '魔窟漩涡（御风绕道！）' },
-    rewardStones: 390,
+    rewardStones: 470,
     rewardShards: 5,
-    enemyScale: 5.85
+    enemyScale: 11.6
   },
   {
     id: 13,
     chapter: 3,
-    name: '烈焰回廊 · 焚风',
+    name: '烈焰回廊 · 限时突袭',
+    missionTag: '40秒斩首',
+    timeLimit: 40,
+    story: { speaker: '青鸾剑仙', line: '焚风愈演愈烈，必须在 40 秒内杀穿回廊直抵魔君大殿！' },
     boardId: 'classic',
     rounds: 2,
     balls: ['golem', 'golem', 'archer', 'thunder', 'elixir', 'thunder', 'elixir'],
@@ -1396,15 +1435,17 @@ const LEVELS = [
       { enemies: [{ id: 'flame_guard', count: 3 }, { id: 'demon_mage', count: 3 }] },
       { enemies: [{ id: 'boss_frost', count: 1 }, { id: 'flame_guard', count: 3 }, { id: 'demon_mage', count: 2 }] }
     ],
-    hazard: { type: 'wind', strength: 78, label: '焚风席卷' },
-    rewardStones: 440,
-    rewardShards: 5,
-    enemyScale: 6.5
+    hazard: { type: 'wind', strength: 82, label: '焚风席卷' },
+    rewardStones: 520,
+    rewardShards: 6,
+    enemyScale: 12.6
   },
   {
     id: 14,
     chapter: 3,
-    name: '魔域禁卫 · 魔影',
+    name: '魔域禁卫 · 魔影降临',
+    missionTag: '天象绝境',
+    story: { speaker: '噬灵魔君', line: '能闯到这里倒有几分本事——先接我一道归墟魔影试试！' },
     boardId: 'gentle',
     rounds: 2,
     balls: ['golem', 'archer', 'thunder', 'elixir', 'golem', 'thunder', 'elixir', 'sword'],
@@ -1413,15 +1454,17 @@ const LEVELS = [
       { enemies: [{ id: 'boss_abyss', count: 1 }, { id: 'flame_guard', count: 2 }, { id: 'demon_mage', count: 2 }] }
     ],
     hazard: { type: 'vortex', label: '归墟魔障' },
-    rewardStones: 520,
-    rewardShards: 6,
-    enemyScale: 7.2
+    rewardStones: 600,
+    rewardShards: 7,
+    enemyScale: 13.6
   },
   {
     id: 15,
     chapter: 3,
-    name: '噬灵魔君',
+    name: '噬灵魔君 · 终局之战',
+    missionTag: '终极魔君',
     isBossStage: true,
+    story: { speaker: '噬灵魔君', line: '青云宗今日便由本君吞噬！半血之后，让尔等见识真正的魔神真身！' },
     boardId: 'classic',
     rounds: 2,
     balls: ['golem', 'archer', 'thunder', 'elixir', 'golem', 'thunder', 'elixir', 'elixir'],
@@ -1430,9 +1473,9 @@ const LEVELS = [
       { enemies: [{ id: 'boss_abyss', count: 1 }, { id: 'flame_guard', count: 2 }, { id: 'demon_mage', count: 3 }] }
     ],
     hazard: { type: 'vortex', label: '噬灵黑洞（御风破局！）' },
-    rewardStones: 760,
-    rewardShards: 18,
-    enemyScale: 8.0
+    rewardStones: 900,
+    rewardShards: 20,
+    enemyScale: 14.8
   }
 ];
 
@@ -1451,6 +1494,182 @@ module.exports = {
   LEVELS,
   getLevelById,
   getBoardTemplate
+};
+});
+
+__define("data/modes.js", function(module, exports, require) {
+const { BOARD_TEMPLATES } = require('./levels');
+const { hashString } = require('../engine/prng');
+
+
+function getTowerFloorConfig(floor = 1) {
+  const f = Math.max(1, Number(floor) || 1);
+  const isBossFloor = f % 3 === 0;
+  const boardCycle = ['classic', 'fortune', 'gentle'];
+  const boardId = boardCycle[(f - 1) % boardCycle.length];
+  const board = BOARD_TEMPLATES[boardId];
+
+  const hazards = [
+    null,
+    { type: 'wind', strength: 58, label: '妖塔罡风' },
+    { type: 'quake', label: '妖塔震颤' },
+    { type: 'low_gravity', label: '太虚失重' },
+    { type: 'frozen_cups', cupIndices: [0, 8], label: '玄冰封泉（两侧结冰）' },
+    { type: 'vortex', label: '归墟黑洞（御风绕道）' }
+  ];
+  const hazard = f <= 1 ? null : hazards[f % hazards.length];
+
+  const bossCycle = ['boss_wolf_chief', 'boss_rock_lord', 'boss_venom_queen', 'boss_bear', 'boss_frost', 'boss_abyss'];
+  const bossId = bossCycle[(Math.floor((f - 1) / 3)) % bossCycle.length];
+
+  let enemies;
+  if (isBossFloor) {
+    enemies = [
+      { id: bossId, count: 1 },
+      { id: f >= 9 ? 'flame_guard' : (f >= 6 ? 'ice_golem' : 'rock'), count: 2 },
+      { id: f >= 9 ? 'demon_mage' : (f >= 6 ? 'wraith' : 'fox'), count: 2 }
+    ];
+  } else if (f <= 2) {
+    enemies = [{ id: 'boss_wolf_chief', count: 1 }, { id: 'wolf', count: 2 }, { id: 'fox', count: 2 }];
+  } else if (f <= 5) {
+    enemies = [{ id: 'rock', count: 2 }, { id: 'spider', count: 2 }, { id: 'wolf', count: 2 }];
+  } else if (f <= 8) {
+    enemies = [{ id: 'ice_golem', count: 2 }, { id: 'wraith', count: 3 }, { id: 'spider', count: 1 }];
+  } else {
+    enemies = [{ id: 'flame_guard', count: 2 }, { id: 'demon_mage', count: 3 }, { id: 'ice_golem', count: 1 }];
+  }
+
+  const enemyScale = Number((1.15 + (f - 1) * 0.62).toFixed(2));
+  const balls = f <= 2
+    ? ['sword', 'archer', 'golem', 'sword', 'archer', 'thunder']
+    : ['golem', 'sword', 'archer', 'thunder', 'elixir', 'sword', 'archer'];
+
+  return {
+    floor: f,
+    isBossFloor,
+    title: `镇妖塔 · 第 ${f} 层${isBossFloor ? ' [妖王]' : ''}`,
+    seed: hashString(`tower-floor-${f}`),
+    boardId,
+    boardName: board.name,
+    cups: board.cups.slice(),
+    balls,
+    wave: { enemies },
+    hazard,
+    enemyScale,
+    story: isBossFloor
+      ? { speaker: '镇塔妖王', line: `闯到第 ${f} 层了？本王镇守此层百年，岂容你越雷池半步！` }
+      : (f === 1 ? { speaker: '玄岳长老', line: '无尽镇妖塔每过一层可得顿悟机缘，看看你能闯至第几层！' } : null)
+  };
+}
+
+
+const PUZZLE_STAGES = [
+  {
+    id: 1,
+    name: '残局一 · 破冰借势',
+    subtitle: '两侧 12× 灵泉被冰封，巧用引雷破冰 + 御风冲边！',
+    difficulty: '★★☆',
+    boardId: 'classic',
+    pins: ['bomb', 'spring', 'split'],
+    balls: ['sword', 'golem', 'archer', 'thunder', 'sword', 'archer'],
+    waves: [
+      { enemies: [{ id: 'boss_bear', count: 1 }, { id: 'ice_golem', count: 2 }, { id: 'fox', count: 2 }] }
+    ],
+    hazard: { type: 'frozen_cups', cupIndices: [0, 8], label: '冰封双翼（引雷破冰！）' },
+    enemyScale: 2.35,
+    hintPegIndices: [4, 7, 13],
+    bonusHintPin: 'split',
+    rewardStones: 160,
+    rewardShards: 3,
+    story: { speaker: '玄机子', line: '残局破阵：先以引雷符震碎两侧玄冰，再借御风阵将灵珠送入 12× 破局！' }
+  },
+  {
+    id: 2,
+    name: '残局二 · 绕越归墟',
+    subtitle: '盘心黑洞疯狂吞珠，双御风阵左右分流直冲两翼！',
+    difficulty: '★★★',
+    boardId: 'classic',
+    pins: ['spring', 'spring', 'power'],
+    balls: ['golem', 'archer', 'thunder', 'elixir', 'sword', 'archer'],
+    waves: [
+      { enemies: [{ id: 'boss_venom_queen', count: 1 }, { id: 'rock', count: 2 }, { id: 'spider', count: 2 }] }
+    ],
+    hazard: { type: 'vortex', label: '归墟黑洞（触之即吞！）' },
+    enemyScale: 2.8,
+    hintPegIndices: [3, 5, 11],
+    bonusHintPin: 'split',
+    rewardStones: 210,
+    rewardShards: 4,
+    story: { speaker: '玄机子', line: '正中黑洞吞噬一切灵珠，须在上方左右布下双御风阵，令灵珠贴边飞跃！' }
+  },
+  {
+    id: 3,
+    name: '残局三 · 借风斩尊',
+    subtitle: '狂风持续向右猛吹，顺势借力将全部灵珠灌入右翼 12×！',
+    difficulty: '★★★☆',
+    boardId: 'fortune',
+    pins: ['split', 'power', 'shield'],
+    balls: ['golem', 'thunder', 'elixir', 'archer', 'sword', 'thunder'],
+    waves: [
+      { enemies: [{ id: 'boss_frost', count: 1 }, { id: 'ice_golem', count: 2 }, { id: 'wraith', count: 2 }] }
+    ],
+    hazard: { type: 'wind', strength: 88, label: '东向狂风（顺势冲右 12×）' },
+    enemyScale: 2.45,
+    hintPegIndices: [5, 10, 16],
+    bonusHintPin: 'spring',
+    rewardStones: 260,
+    rewardShards: 5,
+    story: { speaker: '凌风真人', line: '狂风劲吹不可硬逆！顺风在右侧布下聚灵与剑意符，一举堆出金冠大军！' }
+  },
+  {
+    id: 4,
+    name: '残局四 · 紫霄雷海',
+    subtitle: '全员紫霄雷修 + 双聚灵阵，30 秒内用天雷轰碎重甲铁壁！',
+    difficulty: '★★★★',
+    boardId: 'classic',
+    pins: ['split', 'split', 'power'],
+    balls: ['thunder', 'thunder', 'thunder', 'golem', 'thunder', 'elixir'],
+    timeLimit: 32,
+    waves: [
+      { enemies: [{ id: 'boss_rock_lord', count: 1 }, { id: 'flame_guard', count: 3 }, { id: 'ice_golem', count: 2 }] }
+    ],
+    hazard: { type: 'low_gravity', label: '雷云浮空（慢落多次分裂）' },
+    enemyScale: 3.2,
+    hintPegIndices: [4, 8, 12],
+    bonusHintPin: 'power',
+    rewardStones: 320,
+    rewardShards: 6,
+    story: { speaker: '紫霄雷尊', line: '借浮空天象令雷珠反复撞击双聚灵阵，32 秒内万雷齐发碾碎铁甲！' }
+  },
+  {
+    id: 5,
+    name: '残局五 · 双尊死局',
+    subtitle: '妖熊王与噬灵魔君联手压境，终极布阵试炼！',
+    difficulty: '★★★★★',
+    boardId: 'classic',
+    pins: ['bomb', 'spring', 'split'],
+    balls: ['elixir', 'golem', 'thunder', 'elixir', 'archer', 'thunder', 'golem'],
+    waves: [
+      { enemies: [{ id: 'boss_bear', count: 1 }, { id: 'boss_abyss', count: 1 }, { id: 'demon_mage', count: 2 }] }
+    ],
+    hazard: { type: 'vortex', label: '魔君黑洞（终极破局）' },
+    enemyScale: 2.55,
+    hintPegIndices: [3, 5, 14],
+    bonusHintPin: 'power',
+    rewardStones: 500,
+    rewardShards: 12,
+    story: { speaker: '玄岳长老', line: '双尊齐出乃是绝境死局！唯有巧避黑洞、引爆聚灵，方有一线生机！' }
+  }
+];
+
+function getPuzzleById(id) {
+  return PUZZLE_STAGES.find((p) => p.id === Number(id)) || PUZZLE_STAGES[0];
+}
+
+module.exports = {
+  getTowerFloorConfig,
+  PUZZLE_STAGES,
+  getPuzzleById
 };
 });
 
@@ -1645,8 +1864,6 @@ module.exports = {
 });
 
 __define("services/storage.js", function(module, exports, require) {
-
-
 const { getUnitUpgradeCost, PLAYER_UNITS } = require('../data/units');
 const { SPECIAL_PINS, getPinStats } = require('../data/pins');
 const { CAPTAINS, getCaptainStats } = require('../data/captains');
@@ -1667,8 +1884,8 @@ const REALMS = [
 function createDefaultProfile() {
   return {
     daoName: '青云新徒',
-    spiritStones: 160,
-    starShards: 3,
+    spiritStones: 160, // 灵石（核心货币）
+    starShards: 3,     // 星辉残片（稀有货币）
     maxUnlockedStage: 1,
     stageStars: {},    // { "1": 3, "2": 2 }
     unitLevels: {
@@ -1692,7 +1909,7 @@ function createDefaultProfile() {
       power: 1,
       shield: 1
     },
-    equippedPins: ['bomb', 'spring', 'split'],
+    equippedPins: ['bomb', 'spring', 'split'], // 主线出战 3 枚符箓
     captainUnlocks: {
       xuanyue: true,
       qingluan: true,
@@ -1723,7 +1940,6 @@ function readRaw() {
       const val = wx.getStorageSync(STORAGE_KEY);
       if (val && typeof val === 'object') return val;
     } catch (e) {
-
     }
   }
   return memoryFallback;
@@ -1735,7 +1951,6 @@ function writeRaw(profile) {
     try {
       wx.setStorageSync(STORAGE_KEY, profile);
     } catch (e) {
-
     }
   }
 }
@@ -2008,6 +2223,35 @@ function selectCaptain(captainId) {
   return { ok: true, message: `已任命【${CAPTAINS[captainId].name}】出战`, profile: p };
 }
 
+function recordTowerResult(floorsCleared) {
+  const p = getProfile();
+  const cleared = Math.max(0, Number(floorsCleared) || 0);
+  const isNewRecord = cleared > (p.towerBestFloor || 0);
+  if (isNewRecord) p.towerBestFloor = cleared;
+  const actualStones = cleared * 45 + (isNewRecord && cleared > 0 ? 40 : 0);
+  const actualShards = Math.floor(cleared / 2);
+  p.spiritStones += actualStones;
+  p.starShards += actualShards;
+  saveProfile(p);
+  return { profile: p, actualStones, actualShards, isNewRecord, bestFloor: p.towerBestFloor };
+}
+
+function recordPuzzleResult(puzzleId, baseStones = 160, baseShards = 3) {
+  const p = getProfile();
+  if (!p.clearedPuzzles || typeof p.clearedPuzzles !== 'object') {
+    p.clearedPuzzles = {};
+  }
+  const key = String(puzzleId);
+  const isFirstClear = !p.clearedPuzzles[key];
+  p.clearedPuzzles[key] = true;
+  const actualStones = isFirstClear ? baseStones : Math.round(baseStones * 0.35);
+  const actualShards = isFirstClear ? baseShards : 0;
+  p.spiritStones += actualStones;
+  p.starShards += actualShards;
+  saveProfile(p);
+  return { profile: p, actualStones, actualShards, isFirstClear };
+}
+
 function resetProfileForTest() {
   const def = createDefaultProfile();
   writeRaw(def);
@@ -2022,6 +2266,8 @@ module.exports = {
   getClearedStageCount,
   claimDailySignIn,
   recordCampaignResult,
+  recordTowerResult,
+  recordPuzzleResult,
   getDailyRecord,
   recordDailyResult,
   addSpiritStones,
@@ -2037,7 +2283,6 @@ module.exports = {
   selectCaptain,
   resetProfileForTest
 };
-
 });
 
 __define("services/ad.js", function(module, exports, require) {
@@ -2051,7 +2296,9 @@ const AD_CONFIG = {
     daily_extra_rank: 'adunit-placeholder-rewarded',
     upgrade_stones: 'adunit-placeholder-rewarded',
     revive: 'adunit-placeholder-rewarded',
-    perk_all: 'adunit-placeholder-rewarded'
+    perk_all: 'adunit-placeholder-rewarded',
+    battle_buff: 'adunit-placeholder-rewarded',
+    puzzle_hint: 'adunit-placeholder-rewarded'
   },
 
   DEV_MOCK_FALLBACK: true
@@ -2275,18 +2522,52 @@ module.exports = {
 });
 
 __define("services/audio.js", function(module, exports, require) {
-
-
 const MUTE_KEY = 'spirit_peg_muted_v1';
 
-const PENTATONIC_FREQ = [587.33, 659.25, 739.99, 880.0, 987.77, 1174.66, 1318.51];
-const BGM_MELODY = [
-  587.33, 739.99, 880.0, 739.99, 659.25, 587.33, 493.88, 440.0,
-  587.33, 659.25, 739.99, 880.0, 987.77, 880.0, 739.99, 0,
-  880.0, 739.99, 659.25, 587.33, 659.25, 739.99, 880.0, 659.25,
-  587.33, 493.88, 440.0, 493.88, 587.33, 659.25, 587.33, 0
+const MARIMBA_SCALE = [587.33, 659.25, 739.99, 880.0, 987.77, 1174.66, 1318.51, 1479.98];
+
+const N = {
+  _: 0,
+  D2: 73.42, E2: 82.41, Fs2: 92.50, G2: 98.00, A2: 110.00, B2: 123.47,
+  D3: 146.83, E3: 164.81, Fs3: 185.00, G3: 196.00, A3: 220.00, B3: 246.94, Cs4: 277.18,
+  D4: 293.66, E4: 329.63, Fs4: 369.99, G4: 392.00, A4: 440.00, B4: 493.88, Cs5: 554.37,
+  D5: 587.33, E5: 659.25, Fs5: 739.99, G5: 783.99, A5: 880.00, B5: 987.77
+};
+
+const MELODY_64 = [
+  N.Fs4, N.A4, N.D5, N.A4,   N.E4, N.A4, N.Cs5, N.A4,
+  N.D4, N.Fs4, N.B4, N.A4,   N.Fs4, N.A4, N.Cs5, N._,
+  N.G4, N.B4, N.D5, N.B4,    N.Fs4, N.A4, N.D5, N.A4,
+  N.G4, N.A4, N.B4, N.G4,    N.A4, N.Cs5, N.E5, N._,
+  N.B4, N.D5, N.G5, N.Fs5,   N.E5, N.Cs5, N.A4, N.E5,
+  N.Fs5, N.E5, N.D5, N.A4,   N.B4, N.D5, N.Fs5, N.D5,
+  N.G4, N.B4, N.D5, N.B4,    N.A4, N.Cs5, N.E5, N.Cs5,
+  N.D5, N.Fs5, N.A5, N.Fs5,  N.D5, N._, N.A4, N._
 ];
-const BGM_BASS = [293.66, 220.0, 246.94, 220.0, 293.66, 220.0, 246.94, 220.0];
+
+const CHORDS_16 = [
+  { bass: N.D3, arp: [N.D4, N.Fs4, N.A4, N.Fs4] },
+  { bass: N.A2, arp: [N.A3, N.Cs4, N.E4, N.Cs4] },
+  { bass: N.B2, arp: [N.B3, N.D4, N.Fs4, N.D4] },
+  { bass: N.Fs2, arp: [N.Fs3, N.A3, N.Cs4, N.A3] },
+  { bass: N.G2, arp: [N.G3, N.B3, N.D4, N.B3] },
+  { bass: N.D3, arp: [N.D4, N.Fs4, N.A4, N.Fs4] },
+  { bass: N.G2, arp: [N.G3, N.B3, N.D4, N.B3] },
+  { bass: N.A2, arp: [N.A3, N.Cs4, N.E4, N.E4] },
+  { bass: N.G2, arp: [N.G3, N.B3, N.D4, N.G4] },
+  { bass: N.A2, arp: [N.A3, N.Cs4, N.E4, N.A4] },
+  { bass: N.D3, arp: [N.D4, N.Fs4, N.A4, N.D5] },
+  { bass: N.B2, arp: [N.B3, N.D4, N.Fs4, N.B4] },
+  { bass: N.G2, arp: [N.G3, N.B3, N.D4, N.G4] },
+  { bass: N.A2, arp: [N.A3, N.Cs4, N.E4, N.A4] },
+  { bass: N.D3, arp: [N.D4, N.Fs4, N.A4, N.D5] },
+  { bass: N.D3, arp: [N.D4, N.A4, N.Fs4, N.D4] }
+];
+
+const FLUTE_16 = [
+  0, 0, 0, 0, 0, 0, 0, 0,
+  N.G5, N.A5, N.Fs5, N.D5, N.G5, N.E5, N.Fs5, N.D5
+];
 
 const SFX_FILES = {
   place: '/assets/audio/place.wav',
@@ -2306,6 +2587,8 @@ const wxSfxPool = {};
 let lastPegSoundAt = 0;
 
 let webCtx = null;
+let webMasterBus = null;
+let webReverbSend = null;
 let webBgmTimer = null;
 let webBgmStep = 0;
 let bgmWanted = false;
@@ -2331,6 +2614,28 @@ function getWebAudioCtx() {
   if (!webCtx) {
     try {
       webCtx = new Ctor();
+      webMasterBus = webCtx.createGain();
+      webMasterBus.gain.value = 0.85;
+      webMasterBus.connect(webCtx.destination);
+
+      const delay = webCtx.createDelay(0.5);
+      delay.delayTime.value = 0.24;
+      const fb = webCtx.createGain();
+      fb.gain.value = 0.24;
+      const wetFilter = webCtx.createBiquadFilter();
+      wetFilter.type = 'lowpass';
+      wetFilter.frequency.value = 2100;
+      const wetGain = webCtx.createGain();
+      wetGain.gain.value = 0.28;
+
+      webReverbSend = webCtx.createGain();
+      webReverbSend.gain.value = 0.42;
+      webReverbSend.connect(delay);
+      delay.connect(wetFilter);
+      wetFilter.connect(fb);
+      fb.connect(delay);
+      wetFilter.connect(wetGain);
+      wetGain.connect(webMasterBus);
     } catch (e) {
       return null;
     }
@@ -2341,76 +2646,164 @@ function getWebAudioCtx() {
   return webCtx;
 }
 
-function webPluck(freq, dur, vol = 0.16, delay = 0) {
+
+function webLutePluck(freq, dur, vol = 0.14, delay = 0, useReverb = true) {
   const ctx = getWebAudioCtx();
-  if (!ctx || !freq) return;
+  if (!ctx || !freq || !webMasterBus) return;
   const t0 = ctx.currentTime + delay;
-  const osc = ctx.createOscillator();
+
+  const osc1 = ctx.createOscillator();
   const osc2 = ctx.createOscillator();
+  const filter = ctx.createBiquadFilter();
   const gain = ctx.createGain();
 
-  osc.type = 'triangle';
-  osc.frequency.setValueAtTime(freq, t0);
-  osc2.type = 'sine';
+  osc1.type = 'triangle';
+  osc1.frequency.setValueAtTime(freq, t0);
+  osc2.type = 'sawtooth';
   osc2.frequency.setValueAtTime(freq * 2, t0);
 
   const g2 = ctx.createGain();
-  g2.gain.setValueAtTime(0.32, t0);
-  g2.gain.exponentialRampToValueAtTime(0.01, t0 + dur * 0.65);
+  g2.gain.setValueAtTime(0.14, t0);
+  g2.gain.exponentialRampToValueAtTime(0.005, t0 + dur * 0.45);
+
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(Math.min(3400, freq * 5.2), t0);
+  filter.frequency.exponentialRampToValueAtTime(Math.max(520, freq * 1.4), t0 + dur);
+  filter.Q.value = 1.2;
 
   gain.gain.setValueAtTime(0.0001, t0);
-  gain.gain.linearRampToValueAtTime(vol, t0 + 0.008);
+  gain.gain.linearRampToValueAtTime(vol, t0 + 0.007);
   gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
 
-  osc.connect(gain);
+  osc1.connect(filter);
   osc2.connect(g2);
-  g2.connect(gain);
-  gain.connect(ctx.destination);
+  g2.connect(filter);
+  filter.connect(gain);
+  gain.connect(webMasterBus);
+  if (useReverb && webReverbSend) gain.connect(webReverbSend);
 
-  osc.start(t0);
+  osc1.start(t0);
   osc2.start(t0);
-  osc.stop(t0 + dur + 0.02);
-  osc2.stop(t0 + dur + 0.02);
+  osc1.stop(t0 + dur + 0.03);
+  osc2.stop(t0 + dur + 0.03);
 }
 
-function webDrum(vol = 0.28) {
+
+function webFluteTone(freq, dur, vol = 0.075, delay = 0) {
   const ctx = getWebAudioCtx();
-  if (!ctx) return;
-  const t0 = ctx.currentTime;
+  if (!ctx || !freq || !webMasterBus) return;
+  const t0 = ctx.currentTime + delay;
+
   const osc = ctx.createOscillator();
+  const lfo = ctx.createOscillator();
+  const lfoGain = ctx.createGain();
+  const filter = ctx.createBiquadFilter();
   const gain = ctx.createGain();
+
   osc.type = 'sine';
-  osc.frequency.setValueAtTime(145, t0);
-  osc.frequency.exponentialRampToValueAtTime(48, t0 + 0.28);
-  gain.gain.setValueAtTime(vol, t0);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.32);
-  osc.connect(gain);
-  gain.connect(ctx.destination);
+  osc.frequency.setValueAtTime(freq, t0);
+  lfo.frequency.setValueAtTime(5.2, t0);
+  lfoGain.gain.setValueAtTime(freq * 0.008, t0);
+  lfo.connect(lfoGain);
+  lfoGain.connect(osc.frequency);
+
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(2400, t0);
+
+  gain.gain.setValueAtTime(0.0001, t0);
+  gain.gain.linearRampToValueAtTime(vol, t0 + 0.06);
+  gain.gain.setValueAtTime(vol * 0.85, t0 + dur * 0.72);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(webMasterBus);
+  if (webReverbSend) gain.connect(webReverbSend);
+
   osc.start(t0);
-  osc.stop(t0 + 0.34);
+  lfo.start(t0);
+  osc.stop(t0 + dur + 0.04);
+  lfo.stop(t0 + dur + 0.04);
 }
 
-function isMuted() {
-  return muted;
-}
 
-function setMuted(val) {
-  muted = Boolean(val);
-  if (typeof wx !== 'undefined' && wx.setStorageSync) {
-    try {
-      wx.setStorageSync(MUTE_KEY, muted);
-    } catch (e) {}
+function webPercussion(kind, vol = 0.14) {
+  const ctx = getWebAudioCtx();
+  if (!ctx || !webMasterBus) return;
+  const t0 = ctx.currentTime;
+  if (kind === 'kick') {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(125, t0);
+    osc.frequency.exponentialRampToValueAtTime(48, t0 + 0.14);
+    gain.gain.setValueAtTime(vol, t0);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.17);
+    osc.connect(gain);
+    gain.connect(webMasterBus);
+    osc.start(t0);
+    osc.stop(t0 + 0.18);
+  } else {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(kind === 'wood' ? 760 : 1240, t0);
+    osc.frequency.exponentialRampToValueAtTime(320, t0 + 0.045);
+    gain.gain.setValueAtTime(vol, t0);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.055);
+    osc.connect(gain);
+    gain.connect(webMasterBus);
+    osc.start(t0);
+    osc.stop(t0 + 0.06);
   }
-  if (muted) {
-    stopBgm(false);
-  } else if (bgmWanted) {
-    startBgm();
-  }
-  return muted;
 }
 
-function toggleMute() {
-  return setMuted(!muted);
+function playWebBgmTick() {
+  if (muted) return;
+  const ctx = getWebAudioCtx();
+  if (!ctx || ctx.state !== 'running') return;
+
+  const step = webBgmStep % MELODY_64.length;
+  const barIdx = Math.floor(step / 4);
+  const beatInBar = step % 4;
+  const chord = CHORDS_16[barIdx];
+
+  const melFreq = MELODY_64[step];
+  if (melFreq > 0) {
+    const accent = beatInBar === 0 ? 1.15 : 0.92;
+    webLutePluck(melFreq, 0.42, 0.115 * accent, 0, true);
+  }
+
+  const arpFreq = chord.arp[beatInBar];
+  if (arpFreq > 0) {
+    webLutePluck(arpFreq, 0.36, 0.052, 0.01, true);
+  }
+
+  if (beatInBar === 0) {
+    webLutePluck(chord.bass, 0.68, 0.09, 0, false);
+  } else if (beatInBar === 2) {
+    webLutePluck(chord.bass * 1.5, 0.45, 0.048, 0, false);
+  }
+
+  if (beatInBar === 0 && FLUTE_16[barIdx] > 0) {
+    webFluteTone(FLUTE_16[barIdx], 0.88, 0.062, 0.02);
+  }
+
+  if (beatInBar === 0) {
+    webPercussion('kick', 0.105);
+  } else if (beatInBar === 2) {
+    webPercussion('wood', 0.042);
+  } else if (beatInBar === 3 && barIdx % 2 === 1) {
+    webPercussion('tap', 0.026);
+  }
+
+  webBgmStep += 1;
+}
+
+function ensureWebBgmLoop() {
+  if (webBgmTimer) return;
+  playWebBgmTick();
+  webBgmTimer = setInterval(playWebBgmTick, 242);
 }
 
 function startBgm() {
@@ -2422,50 +2815,30 @@ function startBgm() {
       wxBgmCtx = wx.createInnerAudioContext();
       wxBgmCtx.src = '/assets/audio/bgm.wav';
       wxBgmCtx.loop = true;
-      wxBgmCtx.volume = 0.34;
-      wxBgmCtx.obeyMuteSwitch = false;
+      wxBgmCtx.volume = 0.42;
+      if (wx.setInnerAudioOption) {
+        try { wx.setInnerAudioOption({ obeyMuteSwitch: false }); } catch (e) {}
+      }
     }
-    try {
-      wxBgmCtx.play();
-    } catch (e) {}
+    try { wxBgmCtx.play(); } catch (e) {}
     return;
   }
 
   const ctx = getWebAudioCtx();
   if (!ctx) return;
-
-  const ensureLoop = () => {
-    if (muted || !bgmWanted || webBgmTimer) return;
-    const playStep = () => {
-      if (muted || !bgmWanted) return;
-      if (webCtx && webCtx.state === 'suspended') {
-        webCtx.resume().catch(() => {});
-        return;
-      }
-      const note = BGM_MELODY[webBgmStep % BGM_MELODY.length];
-      if (note > 0) webPluck(note, 0.55, 0.058);
-      if (webBgmStep % 4 === 0) {
-        const bass = BGM_BASS[(webBgmStep / 4) % BGM_BASS.length];
-        webPluck(bass, 0.95, 0.048);
-      }
-      webBgmStep = (webBgmStep + 1) % BGM_MELODY.length;
-    };
-    playStep();
-    webBgmTimer = setInterval(playStep, 300);
-  };
-
-  if (ctx.state === 'suspended') {
-    ctx.resume().then(() => ensureLoop()).catch(() => {});
+  if (ctx.state === 'running') {
+    ensureWebBgmLoop();
   } else {
-    ensureLoop();
+    ctx.resume().then(() => {
+      if (!muted && bgmWanted) ensureWebBgmLoop();
+    }).catch(() => {});
   }
 }
 
 function unlockWebAudio() {
-  if (isWeChatAudio() || muted) return false;
+  if (isWeChatAudio()) return true;
   const ctx = getWebAudioCtx();
   if (!ctx) return false;
-  bgmWanted = true;
   if (ctx.state === 'suspended') {
     ctx.resume().then(() => {
       if (!muted && bgmWanted) startBgm();
@@ -2476,12 +2849,10 @@ function unlockWebAudio() {
   return true;
 }
 
-function stopBgm(clearWanted = true) {
-  if (clearWanted) bgmWanted = false;
+function stopBgm(clearIntent = true) {
+  if (clearIntent) bgmWanted = false;
   if (wxBgmCtx) {
-    try {
-      wxBgmCtx.pause();
-    } catch (e) {}
+    try { wxBgmCtx.pause(); } catch (e) {}
   }
   if (webBgmTimer) {
     clearInterval(webBgmTimer);
@@ -2500,62 +2871,99 @@ function playSfx(name, opts) {
   if (isWeChatAudio()) {
     const src = SFX_FILES[name];
     if (!src) return;
-    let ctx = wxSfxPool[name];
-    if (!ctx) {
-      ctx = wx.createInnerAudioContext();
-      ctx.src = src;
-      ctx.volume = name === 'peg_hit' ? 0.45 : 0.65;
-      ctx.obeyMuteSwitch = false;
-      wxSfxPool[name] = ctx;
+    let pool = wxSfxPool[name];
+    if (!pool) {
+      pool = [];
+      wxSfxPool[name] = pool;
     }
+    let inst = pool.find((item) => item.paused);
+    if (!inst && pool.length < 4) {
+      inst = wx.createInnerAudioContext();
+      inst.src = src;
+      inst.volume = name === 'peg_hit' ? 0.34 : 0.65;
+      pool.push(inst);
+    }
+    if (!inst) inst = pool[0];
     try {
-      ctx.stop();
-      ctx.seek(0);
-      ctx.play();
+      inst.stop();
+      inst.play();
     } catch (e) {}
     return;
   }
 
-  if (!getWebAudioCtx()) return;
+  const ctx = getWebAudioCtx();
+  if (!ctx) return;
   if (bgmWanted && !webBgmTimer) startBgm();
 
-  if (name === 'place') {
-    webPluck(880, 0.12, 0.14);
-  } else if (name === 'peg_hit') {
-    const row = (opts && typeof opts.row === 'number') ? opts.row : 2;
-    const freq = PENTATONIC_FREQ[Math.max(0, Math.min(PENTATONIC_FREQ.length - 1, row))];
-    webPluck(freq, 0.11, 0.12);
+  if (name === 'peg_hit') {
+    const row = (opts && typeof opts.row === 'number') ? opts.row : 0;
+    const freq = MARIMBA_SCALE[row % MARIMBA_SCALE.length];
+    webLutePluck(freq, 0.16, 0.13, 0, true);
+  } else if (name === 'place') {
+    webLutePluck(659.25, 0.11, 0.14, 0, false);
+    webLutePluck(880.0, 0.15, 0.12, 0.04, true);
   } else if (name === 'special_hit') {
-    webPluck(739.99, 0.22, 0.15, 0);
-    webPluck(1174.66, 0.24, 0.15, 0.04);
+    webLutePluck(739.99, 0.18, 0.16, 0, true);
+    webLutePluck(1174.66, 0.24, 0.14, 0.05, true);
   } else if (name === 'cup_normal') {
-    webPluck(587.33, 0.2, 0.15, 0);
-    webPluck(880.0, 0.24, 0.16, 0.05);
+    webLutePluck(587.33, 0.22, 0.16, 0, true);
+    webLutePluck(880.0, 0.28, 0.14, 0.06, true);
   } else if (name === 'cup_jackpot') {
-    [587.33, 739.99, 880.0, 1174.66].forEach((f, idx) => webPluck(f, 0.42, 0.18, idx * 0.055));
+    [587.33, 739.99, 880.0, 1174.66, 1479.98].forEach((f, idx) => {
+      webLutePluck(f, 0.36, 0.17, idx * 0.048, true);
+    });
   } else if (name === 'charge') {
-    webDrum(0.28);
-    webPluck(587.33, 0.35, 0.14, 0.08);
-    webPluck(880.0, 0.4, 0.15, 0.14);
+    webPercussion('kick', 0.26);
+    webLutePluck(587.33, 0.22, 0.15, 0.04, true);
+    webLutePluck(880.0, 0.32, 0.16, 0.11, true);
   } else if (name === 'skill') {
-    [440.0, 587.33, 739.99, 880.0, 1174.66].forEach((f, idx) => webPluck(f, 0.35, 0.16, idx * 0.04));
+    webPercussion('kick', 0.3);
+    [587.33, 880.0, 1174.66, 1479.98].forEach((f, idx) => {
+      webLutePluck(f, 0.42, 0.18, idx * 0.045, true);
+    });
+    webFluteTone(1174.66, 0.45, 0.11, 0.08);
   } else if (name === 'victory') {
-    [587.33, 659.25, 739.99, 880.0, 1174.66].forEach((f, idx) => webPluck(f, 0.42, 0.18, idx * 0.08));
+    [587.33, 739.99, 880.0, 1174.66, 1479.98].forEach((f, idx) => {
+      webLutePluck(f, 0.48, 0.18, idx * 0.08, true);
+    });
+    webFluteTone(1174.66, 0.65, 0.12, 0.28);
   } else if (name === 'defeat') {
-    [440.0, 369.99, 329.63, 293.66].forEach((f, idx) => webPluck(f, 0.4, 0.16, idx * 0.1));
+    [493.88, 440.0, 369.99, 293.66].forEach((f, idx) => {
+      webLutePluck(f, 0.42, 0.15, idx * 0.12, true);
+    });
   }
 }
 
+function isMuted() {
+  return muted;
+}
+
+function setMuted(val) {
+  muted = Boolean(val);
+  if (typeof wx !== 'undefined' && wx.setStorageSync) {
+    try { wx.setStorageSync(MUTE_KEY, muted); } catch (e) {}
+  }
+  if (muted) {
+    stopBgm(false);
+  } else if (bgmWanted) {
+    startBgm();
+  }
+  return muted;
+}
+
+function toggleMute() {
+  return setMuted(!muted);
+}
+
 module.exports = {
-  isMuted,
-  setMuted,
-  toggleMute,
   startBgm,
   stopBgm,
   unlockWebAudio,
-  playSfx
+  playSfx,
+  isMuted,
+  setMuted,
+  toggleMute
 };
-
 });
 
 __define("engine/sprites.js", function(module, exports, require) {
@@ -3359,12 +3767,29 @@ class AutoBattleEngine {
       hpMul: 1.0,
       speedMul: 1.0
     };
+    this.timeLimit = options.timeLimit || MAX_BATTLE_TIME;
 
     this.bossWarning = null;
     this.hasBoss = false;
     this.waveEnemyInitialHp = 1;
     this.waveAllyPeakHp = 1;
     this.vanguardSpawned = false;
+  }
+
+  setTimeLimit(seconds) {
+    this.timeLimit = Math.max(15, Number(seconds) || MAX_BATTLE_TIME);
+  }
+
+  applyAdBattleBuff() {
+    this.perkBuffs.atkMul *= 1.35;
+    this.perkBuffs.hpMul *= 1.35;
+    this.allyUnits.forEach((u) => {
+      u.atk = Math.round(u.atk * 1.35);
+      u.maxHp = Math.round(u.maxHp * 1.35);
+      u.hp = Math.round(u.hp * 1.35);
+    });
+    this._syncAllyPeakHp();
+    this._spawnDamageText(160, GROUND_TOP + 26, '✦ 宗门秘法：全军攻血 +35%！', '#fbd38d', true);
   }
 
   setCaptain(captainId, captainStar = 1) {
@@ -3876,7 +4301,7 @@ class AutoBattleEngine {
     if (this.baseHp <= 0) {
       return { status: 'defeat' };
     }
-    if (this.battleTime >= MAX_BATTLE_TIME) {
+    if (this.battleTime >= (this.timeLimit || MAX_BATTLE_TIME)) {
       return { status: 'timeout' };
     }
     return { status: 'ongoing' };
@@ -5885,6 +6310,7 @@ class GameRenderer {
       ctx.restore();
     }
 
+    const hintSet = Array.isArray(state.hintPegIndices) ? state.hintPegIndices : [];
     for (let i = 0; i < physics.pegs.length; i++) {
       const p = physics.pegs[i];
       if (p.destroyed) continue;
@@ -5892,6 +6318,23 @@ class GameRenderer {
         this._drawSpecialPin(ctx, p);
       } else {
         this._drawNormalShieldPeg(ctx, p, phase === 'PREPARE');
+        if (phase === 'PREPARE' && hintSet.indexOf(p.index) !== -1) {
+          const pulse = 1 + Math.sin(this.time * 7) * 0.14;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 13 * pulse, 0, Math.PI * 2);
+          ctx.strokeStyle = '#f6e05e';
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.strokeStyle = '#140c0a';
+          ctx.lineWidth = 2.4;
+          ctx.font = 'bold 9px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeText('荐', p.x, p.y - 13);
+          ctx.fillText('荐', p.x, p.y - 13);
+          ctx.restore();
+        }
       }
     }
 
@@ -6222,6 +6665,7 @@ const { AutoBattleEngine, MAX_BATTLE_TIME } = require('./battle');
 const { GameRenderer, computeLayout } = require('./renderer');
 const { createPRNG, hashString } = require('./prng');
 const { getLevelById, getBoardTemplate, ROGUE_PERKS } = require('../data/levels');
+const { getTowerFloorConfig, getPuzzleById } = require('../data/modes');
 const { getDailyChallenge } = require('../data/daily');
 const { SPECIAL_PINS } = require('../data/pins');
 const { PLAYER_UNITS } = require('../data/units');
@@ -6241,21 +6685,33 @@ class GameController {
     this.uiSyncTimer = 0;
     this.renderer = new GameRenderer();
 
-    this.phase = 'PREPARE'; // PREPARE | DROPPING | FIGHTING | PERK_SELECT | VICTORY | DEFEAT
+    this.phase = 'PREPARE';
     this.currentRound = 0;
     this.totalRounds = 1;
+    this.towerFloor = 1;
+    this.towerFloorsCleared = 0;
     this.perkChoices = [];
     this.extraBallsNextRound = [];
+
     this.adPinUsed = false;
+    this.adBuffUsed = false;
     this.adPerkAllUsed = false;
     this.adReviveUsed = false;
+    this.adHintUsed = false;
+    this.hintPegIndices = [];
+
+    this.storyBanner = null;
+    this.missionTag = '';
 
     if (this.mode === 'campaign') {
       const lv = getLevelById(config.stageId || 1);
       const board = getBoardTemplate(lv.boardId);
+      const capId = lv.trialCaptain ? lv.trialCaptain.id : (this.profile.selectedCaptain || 'xuanyue');
       this.stageData = {
         id: lv.id,
         title: `第${lv.id}关 · ${lv.name}`,
+        missionTag: lv.missionTag || '守阵突围',
+        story: lv.story || null,
         seed: hashString(`campaign-stage-${lv.id}`),
         cups: board.cups.slice(),
         boardName: board.name,
@@ -6263,12 +6719,57 @@ class GameController {
         waves: lv.waves,
         hazard: lv.hazard,
         enemyScale: lv.enemyScale,
+        timeLimit: lv.timeLimit || MAX_BATTLE_TIME,
+        trialCaptain: lv.trialCaptain || null,
         rewardStones: lv.rewardStones,
         rewardShards: lv.rewardShards,
-        availableCaptains: [this.profile.selectedCaptain || 'xuanyue'],
+        availableCaptains: [capId],
         initialHandPins: this.profile.equippedPins.slice()
       };
       this.totalRounds = lv.waves.length;
+    } else if (this.mode === 'tower') {
+      this.towerFloor = 1;
+      const tf = getTowerFloorConfig(1);
+      this.stageData = {
+        id: 1,
+        title: tf.title,
+        missionTag: '无尽爬塔',
+        story: tf.story,
+        seed: tf.seed,
+        cups: tf.cups.slice(),
+        boardName: tf.boardName,
+        balls: tf.balls.slice(),
+        waves: [tf.wave],
+        hazard: tf.hazard,
+        enemyScale: tf.enemyScale,
+        timeLimit: MAX_BATTLE_TIME,
+        availableCaptains: [this.profile.selectedCaptain || 'xuanyue'],
+        initialHandPins: this.profile.equippedPins.slice()
+      };
+      this.totalRounds = 999;
+    } else if (this.mode === 'puzzle') {
+      const pz = getPuzzleById(config.puzzleId || config.stageId || 1);
+      const board = getBoardTemplate(pz.boardId);
+      this.puzzleData = pz;
+      this.stageData = {
+        id: pz.id,
+        title: pz.name,
+        missionTag: `残局 ${pz.difficulty}`,
+        story: pz.story || null,
+        seed: hashString(`puzzle-stage-${pz.id}`),
+        cups: board.cups.slice(),
+        boardName: board.name,
+        balls: pz.balls.slice(),
+        waves: pz.waves,
+        hazard: pz.hazard,
+        enemyScale: pz.enemyScale,
+        timeLimit: pz.timeLimit || MAX_BATTLE_TIME,
+        rewardStones: pz.rewardStones,
+        rewardShards: pz.rewardShards,
+        availableCaptains: ['xuanjizi'],
+        initialHandPins: pz.pins.slice()
+      };
+      this.totalRounds = pz.waves.length;
     } else {
       const daily = getDailyChallenge(config.dateKey);
       this.dailyData = daily;
@@ -6276,6 +6777,8 @@ class GameController {
         id: daily.dayNumber,
         dateKey: daily.dateKey,
         title: daily.title,
+        missionTag: '每日天劫',
+        story: null,
         seed: daily.seed,
         cups: daily.cups.slice(),
         boardName: daily.boardName,
@@ -6283,12 +6786,16 @@ class GameController {
         waves: daily.waves,
         hazard: daily.hazard,
         enemyScale: daily.enemyScale,
+        timeLimit: MAX_BATTLE_TIME,
         twist: daily.twist,
         availableCaptains: daily.captainIds.slice(),
         initialHandPins: daily.pins.slice()
       };
       this.totalRounds = 1;
     }
+
+    this.storyBanner = this.stageData.story || null;
+    this.missionTag = this.stageData.missionTag || '';
 
     this.selectedCaptainId = this.stageData.availableCaptains[0];
     this.handPins = this.stageData.initialHandPins.map((pinId, idx) => ({
@@ -6298,10 +6805,15 @@ class GameController {
     }));
     this.selectedHandSlotIndex = 0;
 
-    const isFairDaily = this.mode !== 'campaign';
-    const unitLevels = isFairDaily ? {} : (this.profile.unitLevels || {});
-    const pinLevels = isFairDaily ? {} : (this.profile.pinLevels || {});
-    const captainStar = isFairDaily ? 1 : ((this.profile.captainStars && this.profile.captainStars[this.selectedCaptainId]) || 1);
+    const useProgression = this.mode === 'campaign' || this.mode === 'tower';
+    const unitLevels = useProgression ? (this.profile.unitLevels || {}) : {};
+    const pinLevels = useProgression ? (this.profile.pinLevels || {}) : {};
+    let captainStar = 1;
+    if (this.stageData.trialCaptain) {
+      captainStar = this.stageData.trialCaptain.star || 3;
+    } else if (useProgression) {
+      captainStar = (this.profile.captainStars && this.profile.captainStars[this.selectedCaptainId]) || 1;
+    }
 
     this.physics = new PegBoardPhysics({
       seed: this.stageData.seed,
@@ -6328,10 +6840,17 @@ class GameController {
       seed: this.stageData.seed,
       unitLevels,
       captainId: this.selectedCaptainId,
-      captainStar
+      captainStar,
+      timeLimit: this.stageData.timeLimit
     });
 
     this.battle.spawnEnemyWave(this.stageData.waves[0], this.stageData.enemyScale);
+    this._emitUI();
+  }
+
+  dismissStory() {
+    if (!this.storyBanner) return;
+    this.storyBanner = null;
     this._emitUI();
   }
 
@@ -6346,7 +6865,7 @@ class GameController {
     if (this.phase !== 'PREPARE') return;
     if (this.stageData.availableCaptains.indexOf(captainId) === -1) return;
     this.selectedCaptainId = captainId;
-    const star = this.mode === 'campaign'
+    const star = (this.mode === 'campaign' || this.mode === 'tower')
       ? ((this.profile.captainStars && this.profile.captainStars[captainId]) || 1)
       : 1;
     this.battle.setCaptain(captainId, star);
@@ -6361,7 +6880,7 @@ class GameController {
 
   
   grantAdBonusPin(pinId = 'split') {
-    if (this.mode !== 'campaign' || this.phase !== 'PREPARE' || this.adPinUsed) {
+    if ((this.mode !== 'campaign' && this.mode !== 'tower') || this.phase !== 'PREPARE' || this.adPinUsed) {
       return false;
     }
     if (!SPECIAL_PINS[pinId]) return false;
@@ -6378,8 +6897,42 @@ class GameController {
   }
 
   
+  grantAdBattleBuff() {
+    if ((this.mode !== 'campaign' && this.mode !== 'tower') || this.phase !== 'PREPARE' || this.adBuffUsed) {
+      return false;
+    }
+    this.adBuffUsed = true;
+    this.battle.applyAdBattleBuff();
+    audioService.playSfx('skill');
+    this._emitUI();
+    return true;
+  }
+
+  
+  grantAdPuzzleHint() {
+    if (this.mode !== 'puzzle' || this.phase !== 'PREPARE' || this.adHintUsed || !this.puzzleData) {
+      return false;
+    }
+    this.adHintUsed = true;
+    this.hintPegIndices = (this.puzzleData.hintPegIndices || []).slice();
+    const bonusPin = this.puzzleData.bonusHintPin || 'split';
+    if (SPECIAL_PINS[bonusPin]) {
+      const newIndex = this.handPins.length;
+      this.handPins.push({
+        slotId: newIndex,
+        pinId: bonusPin,
+        placedPegIndex: null
+      });
+      this.selectedHandSlotIndex = newIndex;
+    }
+    audioService.playSfx('special_hit');
+    this._emitUI();
+    return true;
+  }
+
+  
   chooseAllPerks() {
-    if (this.mode !== 'campaign' || this.phase !== 'PERK_SELECT' || this.adPerkAllUsed) {
+    if ((this.mode !== 'campaign' && this.mode !== 'tower') || this.phase !== 'PERK_SELECT' || this.adPerkAllUsed) {
       return false;
     }
     this.adPerkAllUsed = true;
@@ -6390,7 +6943,7 @@ class GameController {
 
   
   reviveFromAd() {
-    if (this.mode !== 'campaign' || this.phase !== 'DEFEAT' || this.adReviveUsed) {
+    if ((this.mode !== 'campaign' && this.mode !== 'tower') || this.phase !== 'DEFEAT' || this.adReviveUsed) {
       return false;
     }
     this.adReviveUsed = true;
@@ -6412,7 +6965,6 @@ class GameController {
     return ok;
   }
 
-  
   togglePinAtPegIndex(pegIndex) {
     if (this.phase !== 'PREPARE') return false;
     const peg = this.physics.pegs[pegIndex];
@@ -6447,9 +6999,11 @@ class GameController {
     return false;
   }
 
-  
   handleCanvasTap(px, py, canvasWidth, canvasHeight) {
     if (!canvasWidth || !canvasHeight) return;
+    if (this.storyBanner) {
+      this.storyBanner = null;
+    }
     const layout = computeLayout(canvasWidth, canvasHeight);
 
     if (this.phase === 'DROPPING' || this.phase === 'FIGHTING') {
@@ -6478,9 +7032,9 @@ class GameController {
     }
   }
 
-  
   startDrop() {
     if (this.phase !== 'PREPARE') return false;
+    this.storyBanner = null;
     this.phase = 'DROPPING';
     const roundBalls = this.stageData.balls.concat(this.extraBallsNextRound);
     this.extraBallsNextRound = [];
@@ -6519,7 +7073,40 @@ class GameController {
   _advanceToNextRound() {
     this.currentRound += 1;
     this.perkChoices = [];
+
+    if (this.mode === 'tower') {
+      this.towerFloor += 1;
+      const tf = getTowerFloorConfig(this.towerFloor);
+      this.stageData.id = tf.floor;
+      this.stageData.title = tf.title;
+      this.stageData.boardName = tf.boardName;
+      this.stageData.seed = tf.seed;
+      this.stageData.balls = tf.balls.slice();
+      this.stageData.hazard = tf.hazard;
+      this.stageData.enemyScale = tf.enemyScale;
+      this.storyBanner = tf.story;
+      this.adPerkAllUsed = false; // 镇妖塔允许每层再选一次视频全拿！
+
+      this.physics.cups = tf.cups.slice();
+      this.physics.hazard = tf.hazard;
+      this.physics.prepareRound(tf.seed);
+      this._syncHandPinsAfterRound();
+      this.battle.prepareNextWave();
+      this.battle.spawnEnemyWave(tf.wave, tf.enemyScale);
+      this.phase = 'PREPARE';
+      this._emitUI();
+      return;
+    }
+
     this.physics.prepareRound(this.stageData.seed + this.currentRound * 997);
+    this._syncHandPinsAfterRound();
+    this.battle.prepareNextWave();
+    this.battle.spawnEnemyWave(this.stageData.waves[this.currentRound], this.stageData.enemyScale);
+    this.phase = 'PREPARE';
+    this._emitUI();
+  }
+
+  _syncHandPinsAfterRound() {
     this.handPins.forEach((slot) => {
       if (slot.placedPegIndex !== null) {
         const peg = this.physics.pegs[slot.placedPegIndex];
@@ -6529,10 +7116,6 @@ class GameController {
       }
     });
     this.selectedHandSlotIndex = this.handPins.findIndex((s) => s.placedPegIndex === null);
-    this.battle.prepareNextWave();
-    this.battle.spawnEnemyWave(this.stageData.waves[this.currentRound], this.stageData.enemyScale);
-    this.phase = 'PREPARE';
-    this._emitUI();
   }
 
   update(realDt) {
@@ -6559,7 +7142,13 @@ class GameController {
     if (this.phase === 'DROPPING' || this.phase === 'FIGHTING') {
       const res = this.battle.step(dt, true);
       if (res.status === 'wave_cleared') {
-        if (this.currentRound + 1 < this.totalRounds) {
+        if (this.mode === 'tower') {
+          this.towerFloorsCleared = this.towerFloor;
+          this.phase = 'PERK_SELECT';
+          this.perkChoices = this._rollPerks(3);
+          audioService.playSfx('victory');
+          this._emitUI();
+        } else if (this.currentRound + 1 < this.totalRounds) {
           this.phase = 'PERK_SELECT';
           this.perkChoices = this._rollPerks(3);
           this._emitUI();
@@ -6600,6 +7189,9 @@ class GameController {
       victory,
       mode: this.mode,
       stageId: this.stageData.id,
+      puzzleId: this.mode === 'puzzle' ? this.stageData.id : 0,
+      floorsCleared: this.mode === 'tower' ? this.towerFloorsCleared : 0,
+      currentTowerFloor: this.mode === 'tower' ? this.towerFloor : 0,
       dateKey: this.stageData.dateKey || '',
       title: this.stageData.title,
       stars,
@@ -6612,7 +7204,7 @@ class GameController {
       placements: this.physics.getSpecialPlacements(),
       rewardStones: victory ? (this.stageData.rewardStones || 0) : 0,
       rewardShards: victory ? (this.stageData.rewardShards || 0) : 0,
-      canRevive: !victory && this.mode === 'campaign' && !this.adReviveUsed,
+      canRevive: !victory && (this.mode === 'campaign' || this.mode === 'tower') && !this.adReviveUsed,
       friendScore: this.challengeInfo ? this.challengeInfo.friendScore : 0
     };
 
@@ -6627,7 +7219,8 @@ class GameController {
       battle: this.battle,
       phase: this.phase,
       selectedHandSlotIndex: this.selectedHandSlotIndex,
-      timeLeft: Math.max(0, Math.ceil(MAX_BATTLE_TIME - this.battle.battleTime)),
+      hintPegIndices: this.hintPegIndices,
+      timeLeft: Math.max(0, Math.ceil((this.battle.timeLimit || MAX_BATTLE_TIME) - this.battle.battleTime)),
       roundBallTotal: roundBalls.length
     });
   }
@@ -6640,12 +7233,16 @@ class GameController {
       return { id, shortName: u.shortName, color: u.ballColor };
     });
 
+    const isGrowthMode = this.mode === 'campaign' || this.mode === 'tower';
+
     return {
       phase: this.phase,
       mode: this.mode,
       title: this.stageData.title,
+      missionTag: this.missionTag,
+      storyBanner: this.storyBanner,
       boardName: this.stageData.boardName,
-      roundText: `${this.currentRound + 1}/${this.totalRounds}`,
+      roundText: this.mode === 'tower' ? `第 ${this.towerFloor} 层` : `${this.currentRound + 1}/${this.totalRounds}`,
       speedMultiplier: this.speedMultiplier,
       energy: Math.floor(this.battle.energy),
       skillReady: this.battle.energy >= 100,
@@ -6680,11 +7277,13 @@ class GameController {
       enemyAliveCount: this.battle.enemyUnits.length,
       ballSummary,
       perkChoices: this.perkChoices,
-      timeLeft: Math.max(0, Math.ceil(MAX_BATTLE_TIME - this.battle.battleTime)),
+      timeLeft: Math.max(0, Math.ceil((this.battle.timeLimit || MAX_BATTLE_TIME) - this.battle.battleTime)),
       hasBossWarning: Boolean(this.battle.bossWarning),
-      canClaimAdPin: this.mode === 'campaign' && this.phase === 'PREPARE' && !this.adPinUsed,
-      canClaimAdAllPerks: this.mode === 'campaign' && this.phase === 'PERK_SELECT' && !this.adPerkAllUsed,
-      canRevive: this.mode === 'campaign' && !this.adReviveUsed,
+      canClaimAdPin: isGrowthMode && this.phase === 'PREPARE' && !this.adPinUsed,
+      canClaimAdBuff: isGrowthMode && this.phase === 'PREPARE' && !this.adBuffUsed,
+      canClaimAdHint: this.mode === 'puzzle' && this.phase === 'PREPARE' && !this.adHintUsed,
+      canClaimAdAllPerks: isGrowthMode && this.phase === 'PERK_SELECT' && !this.adPerkAllUsed,
+      canRevive: isGrowthMode && !this.adReviveUsed,
       twist: this.stageData.twist || null,
       challengeInfo: this.challengeInfo
     };
@@ -6817,6 +7416,8 @@ module.exports = {
         const cap = CAPTAINS[p.selectedCaptain] || CAPTAINS.xuanyue;
         const chapterInfo = CHAPTERS.find((c) => c.id === appState.chapterId) || CHAPTERS[0];
         const stages = LEVELS.filter((l) => l.chapter === appState.chapterId);
+        const clearedPuzzles = p.clearedPuzzles || {};
+        const puzzleClearedCount = PUZZLE_STAGES.filter((pz) => clearedPuzzles[String(pz.id)]).length;
 
         viewEl.innerHTML = `
           <div class="g-panel col">
@@ -6846,40 +7447,81 @@ module.exports = {
             </div>
           </button>
 
-          <div class="tab-strip">
-            ${CHAPTERS.map((c) => `<button data-chap="${c.id}" class="tab-pill ${appState.chapterId === c.id ? 'active' : ''}">第${c.id}章</button>`).join('')}
+          <div class="grid-2">
+            <button id="btn-mode-tower" class="g-panel-gold col" style="text-align:left;gap:4px">
+              <div class="row-between">
+                <span class="t-sm t-bold">🏯 无尽镇妖塔</span>
+                <span class="res-chip c-gold" style="padding:1px 6px;font-size:10px">爬塔</span>
+              </div>
+              <div class="t-xs c-muted">最高：第 ${p.towerBestFloor || 0} 层</div>
+              <div class="t-xs t-bold c-gold">每层顿悟 · 立即登塔 →</div>
+            </button>
+            <button id="btn-mode-puzzle" class="g-panel col" style="text-align:left;gap:4px;${appState.homeTab === 'puzzle' ? 'box-shadow:0 4px 0 #0c0604, inset 0 0 0 1.5px #f6ad55' : ''}">
+              <div class="row-between">
+                <span class="t-sm t-bold">🧩 残局破阵</span>
+                <span class="res-chip c-jade" style="padding:1px 6px;font-size:10px">${puzzleClearedCount}/5</span>
+              </div>
+              <div class="t-xs c-muted">限定死局 · 巧布破阵</div>
+              <div class="t-xs t-bold c-jade">${appState.homeTab === 'puzzle' ? '← 返回主线' : '挑战 5 大残局 →'}</div>
+            </button>
           </div>
 
-          <div class="g-panel col" style="gap:4px">
-            <div class="t-sm t-bold">${chapterInfo.name}</div>
-            <div class="t-xs c-muted">${chapterInfo.subtitle}</div>
-            <div class="t-xs c-red">✦ ${chapterInfo.bossMechanicDesc}</div>
-          </div>
-
-          <div class="col">
-            ${stages.map((l) => {
-              const stars = p.stageStars[String(l.id)] || 0;
-              const unlocked = l.id <= p.maxUnlockedStage;
-              return `
-                <div class="${l.isBossStage ? 'g-panel-boss' : 'g-panel'} row-between" style="opacity:${unlocked ? 1 : 0.52}">
-                  <div class="col" style="gap:3px;min-width:0">
-                    <div class="row">
-                      <span class="t-xs t-bold c-jade">第${l.id}关</span>
-                      <span class="t-sm t-bold truncate">${l.name}</span>
-                      ${l.isBossStage ? '<span class="res-chip c-red" style="padding:1px 7px;font-size:10px">妖王</span>' : ''}
+          ${appState.homeTab === 'puzzle' ? `
+            <div class="col">
+              ${PUZZLE_STAGES.map((pz) => {
+                const done = Boolean(clearedPuzzles[String(pz.id)]);
+                return `
+                  <div class="g-panel row-between">
+                    <div class="col" style="gap:3px;min-width:0">
+                      <div class="row">
+                        <span class="t-sm t-bold truncate">${pz.name}</span>
+                        <span class="res-chip c-gold" style="padding:1px 6px;font-size:10px">${pz.difficulty}</span>
+                        ${done ? '<span class="res-chip c-jade" style="padding:1px 6px;font-size:10px">已破</span>' : ''}
+                      </div>
+                      <div class="t-xs c-muted">${pz.subtitle}</div>
+                      <div class="t-xs c-gold">首通：${pz.rewardStones} 灵石 · ${pz.rewardShards} 星辉</div>
                     </div>
-                    <div class="t-xs c-muted">波次 ${l.waves.length} · 奖 ${l.rewardStones} 灵石 ${l.hazard ? '· ✦' + l.hazard.label : ''}</div>
+                    <button data-puzzle="${pz.id}" class="puzzle-play g-btn g-btn-jade" style="padding:6px 14px;font-size:12px;flex-shrink:0">破局</button>
                   </div>
-                  <div class="col" style="align-items:flex-end;gap:4px;flex-shrink:0">
-                    ${stars > 0 ? `<div class="t-xs c-gold">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>` : ''}
-                    <button data-stage="${l.id}" data-unlocked="${unlocked ? '1' : '0'}" class="stage-play g-btn ${unlocked ? (l.isBossStage ? 'g-btn-red' : 'g-btn-jade') : 'g-btn-off'}" style="padding:6px 14px;font-size:12px">
-                      ${unlocked ? '挑战' : '未解锁'}
-                    </button>
+                `;
+              }).join('')}
+            </div>
+          ` : `
+            <div class="tab-strip">
+              ${CHAPTERS.map((c) => `<button data-chap="${c.id}" class="tab-pill ${appState.chapterId === c.id ? 'active' : ''}">第${c.id}章</button>`).join('')}
+            </div>
+
+            <div class="g-panel col" style="gap:4px">
+              <div class="t-sm t-bold">${chapterInfo.name}</div>
+              <div class="t-xs c-muted">${chapterInfo.subtitle}</div>
+              <div class="t-xs c-red">✦ ${chapterInfo.bossMechanicDesc}</div>
+            </div>
+
+            <div class="col">
+              ${stages.map((l) => {
+                const stars = p.stageStars[String(l.id)] || 0;
+                const unlocked = l.id <= p.maxUnlockedStage;
+                return `
+                  <div class="${l.isBossStage ? 'g-panel-boss' : 'g-panel'} row-between" style="opacity:${unlocked ? 1 : 0.52}">
+                    <div class="col" style="gap:3px;min-width:0">
+                      <div class="row">
+                        <span class="t-xs t-bold c-jade">第${l.id}关</span>
+                        <span class="t-sm t-bold truncate">${l.name}</span>
+                        ${l.missionTag ? `<span class="res-chip ${l.isBossStage ? 'c-red' : 'c-gold'}" style="padding:1px 7px;font-size:10px">${l.missionTag}</span>` : ''}
+                      </div>
+                      <div class="t-xs c-muted">波次 ${l.waves.length} · 奖 ${l.rewardStones} 灵石 ${l.hazard ? '· ✦' + l.hazard.label : ''}</div>
+                    </div>
+                    <div class="col" style="align-items:flex-end;gap:4px;flex-shrink:0">
+                      ${stars > 0 ? `<div class="t-xs c-gold">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>` : ''}
+                      <button data-stage="${l.id}" data-unlocked="${unlocked ? '1' : '0'}" class="stage-play g-btn ${unlocked ? (l.isBossStage ? 'g-btn-red' : 'g-btn-jade') : 'g-btn-off'}" style="padding:6px 14px;font-size:12px">
+                        ${unlocked ? '挑战' : '未解锁'}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
+                `;
+              }).join('')}
+            </div>
+          `}
         `;
 
         document.getElementById('btn-signin').onclick = () => {
@@ -6889,6 +7531,14 @@ module.exports = {
           if (res.ok) renderHome();
         };
         document.getElementById('btn-banner-daily').onclick = () => navigate('daily');
+        document.getElementById('btn-mode-tower').onclick = () => navigate('battle', { mode: 'tower' });
+        document.getElementById('btn-mode-puzzle').onclick = () => {
+          appState.homeTab = appState.homeTab === 'puzzle' ? 'campaign' : 'puzzle';
+          renderHome();
+        };
+        viewEl.querySelectorAll('.puzzle-play').forEach((b) => {
+          b.onclick = () => navigate('battle', { mode: 'puzzle', puzzleId: Number(b.dataset.puzzle) });
+        });
         viewEl.querySelectorAll('[data-chap]').forEach((b) => {
           b.onclick = () => { appState.chapterId = Number(b.dataset.chap); renderHome(); };
         });
@@ -7118,6 +7768,7 @@ module.exports = {
 
           <div class="canvas-stage">
             <div class="canvas-box">
+              <div id="story-float" class="story-float" style="display:none"></div>
               <canvas id="game-canvas"></canvas>
             </div>
           </div>
@@ -7125,7 +7776,9 @@ module.exports = {
           <div id="battle-dock" class="g-panel col" style="gap:6px;padding:8px 10px;flex-shrink:0"></div>
         `;
 
-        document.getElementById('btn-battle-back').onclick = () => navigate(params.mode === 'campaign' ? 'home' : 'daily');
+        document.getElementById('btn-battle-back').onclick = () => navigate((params.mode === 'daily' || params.mode === 'practice') ? 'daily' : 'home');
+        const storyEl = document.getElementById('story-float');
+        if (storyEl) storyEl.onclick = () => appState.controller && appState.controller.dismissStory();
         document.getElementById('btn-speed').onclick = () => { if (appState.controller) appState.controller.toggleSpeed(); };
         const bmBtn = document.getElementById('btn-mute');
         if (bmBtn) { bmBtn.onclick = () => { audioService.toggleMute(); syncMuteButtons(); }; syncMuteButtons(); }
@@ -7159,6 +7812,7 @@ module.exports = {
         appState.controller = new GameController({
           mode: params.mode,
           stageId: params.stageId || 1,
+          puzzleId: params.puzzleId || 1,
           dateKey: params.dateKey,
           profile,
           onStateChange: (ui) => updateBattleUI(ui),
@@ -7201,7 +7855,16 @@ module.exports = {
         appState.lastUiPhase = ui.phase;
 
         if (ui.phase === 'PREPARE') {
-          const prepSig = JSON.stringify([ui.roundText, ui.selectedCaptainId, ui.canClaimAdPin, ui.placedCount, ui.totalPinCount, ui.handPins, ui.ballSummary]);
+          const storyBox = document.getElementById('story-float');
+        if (storyBox) {
+          if (ui.storyBanner && ui.phase === 'PREPARE') {
+            storyBox.style.display = 'block';
+            storyBox.innerHTML = '<span class="c-gold t-bold">【' + ui.storyBanner.speaker + '】</span>' + ui.storyBanner.line + ' <span class="c-muted" style="font-size:10px">(点此收起)</span>';
+          } else {
+            storyBox.style.display = 'none';
+          }
+        }
+        const prepSig = JSON.stringify([ui.roundText, ui.selectedCaptainId, ui.canClaimAdPin, ui.canClaimAdBuff, ui.canClaimAdHint, ui.placedCount, ui.totalPinCount, ui.handPins, ui.ballSummary]);
           if (appState.lastPrepareSig === prepSig && document.getElementById('btn-drop')) return;
           appState.lastPrepareSig = prepSig;
           dockEl.innerHTML = `
@@ -7210,7 +7873,11 @@ module.exports = {
                 <span class="c-muted t-bold">灵珠</span>
                 ${ui.ballSummary.map((b) => `<span class="ball-dot" style="background:${b.color}">${b.shortName}</span>`).join('')}
               </div>
-              ${ui.canClaimAdPin ? '<button id="btn-ad-pin" class="g-btn g-btn-gold" style="padding:3px 9px;font-size:11px">🎬 +1聚灵阵</button>' : ''}
+              <div class="row" style="gap:4px">
+                ${ui.canClaimAdBuff ? '<button id="btn-ad-buff" class="g-btn g-btn-red" style="padding:3px 8px;font-size:11px">🎬 攻血+35%</button>' : ''}
+                ${ui.canClaimAdPin ? '<button id="btn-ad-pin" class="g-btn g-btn-gold" style="padding:3px 8px;font-size:11px">🎬 +1聚灵阵</button>' : ''}
+                ${ui.canClaimAdHint ? '<button id="btn-ad-hint" class="g-btn g-btn-gold" style="padding:3px 8px;font-size:11px">🎬 阵眼秘籍</button>' : ''}
+              </div>
             </div>
 
             ${ui.availableCaptains.length > 1 ? `
@@ -7243,6 +7910,24 @@ module.exports = {
           dockEl.querySelectorAll('.hand-btn').forEach((b) => { b.onclick = () => appState.controller && appState.controller.selectHandSlot(Number(b.dataset.hand)); });
           dockEl.querySelectorAll('.pick-cap-btn').forEach((b) => { b.onclick = () => appState.controller && appState.controller.selectCaptain(b.dataset.pickCap); });
           document.getElementById('btn-drop').onclick = () => appState.controller && appState.controller.startDrop();
+          const adBuffBtn = document.getElementById('btn-ad-buff');
+          if (adBuffBtn) {
+            adBuffBtn.onclick = () => {
+              adService.showRewardedVideo('battle_buff', '宗门秘法：本局全军攻击与气血 +35%').then((r) => {
+                if (r.rewarded) { appState.controller.grantAdBattleBuff(); wx.showToast({ title: '宗门秘法生效！全军攻血 +35%' }); }
+                else wx.showToast({ title: r.message });
+              });
+            };
+          }
+          const adHintBtn = document.getElementById('btn-ad-hint');
+          if (adHintBtn) {
+            adHintBtn.onclick = () => {
+              adService.showRewardedVideo('puzzle_hint', '解锁残局推荐阵眼并获赠 1 枚增援符箓').then((r) => {
+                if (r.rewarded) { appState.controller.grantAdPuzzleHint(); wx.showToast({ title: '已高亮推荐阵眼并增援符箓！' }); }
+                else wx.showToast({ title: r.message });
+              });
+            };
+          }
           const adPinBtn = document.getElementById('btn-ad-pin');
           if (adPinBtn) {
             adPinBtn.onclick = () => {
@@ -7330,7 +8015,13 @@ module.exports = {
         if (summary.mode === 'campaign' && summary.victory) {
           const res = storage.recordCampaignResult(summary.stageId, summary.stars, summary.rewardStones, summary.rewardShards);
           rewardInfo = { stones: res.actualStones, shards: res.actualShards };
-        } else if (summary.mode !== 'campaign') {
+        } else if (summary.mode === 'tower') {
+          const res = storage.recordTowerResult(summary.floorsCleared);
+          rewardInfo = { stones: res.actualStones, shards: res.actualShards, isNewRecord: res.isNewRecord, bestFloor: res.bestFloor };
+        } else if (summary.mode === 'puzzle' && summary.victory) {
+          const res = storage.recordPuzzleResult(summary.puzzleId, summary.rewardStones, summary.rewardShards);
+          rewardInfo = { stones: res.actualStones, shards: res.actualShards, isFirstClear: res.isFirstClear };
+        } else if (summary.mode === 'daily' || summary.mode === 'practice' || summary.mode === 'challenge') {
           const isRanked = summary.mode === 'daily';
           const res = storage.recordDailyResult(summary.dateKey, summary.score, isRanked, summary.placements, summary.captainId);
           rewardInfo = { stones: res.bonusStones, shards: 0 };
@@ -7346,9 +8037,10 @@ module.exports = {
         if (!s) return;
         window.openModal(`
           <div class="t-center">
-            <div class="t-lg t-bold ${s.victory ? 'c-gold' : 'c-red'}">${s.victory ? '大获全胜' : (s.mode === 'campaign' ? '惜败撤退' : '渡劫结算')}</div>
+            <div class="t-lg t-bold ${s.victory ? 'c-gold' : 'c-red'}">${s.mode === 'tower' ? ('止步第 ' + s.currentTowerFloor + ' 层') : (s.victory ? (s.mode === 'puzzle' ? '残局破阵成功！' : '大获全胜') : (s.mode === 'daily' || s.mode === 'practice' ? '渡劫结算' : '惜败撤退'))}</div>
             ${s.mode === 'campaign' && s.victory ? `<div style="font-size:22px" class="c-gold">${'★'.repeat(s.stars)}${'☆'.repeat(3 - s.stars)}</div>` : ''}
-            ${s.mode !== 'campaign' ? `<div style="font-size:24px" class="t-bold c-gold">${s.score} 分</div>` : ''}
+            ${s.mode === 'tower' ? `<div class="t-md t-bold c-gold">已闯过 ${s.floorsCleared} 层 ${r && r.isNewRecord && s.floorsCleared > 0 ? '🎉 新纪录！' : ''}</div>` : ''}
+            ${(s.mode === 'daily' || s.mode === 'practice' || s.mode === 'challenge') ? `<div style="font-size:24px" class="t-bold c-gold">${s.score} 分</div>` : ''}
           </div>
           <div class="grid-3 t-center t-xs">
             <div class="g-panel" style="padding:8px 4px"><div class="c-muted">召唤精锐</div><div class="t-md t-bold c-jade">${s.summonedTotal}</div></div>
@@ -7366,6 +8058,7 @@ module.exports = {
             <button id="res-back" class="g-btn g-btn-dark flex-1" style="padding:9px;font-size:13px">返回</button>
             <button id="res-replay" class="g-btn g-btn-jade flex-1" style="padding:9px;font-size:13px">再来一局</button>
             ${s.mode === 'campaign' && s.victory && s.stageId < 15 ? '<button id="res-next" class="g-btn g-btn-red flex-1" style="padding:9px;font-size:13px">下一关</button>' : ''}
+            ${s.mode === 'puzzle' && s.victory && s.puzzleId < 5 ? '<button id="res-next-puzzle" class="g-btn g-btn-red flex-1" style="padding:9px;font-size:13px">下一残局</button>' : ''}
           </div>
         `);
 
@@ -7398,13 +8091,15 @@ module.exports = {
             });
           };
         }
-        document.getElementById('res-back').onclick = () => navigate(s.mode === 'campaign' ? 'home' : 'daily');
+        document.getElementById('res-back').onclick = () => navigate((s.mode === 'daily' || s.mode === 'practice') ? 'daily' : 'home');
         document.getElementById('res-replay').onclick = () => {
           const nextMode = s.mode === 'daily' ? 'practice' : s.mode;
           navigate('battle', { ...appState.battleParams, mode: nextMode });
         };
         const nextBtn = document.getElementById('res-next');
         if (nextBtn) nextBtn.onclick = () => navigate('battle', { mode: 'campaign', stageId: s.stageId + 1 });
+        const nextPzBtn = document.getElementById('res-next-puzzle');
+        if (nextPzBtn) nextPzBtn.onclick = () => navigate('battle', { mode: 'puzzle', puzzleId: s.puzzleId + 1 });
       }
 
       navigate('home');

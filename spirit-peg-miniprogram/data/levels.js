@@ -1,6 +1,6 @@
 /**
- * 主线关卡与章节配置（3 大章节 × 5 关 = 15 关 + 肉鸽顿悟三选一池）
- * 策略核心：9 槽高对比倍率盘（中央低倍、两翼高倍）+ 少量精锐护卫配差异化 Boss 形态挑战
+ * 主线关卡与章节配置（3 大章节 × 5 关 = 15 关）
+ * 严格线性递增难度曲线 + 精简战前剧情对话 + 4 种差异化变体任务规则
  */
 
 const BOARD_TEMPLATES = {
@@ -31,23 +31,23 @@ const CHAPTERS = [
   {
     id: 1,
     name: '第一章 · 青云山麓',
-    subtitle: '初入山门，迎战青丘妖首与裂地熊王',
+    subtitle: '妖潮突袭青云外门，布聚灵弹阵守山退妖',
     themeColor: '#38b2ac',
-    bossMechanicDesc: '妖兽领主逐关进化，第 5 关妖熊王震地重锤 + 震盘干扰'
+    bossMechanicDesc: '第 3 关起妖力陡增，第 5 关裂地妖熊王震地破阵'
   },
   {
     id: 2,
     name: '第二章 · 幽冥寒渊',
-    subtitle: '深入冰谷，智破玄冰封泉大阵',
+    subtitle: '追击妖踪深入极寒冰谷，破除玄冰封泉',
     themeColor: '#4299e1',
-    bossMechanicDesc: '第 10 关玄冰大法尊极寒冰瀑 + 冰封高倍杯口，需引雷破冰'
+    bossMechanicDesc: '寒雾浮空与冰封 12× 灵泉交织，第 10 关直面玄冰大法尊'
   },
   {
     id: 3,
     name: '第三章 · 赤炎魔域',
-    subtitle: '直面魔窟，死斗噬灵魔君二阶段',
+    subtitle: '杀入九幽魔窟腹地，镇压二阶段噬灵魔君',
     themeColor: '#9f7aea',
-    bossMechanicDesc: '第 15 关噬灵魔君狂暴二阶段 + 盘心黑洞，需御风绕道'
+    bossMechanicDesc: '归墟黑洞与焚风肆虐，第 15 关噬灵魔君半血狂暴'
   }
 ];
 
@@ -111,11 +111,13 @@ const ROGUE_PERKS = [
 ];
 
 const LEVELS = [
-  // ============ 第一章：青云山麓（第 1 关稳过体验，第 3 关起需布阵/养成，第 5 关首个大卡点） ============
+  // ============ 第一章：青云山麓（第 1 关教学稳过，第 2 关需布阵，第 3 关起线性陡峭卡点） ============
   {
     id: 1,
     chapter: 1,
     name: '山门试炼 · 狼督',
+    missionTag: '守阵突围',
+    story: { speaker: '玄岳长老', line: '青丘狼妖叩关！速将符箓置入八卦盘，借两翼灵泉唤门下弟子退敌！' },
     boardId: 'gentle',
     rounds: 1,
     balls: ['sword', 'archer', 'sword', 'golem', 'sword', 'archer'],
@@ -123,14 +125,16 @@ const LEVELS = [
       { enemies: [{ id: 'boss_wolf_chief', count: 1 }, { id: 'wolf', count: 3 }, { id: 'fox', count: 1 }] }
     ],
     hazard: null,
-    rewardStones: 65,
+    rewardStones: 70,
     rewardShards: 1,
-    enemyScale: 0.85
+    enemyScale: 0.95
   },
   {
     id: 2,
     chapter: 1,
     name: '林间巨岩 · 斧霸',
+    missionTag: '守阵突围',
+    story: { speaker: '巨岩斧霸', line: '山门小辈也敢挡路？今日便砸碎你们的护山大阵！' },
     boardId: 'classic',
     rounds: 2,
     balls: ['sword', 'archer', 'golem', 'sword', 'archer', 'sword'],
@@ -139,14 +143,17 @@ const LEVELS = [
       { enemies: [{ id: 'boss_rock_lord', count: 1 }, { id: 'wolf', count: 2 }, { id: 'fox', count: 2 }] }
     ],
     hazard: null,
-    rewardStones: 85,
+    rewardStones: 95,
     rewardShards: 1,
-    enemyScale: 1.28
+    enemyScale: 1.85
   },
   {
     id: 3,
     chapter: 1,
-    name: '毒蛛幽径 · 毒姬',
+    name: '毒蛛幽径 · 限时斩首',
+    missionTag: '35秒斩首',
+    timeLimit: 35,
+    story: { speaker: '青鸾剑仙', line: '万毒妖姬正在林间聚毒！必须在 35 秒内将其速斩，切莫恋战！' },
     boardId: 'classic',
     rounds: 2,
     balls: ['sword', 'archer', 'golem', 'thunder', 'sword', 'archer'],
@@ -155,14 +162,17 @@ const LEVELS = [
       { enemies: [{ id: 'boss_venom_queen', count: 1 }, { id: 'rock', count: 2 }, { id: 'spider', count: 2 }] }
     ],
     hazard: null,
-    rewardStones: 115,
+    rewardStones: 130,
     rewardShards: 2,
-    enemyScale: 2.25
+    enemyScale: 3.65
   },
   {
     id: 4,
     chapter: 1,
-    name: '古崖妖风 · 双煞',
+    name: '古崖妖风 · 护法试炼',
+    missionTag: '紫霄试炼',
+    trialCaptain: { id: 'zixiao', star: 3 },
+    story: { speaker: '紫霄雷尊', line: '山谷妖风阵阵，且借老夫三成雷法一用，看紫霄天雷如何清场！' },
     boardId: 'fortune',
     rounds: 2,
     balls: ['sword', 'golem', 'archer', 'thunder', 'sword', 'archer', 'golem'],
@@ -170,16 +180,18 @@ const LEVELS = [
       { enemies: [{ id: 'boss_rock_lord', count: 1 }, { id: 'fox', count: 2 }, { id: 'spider', count: 2 }] },
       { enemies: [{ id: 'boss_venom_queen', count: 1 }, { id: 'rock', count: 2 }, { id: 'spider', count: 2 }] }
     ],
-    hazard: { type: 'wind', strength: 52, label: '山谷妖风' },
-    rewardStones: 145,
-    rewardShards: 2,
-    enemyScale: 2.9
+    hazard: { type: 'wind', strength: 56, label: '山谷妖风' },
+    rewardStones: 165,
+    rewardShards: 3,
+    enemyScale: 4.1
   },
   {
     id: 5,
     chapter: 1,
     name: '裂地妖熊王',
+    missionTag: '章节妖王',
     isBossStage: true,
+    story: { speaker: '裂地妖熊王', line: '吼！！敢伤我山麓部众，看本王震碎你的八卦灵盘！' },
     boardId: 'classic',
     rounds: 2,
     balls: ['sword', 'golem', 'archer', 'thunder', 'sword', 'golem', 'archer'],
@@ -188,16 +200,18 @@ const LEVELS = [
       { enemies: [{ id: 'boss_bear', count: 1 }, { id: 'rock', count: 2 }, { id: 'fox', count: 2 }] }
     ],
     hazard: { type: 'quake', label: '妖熊震盘（落球微震）' },
-    rewardStones: 230,
+    rewardStones: 260,
     rewardShards: 5,
-    enemyScale: 3.75
+    enemyScale: 5.0
   },
 
-  // ============ 第二章：幽冥寒渊（需养成 + 破冰布阵 / 激励视频助力） ============
+  // ============ 第二章：幽冥寒渊 ============
   {
     id: 6,
     chapter: 2,
     name: '霜雪栈道 · 冰卫',
+    missionTag: '守阵突围',
+    story: { speaker: '玄岳长老', line: '踏入幽冥寒渊，寒渊铁卫身披玄冰重甲，需先提升兵种修为方可破防！' },
     boardId: 'gentle',
     rounds: 2,
     balls: ['sword', 'golem', 'archer', 'thunder', 'elixir', 'sword', 'archer'],
@@ -206,14 +220,17 @@ const LEVELS = [
       { enemies: [{ id: 'boss_rock_lord', count: 1 }, { id: 'ice_golem', count: 2 }, { id: 'wraith', count: 2 }] }
     ],
     hazard: null,
-    rewardStones: 195,
-    rewardShards: 2,
-    enemyScale: 2.85
+    rewardStones: 240,
+    rewardShards: 3,
+    enemyScale: 5.9
   },
   {
     id: 7,
     chapter: 2,
-    name: '寒雾鬼域 · 毒法',
+    name: '寒雾鬼域 · 限时破雾',
+    missionTag: '38秒斩首',
+    timeLimit: 38,
+    story: { speaker: '凌风真人', line: '寒雾削弱阵盘重力，速速在 38 秒内击溃鬼域首领！' },
     boardId: 'classic',
     rounds: 2,
     balls: ['golem', 'archer', 'thunder', 'elixir', 'sword', 'archer', 'thunder'],
@@ -222,14 +239,16 @@ const LEVELS = [
       { enemies: [{ id: 'boss_venom_queen', count: 1 }, { id: 'ice_golem', count: 2 }, { id: 'wraith', count: 2 }] }
     ],
     hazard: { type: 'low_gravity', label: '寒雾浮空（低重力）' },
-    rewardStones: 225,
+    rewardStones: 280,
     rewardShards: 3,
-    enemyScale: 3.3
+    enemyScale: 6.8
   },
   {
     id: 8,
     chapter: 2,
-    name: '冰封古坛 · 熊魔',
+    name: '冰封古坛 · 破冰之战',
+    missionTag: '天象绝境',
+    story: { speaker: '玄岳长老', line: '两侧 12× 灵泉已遭玄冰封冻！务必以引雷符震碎冰层！' },
     boardId: 'classic',
     rounds: 2,
     balls: ['golem', 'sword', 'archer', 'thunder', 'elixir', 'golem', 'archer'],
@@ -238,14 +257,17 @@ const LEVELS = [
       { enemies: [{ id: 'boss_bear', count: 1 }, { id: 'ice_golem', count: 2 }, { id: 'wraith', count: 2 }] }
     ],
     hazard: { type: 'frozen_cups', cupIndices: [0, 8], label: '寒冰封泉（两侧 12× 结冰）' },
-    rewardStones: 265,
-    rewardShards: 3,
-    enemyScale: 3.75
+    rewardStones: 320,
+    rewardShards: 4,
+    enemyScale: 7.7
   },
   {
     id: 9,
     chapter: 2,
-    name: '雪渊朔风 · 冰尊影',
+    name: '雪渊朔风 · 护法试炼',
+    missionTag: '玄机试炼',
+    trialCaptain: { id: 'xuanjizi', star: 4 },
+    story: { speaker: '玄机子', line: '北溟朔风刺骨，老道亲授四星奇门阵法，助你一探冰尊虚实！' },
     boardId: 'fortune',
     rounds: 2,
     balls: ['golem', 'archer', 'thunder', 'elixir', 'sword', 'thunder', 'elixir'],
@@ -253,16 +275,18 @@ const LEVELS = [
       { enemies: [{ id: 'ice_golem', count: 3 }, { id: 'wraith', count: 3 }] },
       { enemies: [{ id: 'boss_frost', count: 1 }, { id: 'ice_golem', count: 2 }, { id: 'wraith', count: 2 }] }
     ],
-    hazard: { type: 'wind', strength: -68, label: '北溟朔风' },
-    rewardStones: 300,
+    hazard: { type: 'wind', strength: -70, label: '北溟朔风' },
+    rewardStones: 360,
     rewardShards: 4,
-    enemyScale: 4.2
+    enemyScale: 8.6
   },
   {
     id: 10,
     chapter: 2,
     name: '玄冰大法尊',
+    missionTag: '章节妖王',
     isBossStage: true,
+    story: { speaker: '玄冰大法尊', line: '凡尘蝼蚁，安敢窥探万载冰宫？极寒冰瀑之下，皆化齑粉！' },
     boardId: 'classic',
     rounds: 2,
     balls: ['golem', 'archer', 'thunder', 'elixir', 'golem', 'sword', 'thunder', 'elixir'],
@@ -271,16 +295,18 @@ const LEVELS = [
       { enemies: [{ id: 'boss_frost', count: 1 }, { id: 'ice_golem', count: 2 }, { id: 'wraith', count: 3 }] }
     ],
     hazard: { type: 'frozen_cups', cupIndices: [0, 8], label: '妖尊封泉（引雷破冰！）' },
-    rewardStones: 400,
+    rewardStones: 480,
     rewardShards: 8,
-    enemyScale: 4.7
+    enemyScale: 9.6
   },
 
-  // ============ 第三章：赤炎魔域（终极深度养成与策略卡关区） ============
+  // ============ 第三章：赤炎魔域 ============
   {
     id: 11,
     chapter: 3,
     name: '熔岩前哨 · 魔将',
+    missionTag: '守阵突围',
+    story: { speaker: '焚天长老', line: '前方便是赤炎魔域，熔岩魔将自带烈焰溅射，切记强化玄甲前排！' },
     boardId: 'classic',
     rounds: 2,
     balls: ['golem', 'archer', 'thunder', 'elixir', 'golem', 'thunder', 'elixir'],
@@ -289,14 +315,16 @@ const LEVELS = [
       { enemies: [{ id: 'boss_bear', count: 1 }, { id: 'flame_guard', count: 2 }, { id: 'demon_mage', count: 2 }] }
     ],
     hazard: null,
-    rewardStones: 340,
-    rewardShards: 4,
-    enemyScale: 5.25
+    rewardStones: 420,
+    rewardShards: 5,
+    enemyScale: 10.6
   },
   {
     id: 12,
     chapter: 3,
-    name: '魔火祭坛 · 黑洞',
+    name: '魔火祭坛 · 黑洞绝境',
+    missionTag: '天象绝境',
+    story: { speaker: '玄岳长老', line: '祭坛中心裂开噬灵黑洞！灵珠一旦落入便被吞噬，快用御风阵改道！' },
     boardId: 'fortune',
     rounds: 2,
     balls: ['golem', 'archer', 'thunder', 'elixir', 'sword', 'thunder', 'elixir'],
@@ -305,14 +333,17 @@ const LEVELS = [
       { enemies: [{ id: 'boss_frost', count: 1 }, { id: 'flame_guard', count: 2 }, { id: 'demon_mage', count: 2 }] }
     ],
     hazard: { type: 'vortex', label: '魔窟漩涡（御风绕道！）' },
-    rewardStones: 390,
+    rewardStones: 470,
     rewardShards: 5,
-    enemyScale: 5.85
+    enemyScale: 11.6
   },
   {
     id: 13,
     chapter: 3,
-    name: '烈焰回廊 · 焚风',
+    name: '烈焰回廊 · 限时突袭',
+    missionTag: '40秒斩首',
+    timeLimit: 40,
+    story: { speaker: '青鸾剑仙', line: '焚风愈演愈烈，必须在 40 秒内杀穿回廊直抵魔君大殿！' },
     boardId: 'classic',
     rounds: 2,
     balls: ['golem', 'golem', 'archer', 'thunder', 'elixir', 'thunder', 'elixir'],
@@ -320,15 +351,17 @@ const LEVELS = [
       { enemies: [{ id: 'flame_guard', count: 3 }, { id: 'demon_mage', count: 3 }] },
       { enemies: [{ id: 'boss_frost', count: 1 }, { id: 'flame_guard', count: 3 }, { id: 'demon_mage', count: 2 }] }
     ],
-    hazard: { type: 'wind', strength: 78, label: '焚风席卷' },
-    rewardStones: 440,
-    rewardShards: 5,
-    enemyScale: 6.5
+    hazard: { type: 'wind', strength: 82, label: '焚风席卷' },
+    rewardStones: 520,
+    rewardShards: 6,
+    enemyScale: 12.6
   },
   {
     id: 14,
     chapter: 3,
-    name: '魔域禁卫 · 魔影',
+    name: '魔域禁卫 · 魔影降临',
+    missionTag: '天象绝境',
+    story: { speaker: '噬灵魔君', line: '能闯到这里倒有几分本事——先接我一道归墟魔影试试！' },
     boardId: 'gentle',
     rounds: 2,
     balls: ['golem', 'archer', 'thunder', 'elixir', 'golem', 'thunder', 'elixir', 'sword'],
@@ -337,15 +370,17 @@ const LEVELS = [
       { enemies: [{ id: 'boss_abyss', count: 1 }, { id: 'flame_guard', count: 2 }, { id: 'demon_mage', count: 2 }] }
     ],
     hazard: { type: 'vortex', label: '归墟魔障' },
-    rewardStones: 520,
-    rewardShards: 6,
-    enemyScale: 7.2
+    rewardStones: 600,
+    rewardShards: 7,
+    enemyScale: 13.6
   },
   {
     id: 15,
     chapter: 3,
-    name: '噬灵魔君',
+    name: '噬灵魔君 · 终局之战',
+    missionTag: '终极魔君',
     isBossStage: true,
+    story: { speaker: '噬灵魔君', line: '青云宗今日便由本君吞噬！半血之后，让尔等见识真正的魔神真身！' },
     boardId: 'classic',
     rounds: 2,
     balls: ['golem', 'archer', 'thunder', 'elixir', 'golem', 'thunder', 'elixir', 'elixir'],
@@ -354,9 +389,9 @@ const LEVELS = [
       { enemies: [{ id: 'boss_abyss', count: 1 }, { id: 'flame_guard', count: 2 }, { id: 'demon_mage', count: 3 }] }
     ],
     hazard: { type: 'vortex', label: '噬灵黑洞（御风破局！）' },
-    rewardStones: 760,
-    rewardShards: 18,
-    enemyScale: 8.0
+    rewardStones: 900,
+    rewardShards: 20,
+    enemyScale: 14.8
   }
 ];
 

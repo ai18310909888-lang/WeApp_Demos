@@ -551,3 +551,26 @@
   border-color: rgba(129, 230, 217, 0.45);
   color: #81e6d9;
 }
+
+.story-banner {
+  margin: 2rpx 14rpx 2rpx;
+  padding: 8rpx 14rpx;
+  border-radius: 12rpx;
+  background: rgba(34, 18, 15, 0.92);
+  border: 2rpx solid rgba(246, 173, 85, 0.65);
+  font-size: 21rpx;
+  color: #fff8eb;
+  line-height: 1.35;
+}
+.story-speaker {
+  color: #fde68a;
+  font-weight: 900;
+}
+.story-line {
+  color: #f5ebe0;
+}
+.ad-chip-group {
+  display: flex;
+  gap: 8rpx;
+  margin-left: auto;
+}
