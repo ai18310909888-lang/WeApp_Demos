@@ -43,7 +43,28 @@
       flex-direction: column;
       gap: 10px;
     }
-    .game-shell.in-battle { padding-bottom: 12px; }
+    .game-shell.in-battle {
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      padding: 6px 8px 8px;
+      gap: 6px;
+      overflow: hidden;
+    }
+    .game-shell.in-battle #view-container {
+      min-height: 0;
+      overflow: hidden;
+      gap: 6px;
+    }
+    .canvas-stage {
+      flex: 1 1 0%;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
 
     .g-topbar {
       display: flex;
@@ -138,9 +159,11 @@
 
     .canvas-box {
       position: relative;
-      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      width: auto;
       aspect-ratio: 360 / 560;
-      border-radius: 14px;
+      border-radius: 12px;
       overflow: hidden;
       background: #1d1210;
       touch-action: manipulation;
@@ -156,10 +179,14 @@
     }
 
     .cap-card-mini {
-      padding: 6px 4px; border-radius: 12px;
+      padding: 4px 6px; border-radius: 10px;
       background: var(--panel-dark);
-      border: 2.5px solid #4d2d25;
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      border: 2px solid #4d2d25;
+      display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 5px;
+    }
+    .cap-thumb-sm {
+      width: 28px; height: 28px; border-radius: 7px;
+      border: 2px solid var(--ink); object-fit: cover; flex-shrink: 0;
     }
     .cap-card-mini.selected {
       background: #46271c;
@@ -2286,18 +2313,48 @@ function startBgm() {
   }
 
   const ctx = getWebAudioCtx();
-  if (!ctx || webBgmTimer) return;
-  webBgmTimer = setInterval(() => {
-    if (muted || !bgmWanted) return;
-    if (webCtx && webCtx.state === 'suspended') return;
-    const note = BGM_MELODY[webBgmStep % BGM_MELODY.length];
-    if (note > 0) webPluck(note, 0.55, 0.055);
-    if (webBgmStep % 4 === 0) {
-      const bass = BGM_BASS[(webBgmStep / 4) % BGM_BASS.length];
-      webPluck(bass, 0.95, 0.045);
-    }
-    webBgmStep = (webBgmStep + 1) % BGM_MELODY.length;
-  }, 300);
+  if (!ctx) return;
+
+  const ensureLoop = () => {
+    if (muted || !bgmWanted || webBgmTimer) return;
+    const playStep = () => {
+      if (muted || !bgmWanted) return;
+      if (webCtx && webCtx.state === 'suspended') {
+        webCtx.resume().catch(() => {});
+        return;
+      }
+      const note = BGM_MELODY[webBgmStep % BGM_MELODY.length];
+      if (note > 0) webPluck(note, 0.55, 0.058);
+      if (webBgmStep % 4 === 0) {
+        const bass = BGM_BASS[(webBgmStep / 4) % BGM_BASS.length];
+        webPluck(bass, 0.95, 0.048);
+      }
+      webBgmStep = (webBgmStep + 1) % BGM_MELODY.length;
+    };
+    playStep();
+    webBgmTimer = setInterval(playStep, 300);
+  };
+
+  if (ctx.state === 'suspended') {
+    ctx.resume().then(() => ensureLoop()).catch(() => {});
+  } else {
+    ensureLoop();
+  }
+}
+
+function unlockWebAudio() {
+  if (isWeChatAudio() || muted) return false;
+  const ctx = getWebAudioCtx();
+  if (!ctx) return false;
+  bgmWanted = true;
+  if (ctx.state === 'suspended') {
+    ctx.resume().then(() => {
+      if (!muted && bgmWanted) startBgm();
+    }).catch(() => {});
+    return false;
+  }
+  startBgm();
+  return true;
 }
 
 function stopBgm(clearWanted = true) {
@@ -2376,6 +2433,7 @@ module.exports = {
   toggleMute,
   startBgm,
   stopBgm,
+  unlockWebAudio,
   playSfx
 };
 
@@ -4031,7 +4089,7 @@ class GameRenderer {
 
     if (phase === 'PREPARE') {
       ctx.fillStyle = 'rgba(20, 12, 10, 0.72)';
-      drawRoundRect(ctx, 76, ay + ah - 28, 208, 22, 11);
+      drawRoundRect(ctx, 76, ay + ah - 48, 208, 22, 11);
       ctx.fill();
       ctx.strokeStyle = '#f6ad55';
       ctx.lineWidth = 1.4;
@@ -4039,7 +4097,7 @@ class GameRenderer {
       ctx.font = 'bold 10.5px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = '#fde68a';
-      ctx.fillText('在下方聚灵盘放好符箓后点击开启聚灵', 180, ay + ah - 13);
+      ctx.fillText('在下方聚灵盘放好符箓后点击开启聚灵', 180, ay + ah - 33);
     }
 
     ctx.restore();
@@ -5192,7 +5250,19 @@ module.exports = {
         if (hm) hm.textContent = icon;
         if (bm) bm.textContent = icon;
       }
-      document.addEventListener('pointerdown', () => { if (!audioService.isMuted()) audioService.startBgm(); }, { once: true });
+      audioService.startBgm();
+      const tryUnlockAudio = () => {
+        if (audioService.isMuted()) return;
+        const ok = audioService.unlockWebAudio();
+        if (ok) {
+          document.removeEventListener('pointerdown', tryUnlockAudio, true);
+          document.removeEventListener('click', tryUnlockAudio, true);
+          document.removeEventListener('touchstart', tryUnlockAudio, true);
+        }
+      };
+      document.addEventListener('pointerdown', tryUnlockAudio, true);
+      document.addEventListener('click', tryUnlockAudio, true);
+      document.addEventListener('touchstart', tryUnlockAudio, true);
       const hdrMuteBtn = document.getElementById('hdr-mute');
       if (hdrMuteBtn) { hdrMuteBtn.onclick = () => { audioService.toggleMute(); syncMuteButtons(); }; }
       syncMuteButtons();
@@ -5561,11 +5631,13 @@ module.exports = {
             <div class="row" style="gap:6px"><button id="btn-mute" class="g-btn g-btn-dark" style="padding:5px 10px;font-size:12px">🔊</button><button id="btn-speed" class="g-btn g-btn-jade" style="padding:5px 12px;font-size:12px">速度 1×</button></div>
           </div>
 
-          <div class="canvas-box">
-            <canvas id="game-canvas"></canvas>
+          <div class="canvas-stage">
+            <div class="canvas-box">
+              <canvas id="game-canvas"></canvas>
+            </div>
           </div>
 
-          <div id="battle-dock" class="g-panel col" style="gap:9px"></div>
+          <div id="battle-dock" class="g-panel col" style="gap:6px;padding:8px 10px;flex-shrink:0"></div>
         `;
 
         document.getElementById('btn-battle-back').onclick = () => navigate(params.mode === 'campaign' ? 'home' : 'daily');
@@ -5587,6 +5659,10 @@ module.exports = {
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
         resizeCanvas();
+        requestAnimationFrame(resizeCanvas);
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(resizeCanvas).observe(canvas);
+        }
         window.addEventListener('resize', resizeCanvas);
 
         canvas.addEventListener('click', (ev) => {
@@ -5651,7 +5727,7 @@ module.exports = {
               <div class="grid-3">
                 ${ui.availableCaptains.map((c) => `
                   <button data-pick-cap="${c.id}" class="pick-cap-btn cap-card-mini ${ui.selectedCaptainId === c.id ? 'selected' : ''}">
-                    <img src="${window.__EMBEDDED_UI__['cap_' + c.id]}" class="cap-thumb" />
+                    <img src="${window.__EMBEDDED_UI__['cap_' + c.id]}" class="cap-thumb-sm" />
                     <span class="t-xs t-bold truncate">${c.name}</span>
                   </button>
                 `).join('')}

@@ -213,10 +213,10 @@ class GameRenderer {
     // 顶部双血条拔河 HUD + Boss 专属独立大红血条
     this._drawArenaTopHud(ctx, battle, phase, timeLeft);
 
-    // 布阵期战场底部提示条
+    // 布阵期战场提示条（避开下方牌楼皇冠）
     if (phase === 'PREPARE') {
       ctx.fillStyle = 'rgba(20, 12, 10, 0.72)';
-      drawRoundRect(ctx, 76, ay + ah - 28, 208, 22, 11);
+      drawRoundRect(ctx, 76, ay + ah - 48, 208, 22, 11);
       ctx.fill();
       ctx.strokeStyle = '#f6ad55';
       ctx.lineWidth = 1.4;
@@ -224,7 +224,7 @@ class GameRenderer {
       ctx.font = 'bold 10.5px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = '#fde68a';
-      ctx.fillText('在下方聚灵盘放好符箓后点击开启聚灵', 180, ay + ah - 13);
+      ctx.fillText('在下方聚灵盘放好符箓后点击开启聚灵', 180, ay + ah - 33);
     }
 
     ctx.restore(); // end clip

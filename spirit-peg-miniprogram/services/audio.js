@@ -159,20 +159,50 @@ function startBgm() {
     return;
   }
 
-  // 浏览器端五声古筝轻快 BGM 步进器
+  // 浏览器端：若尚未解锁则等待并立即 resume，一旦 running 立即开播五声古筝 BGM
   const ctx = getWebAudioCtx();
-  if (!ctx || webBgmTimer) return;
-  webBgmTimer = setInterval(() => {
-    if (muted || !bgmWanted) return;
-    if (webCtx && webCtx.state === 'suspended') return;
-    const note = BGM_MELODY[webBgmStep % BGM_MELODY.length];
-    if (note > 0) webPluck(note, 0.55, 0.055);
-    if (webBgmStep % 4 === 0) {
-      const bass = BGM_BASS[(webBgmStep / 4) % BGM_BASS.length];
-      webPluck(bass, 0.95, 0.045);
-    }
-    webBgmStep = (webBgmStep + 1) % BGM_MELODY.length;
-  }, 300);
+  if (!ctx) return;
+
+  const ensureLoop = () => {
+    if (muted || !bgmWanted || webBgmTimer) return;
+    const playStep = () => {
+      if (muted || !bgmWanted) return;
+      if (webCtx && webCtx.state === 'suspended') {
+        webCtx.resume().catch(() => {});
+        return;
+      }
+      const note = BGM_MELODY[webBgmStep % BGM_MELODY.length];
+      if (note > 0) webPluck(note, 0.55, 0.058);
+      if (webBgmStep % 4 === 0) {
+        const bass = BGM_BASS[(webBgmStep / 4) % BGM_BASS.length];
+        webPluck(bass, 0.95, 0.048);
+      }
+      webBgmStep = (webBgmStep + 1) % BGM_MELODY.length;
+    };
+    playStep();
+    webBgmTimer = setInterval(playStep, 300);
+  };
+
+  if (ctx.state === 'suspended') {
+    ctx.resume().then(() => ensureLoop()).catch(() => {});
+  } else {
+    ensureLoop();
+  }
+}
+
+function unlockWebAudio() {
+  if (isWeChatAudio() || muted) return false;
+  const ctx = getWebAudioCtx();
+  if (!ctx) return false;
+  bgmWanted = true;
+  if (ctx.state === 'suspended') {
+    ctx.resume().then(() => {
+      if (!muted && bgmWanted) startBgm();
+    }).catch(() => {});
+    return false;
+  }
+  startBgm();
+  return true;
 }
 
 function stopBgm(clearWanted = true) {
@@ -252,5 +282,6 @@ module.exports = {
   toggleMute,
   startBgm,
   stopBgm,
+  unlockWebAudio,
   playSfx
 };
