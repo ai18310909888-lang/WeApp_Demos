@@ -1,5 +1,6 @@
 const storage = require('../../services/storage');
 const adService = require('../../services/ad');
+const audioService = require('../../services/audio');
 const spriteStore = require('../../engine/sprites');
 const { decodeShareQuery, buildShareCard } = require('../../services/share');
 const { GameController } = require('../../engine/controller');
@@ -10,7 +11,8 @@ Page({
     summary: null,
     rewardInfo: null,
     rewardDoubled: false,
-    isPractice: false
+    isPractice: false,
+    isMuted: false
   },
 
   onLoad(options) {
@@ -19,11 +21,12 @@ Page({
     this._ctx = null;
     this._canvasRect = null;
     this._canvasWidth = 360;
-    this._canvasHeight = 540;
+    this._canvasHeight = 560;
     this._rafId = null;
     this._lastTime = 0;
     this._controller = null;
 
+    this.setData({ isMuted: audioService.isMuted() });
     this._initController();
   },
 
@@ -33,13 +36,16 @@ Page({
 
   onUnload() {
     this._stopLoop();
+    audioService.stopBgm();
   },
 
   onHide() {
     this._stopLoop();
+    audioService.stopBgm(false);
   },
 
   onShow() {
+    audioService.startBgm();
     if (this._canvas && this._controller && !this._rafId) {
       this._startLoop();
     }
@@ -157,6 +163,11 @@ Page({
   onToggleSpeed() {
     if (!this._controller) return;
     this._controller.toggleSpeed();
+  },
+
+  onToggleMute() {
+    const muted = audioService.toggleMute();
+    this.setData({ isMuted: muted });
   },
 
   onTriggerSkill() {

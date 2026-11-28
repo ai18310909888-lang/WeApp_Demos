@@ -486,9 +486,11 @@ class PegBoardPhysics {
   _handlePegSpecial(peg, ball, nx, ny, newlySpawned) {
     if (!peg.specialPinId) {
       this._spawnParticles(peg.x, peg.y, '#81e6d9', 3);
+      this.onEvent({ type: 'peg_hit', row: peg.row });
       return;
     }
 
+    this.onEvent({ type: 'special_hit', pinId: peg.specialPinId });
     const stats = getPinStats(peg.specialPinId, peg.specialLevel);
     const pinId = peg.specialPinId;
 

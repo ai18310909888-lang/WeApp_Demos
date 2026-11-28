@@ -12,6 +12,7 @@ const { getDailyChallenge } = require('../data/daily');
 const { SPECIAL_PINS } = require('../data/pins');
 const { PLAYER_UNITS } = require('../data/units');
 const { CAPTAINS } = require('../data/captains');
+const audioService = require('../services/audio');
 
 class GameController {
   /**
@@ -104,12 +105,18 @@ class GameController {
       hazard: this.stageData.hazard,
       pinLevels,
       onBallEnterCup: (ball, cupIdx, mult) => {
+        audioService.playSfx(mult >= 10 ? 'cup_jackpot' : 'cup_normal');
         this.battle.summonFromBall(ball, mult);
       },
       onEvent: (ev) => {
-        if (ev.type === 'drop_complete' && this.phase === 'DROPPING') {
+        if (ev.type === 'peg_hit') {
+          audioService.playSfx('peg_hit', { row: ev.row });
+        } else if (ev.type === 'special_hit') {
+          audioService.playSfx('special_hit');
+        } else if (ev.type === 'drop_complete' && this.phase === 'DROPPING') {
           this.phase = 'FIGHTING';
           this.battle.beginCharge();
+          audioService.playSfx('charge');
           this._emitUI(true);
         }
       }
@@ -186,7 +193,10 @@ class GameController {
   triggerCaptainSkill() {
     if (this.phase !== 'DROPPING' && this.phase !== 'FIGHTING') return false;
     const ok = this.battle.triggerCaptainSkill();
-    if (ok) this._emitUI(true);
+    if (ok) {
+      audioService.playSfx('skill');
+      this._emitUI(true);
+    }
     return ok;
   }
 
@@ -201,6 +211,7 @@ class GameController {
     // 战斗中点击上方战场预警圈 -> 御风闪避
     if (this.phase === 'DROPPING' || this.phase === 'FIGHTING') {
       if (this.battle.tryDodgeBossWarning(lx, ly)) {
+        audioService.playSfx('special_hit');
         this._emitUI(true);
       }
       return;
@@ -211,9 +222,9 @@ class GameController {
       const peg = this.physics.findPegAt(lx, ly, 24);
       if (!peg || peg.locked) return;
 
-      // 若该阵眼已有符箓 -> 点击收回手牌
       if (peg.specialPinId) {
         this.physics.removeSpecialPin(peg.index);
+        audioService.playSfx('place');
         const ownerSlot = this.handPins.find((s) => s.placedPegIndex === peg.index);
         if (ownerSlot) {
           ownerSlot.placedPegIndex = null;
@@ -223,7 +234,6 @@ class GameController {
         return;
       }
 
-      // 若选中了一枚手牌（若当前选中的已放，自动找下一枚未放的）
       let slotIdx = this.selectedHandSlotIndex;
       if (slotIdx < 0 || slotIdx >= this.handPins.length || this.handPins[slotIdx].placedPegIndex !== null) {
         slotIdx = this.handPins.findIndex((s) => s.placedPegIndex === null);
@@ -232,8 +242,8 @@ class GameController {
 
       const slot = this.handPins[slotIdx];
       if (this.physics.placeSpecialPin(peg.index, slot.pinId)) {
+        audioService.playSfx('place');
         slot.placedPegIndex = peg.index;
-        // 自动切换高亮到下一枚未放置的符箓，操作更丝滑
         const nextUnplaced = this.handPins.findIndex((s) => s.placedPegIndex === null);
         this.selectedHandSlotIndex = nextUnplaced;
         this._emitUI(true);
@@ -359,6 +369,7 @@ class GameController {
   _finishGame(victory) {
     if (this.phase === 'VICTORY' || this.phase === 'DEFEAT') return;
     this.phase = victory ? 'VICTORY' : 'DEFEAT';
+    audioService.playSfx(victory ? 'victory' : 'defeat');
 
     const hpPct = this.battle.baseHp / this.battle.baseMaxHp;
     const stars = victory ? (hpPct >= 0.9 ? 3 : hpPct >= 0.5 ? 2 : 1) : 0;

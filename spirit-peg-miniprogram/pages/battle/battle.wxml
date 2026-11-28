@@ -12,6 +12,7 @@
     </view>
     <view class="hud-right">
       <text class="timer-pill" wx:if="{{ui.phase === 'FIGHTING' || ui.phase === 'DROPPING'}}">{{ui.timeLeft}}s</text>
+      <view class="speed-btn" bindtap="onToggleMute">{{isMuted ? '🔇' : '🔊'}}</view>
       <view class="speed-btn" bindtap="onToggleSpeed">{{ui.speedMultiplier}}×</view>
     </view>
   </view>
