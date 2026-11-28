@@ -1430,6 +1430,49 @@ class GameRenderer {
       }
     }
   }
+
+  /**
+   * 复用对战同一套卡通骨骼绘制逻辑渲染兵种头像（用于宗门修炼页 100% 统一建模）
+   */
+  renderUnitPortrait(ctx, width, height, visualType) {
+    ctx.clearRect(0, 0, width, height);
+    // 淡淡的石板演武场圆角底衬，呼应对战场景
+    roundRectPath(ctx, 2, 2, width - 4, height - 4, 12);
+    ctx.fillStyle = '#6c6a64';
+    ctx.fill();
+    ctx.strokeStyle = '#252320';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // 底部椭圆阴影
+    ctx.beginPath();
+    ctx.ellipse(width * 0.5, height * 0.78, width * 0.28, height * 0.08, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(15,13,12,0.34)';
+    ctx.fill();
+
+    ctx.save();
+    const isCatapult = visualType === 'catapult';
+    const scale = isCatapult ? (width / 74) : (width / 66);
+    ctx.translate(width * (isCatapult ? 0.56 : 0.48), isCatapult ? height * 0.72 : height * 0.80);
+    ctx.scale(scale, scale);
+
+    const mockUnit = {
+      uid: 1,
+      side: 'ally',
+      visualType,
+      animState: 'idle',
+      walkPhase: 0,
+      attackAnim: 0,
+      enraged: false,
+      isBoss: false
+    };
+    if (isCatapult) {
+      this._drawCatapultUnit(ctx, mockUnit, 0);
+    } else {
+      this._drawHumanoidUnit(ctx, mockUnit, -0.12, 2.2);
+    }
+    ctx.restore();
+  }
 }
 
 module.exports = {

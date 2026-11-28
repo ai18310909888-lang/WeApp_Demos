@@ -5721,6 +5721,45 @@ class GameRenderer {
       }
     }
   }
+
+  
+  renderUnitPortrait(ctx, width, height, visualType) {
+    ctx.clearRect(0, 0, width, height);
+    roundRectPath(ctx, 2, 2, width - 4, height - 4, 12);
+    ctx.fillStyle = '#6c6a64';
+    ctx.fill();
+    ctx.strokeStyle = '#252320';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(width * 0.5, height * 0.78, width * 0.28, height * 0.08, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(15,13,12,0.34)';
+    ctx.fill();
+
+    ctx.save();
+    const isCatapult = visualType === 'catapult';
+    const scale = isCatapult ? (width / 74) : (width / 66);
+    ctx.translate(width * (isCatapult ? 0.56 : 0.48), isCatapult ? height * 0.72 : height * 0.80);
+    ctx.scale(scale, scale);
+
+    const mockUnit = {
+      uid: 1,
+      side: 'ally',
+      visualType,
+      animState: 'idle',
+      walkPhase: 0,
+      attackAnim: 0,
+      enraged: false,
+      isBoss: false
+    };
+    if (isCatapult) {
+      this._drawCatapultUnit(ctx, mockUnit, 0);
+    } else {
+      this._drawHumanoidUnit(ctx, mockUnit, -0.12, 2.2);
+    }
+    ctx.restore();
+  }
 }
 
 module.exports = {
@@ -6222,6 +6261,19 @@ module.exports = {
       const { CAPTAIN_LIST, CAPTAINS, getCaptainStats } = __require('data/captains.js');
       const { getDailyChallenge, getTodayDateKey } = __require('data/daily.js');
       const { GameController } = __require('engine/controller.js');
+      const { GameRenderer } = __require('engine/renderer.js');
+      const _portraitRenderer = new GameRenderer();
+      const _portraitCache = {};
+      function getUnitPortraitUrl(unitCfg) {
+        const vt = (unitCfg && unitCfg.visualType) || (unitCfg && unitCfg.id) || 'sword';
+        if (_portraitCache[vt]) return _portraitCache[vt];
+        const c = document.createElement('canvas');
+        c.width = 160; c.height = 160;
+        const g = c.getContext('2d');
+        _portraitRenderer.renderUnitPortrait(g, 160, 160, vt);
+        _portraitCache[vt] = c.toDataURL('image/png');
+        return _portraitCache[vt];
+      }
 
       storage.initProfile();
       spriteStore.preloadForBrowser(window.__EMBEDDED_SPRITES__, window.__EMBEDDED_UI__);
@@ -6409,7 +6461,7 @@ module.exports = {
             const ok = p.spiritStones >= s.nextCost;
             return `
               <div class="g-panel row">
-                <div class="unit-thumb"><img src="${window.__EMBEDDED_SPRITES__[s.id]}" alt="${s.name}" /></div>
+                <div class="unit-thumb" style="padding:0;background:transparent;border:none"><img src="${getUnitPortraitUrl(s)}" alt="${s.name}" style="width:100%;height:100%;object-fit:contain" /></div>
                 <div class="flex-1 col" style="gap:3px">
                   <div class="row"><span class="t-sm t-bold">${s.name}</span><span class="t-xs t-bold c-gold">Lv.${s.level}</span><span class="t-xs c-muted">${s.tag}</span></div>
                   <div class="t-xs c-muted">气血 <strong class="c-jade">${s.hp}</strong> · 攻击 <strong class="c-gold">${s.atk}</strong></div>
