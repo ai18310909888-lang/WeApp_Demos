@@ -3,7 +3,7 @@
   <view class="daily-hero card-gold">
     <view class="hero-row">
       <view class="tag tag-gold">每日天劫 #{{daily.dayNumber}}</view>
-      <text class="date-txt">{{daily.dateKey}} · 全服同题公平对决</text>
+      <text class="date-txt">{{daily.dateKey}}</text>
     </view>
     <text class="boss-title">今日妖王：{{daily.bossName}}</text>
     <view class="twist-box">

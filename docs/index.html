@@ -5129,7 +5129,7 @@ module.exports = {
               <div class="text-xs text-[var(--muted-foreground)] truncate">${daily.twist.icon} ${daily.twist.name}</div>
             </div>
             <div class="text-right shrink-0 space-y-1">
-              <div class="text-xs text-[var(--muted-foreground)]">${dailyRec.bestScore > 0 ? '最高 ' + dailyRec.bestScore : '全服同题'}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">${dailyRec.bestScore > 0 ? '最高 ' + dailyRec.bestScore : '今日未战'}</div>
               <div class="px-2.5 py-1 rounded-full bg-[var(--warning)] text-black text-xs font-bold">前往渡劫 →</div>
             </div>
           </button>
@@ -5383,7 +5383,7 @@ module.exports = {
           <div class="bg-[var(--card)] border border-[var(--warning)] rounded-xl p-3 space-y-2">
             <div class="flex items-center justify-between text-xs">
               <span class="font-bold text-[var(--warning)]">每日天劫 #${daily.dayNumber}</span>
-              <span class="text-[var(--muted-foreground)]">${daily.dateKey} · 公平同题</span>
+              <span class="text-[var(--muted-foreground)]">${daily.dateKey}</span>
             </div>
             <div class="text-base font-bold">今日妖王：${daily.bossName}</div>
             <div class="text-xs bg-[var(--secondary)] rounded-lg p-2">
