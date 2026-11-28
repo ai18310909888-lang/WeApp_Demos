@@ -470,37 +470,37 @@ class GameRenderer {
         ctx.restore();
       }
 
-      // 3. 2.5D 高清角色丝滑弹性形变（跳步跑动 + 三段式蓄力/突刺 + 受击弹性挤压）
+      // 3. 2.5D 高清角色自然踏步疾走 + 蓄力/突刺 + 受击弹性挤压（告别一蹦一跳）
       let atkTilt = 0;
-      const walkBounce = isWalking ? Math.abs(Math.sin(u.walkPhase)) : 0;
+      const walkStep = isWalking ? Math.abs(Math.sin(u.walkPhase)) : 0;
       let stretchY = isWalking
-        ? 0.94 + walkBounce * 0.13
-        : 1 + Math.sin(this.time * 3.8 + u.uid) * 0.032;
+        ? 0.985 + walkStep * 0.035
+        : 1 + Math.sin(this.time * 3.6 + u.uid) * 0.022;
 
       if (u.attackAnim > 0) {
         if (u.attackAnim < 0.34) {
           const t = u.attackAnim / 0.34;
-          atkTilt = -0.22 * facing * t; // 明显蓄力后仰
-          stretchY = 1 - 0.14 * t;       // 明显压低蓄势
+          atkTilt = -0.20 * facing * t; // 蓄力后仰
+          stretchY = 1 - 0.12 * t;       // 蓄力压低重心
         } else if (u.attackAnim < 0.64) {
           const t = (u.attackAnim - 0.34) / 0.30;
           const burst = Math.sin(t * Math.PI);
-          atkTilt = (u.range >= 90 ? -0.14 : 0.32) * facing * burst; // 近战前冲狠劈 / 远程后坐力
-          stretchY = 1 + 0.15 * burst;
+          atkTilt = (u.range >= 90 ? -0.12 : 0.28) * facing * burst;
+          stretchY = 1 + 0.12 * burst;
         }
       }
 
-      // 受击弹性压扁 + 后仰震颤
+      // 受击弹性压扁 + 后仰
       let hitTilt = 0;
       if (u.hitSquash > 0.02 && !isDying) {
         const sq = u.hitSquash;
-        stretchY *= (1 - 0.22 * sq);
-        hitTilt = -0.20 * facing * sq;
+        stretchY *= (1 - 0.18 * sq);
+        hitTilt = -0.18 * facing * sq;
       }
 
-      const squashX = 1 / Math.max(0.76, stretchY);
-      const runTilt = isWalking ? (0.09 * facing + Math.sin(u.walkPhase) * 0.075) : 0;
-      const runHop = isWalking ? walkBounce * 6.5 : bob;
+      const squashX = 1 / Math.max(0.8, stretchY);
+      const runTilt = isWalking ? (0.07 * facing + Math.sin(u.walkPhase) * 0.055) : 0;
+      const runHop = isWalking ? walkStep * 1.8 : bob * 0.6;
 
       ctx.translate(u.x + lungeX, footY - totalZ - runHop);
       if (u.tumbleAngle) {

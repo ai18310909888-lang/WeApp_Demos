@@ -229,9 +229,10 @@ class AutoBattleEngine {
       const dmg = Math.max(40, Math.round(e.hp * 0.38));
       e.hp = Math.max(1, e.hp - dmg);
       e.hitFlash = 1.0;
-      e.knockbackVx = e.isBoss ? 75 : 145;
-      e.knockbackVz = e.isBoss ? 85 : 150;
-      e.tumbleSpin = e.isBoss ? 2.5 : 8.0;
+      e.knockbackVx = e.isBoss ? 75 : 135;
+      e.knockbackVz = e.isBoss ? 48 : 72;
+      e.tumbleAngle = e.isBoss ? 0.16 : 0.28;
+      e.tumbleSpin = 0;
       e.stunTimer = Math.max(e.stunTimer, 1.0);
       this._spawnDust(e.x, e.y, 3, 1.2);
       this._spawnDamageText(e.x, e.y - 26 * e.scale, `-${dmg}`, '#fbd38d', true);
@@ -953,10 +954,13 @@ class AutoBattleEngine {
 
     const kbResist = target.isBoss ? 0.22 : (target.scale >= 1.2 ? 0.55 : 1.0);
     if (kbVx) target.knockbackVx += kbVx * kbResist;
-    if (kbVz && kbVz * kbResist > 25) {
-      target.knockbackVz = Math.max(target.knockbackVz, kbVz * kbResist);
-      if (isCrit && !target.isBoss) {
-        target.tumbleSpin = (kbVx >= 0 ? 1 : -1) * 8.2;
+    if (kbVz && kbVz * kbResist > 35) {
+      // 仅轻微震离地面，不翻跟头转圈
+      target.knockbackVz = Math.max(target.knockbackVz, Math.min(72, kbVz * kbResist * 0.65));
+      if (!target.isBoss) {
+        const leanDir = kbVx >= 0 ? 1 : -1;
+        target.tumbleAngle = leanDir * 0.28; // 最大后仰约 16°，立刻回正
+        target.tumbleSpin = 0;
       }
     }
 
@@ -1151,17 +1155,17 @@ class AutoBattleEngine {
   }
 
   _pushDyingUnit(unit, flyDir) {
-    this._spawnDust(unit.x, unit.y + 8, unit.isBoss ? 6 : 3, unit.isBoss ? 1.6 : 1.15);
-    this._spawnSparks(unit.x, unit.y - 18, unit.side === 'ally' ? '#81e6d9' : '#feb2b2', unit.isBoss ? 16 : 8, flyDir);
+    this._spawnDust(unit.x, unit.y + 8, unit.isBoss ? 6 : 3, unit.isBoss ? 1.5 : 1.05);
+    this._spawnSparks(unit.x, unit.y - 18, unit.side === 'ally' ? '#81e6d9' : '#feb2b2', unit.isBoss ? 14 : 7, flyDir);
     this.dyingUnits.push({
       ...unit,
-      vx: flyDir * (unit.isBoss ? 72 : 148),
-      vz: unit.isBoss ? 95 : 165,
-      z: 2,
+      vx: flyDir * (unit.isBoss ? 48 : 88),
+      vz: unit.isBoss ? 36 : 58,
+      z: 0,
       tumbleAngle: 0,
-      tumbleSpin: flyDir * (unit.isBoss ? 4.5 : 10.0),
-      life: 0.65,
-      maxLife: 0.65
+      targetFallAngle: flyDir * (Math.PI * 0.48), // 自然向后仰倒约 86° 平躺在地，绝不转 360°
+      life: 0.72,
+      maxLife: 0.72
     });
   }
 
@@ -1233,14 +1237,17 @@ class AutoBattleEngine {
       const d = this.dyingUnits[i];
       d.life -= dt;
       d.x += d.vx * dt;
-      d.vx *= Math.pow(0.18, dt);
+      d.vx *= Math.pow(0.08, dt);
       d.z = Math.max(0, d.z + d.vz * dt);
-      d.vz -= 540 * dt;
+      d.vz -= 420 * dt;
       if (d.z <= 0) {
-        d.vz = Math.abs(d.vz) * 0.25;
-        d.tumbleSpin *= 0.6;
+        d.z = 0;
+        d.vz = 0;
       }
-      d.tumbleAngle += d.tumbleSpin * dt;
+      // 平滑向后倾倒并稳稳停在倒地姿态（±86°），绝不 360° 打转
+      const fallProgress = Math.min(1, (d.maxLife - d.life) / 0.28);
+      const eased = 1 - Math.pow(1 - fallProgress, 3);
+      d.tumbleAngle = (d.targetFallAngle || 0) * eased;
       if (d.life <= 0) this.dyingUnits.splice(i, 1);
     }
 

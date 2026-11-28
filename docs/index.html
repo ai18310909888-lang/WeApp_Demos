@@ -3525,9 +3525,10 @@ class AutoBattleEngine {
       const dmg = Math.max(40, Math.round(e.hp * 0.38));
       e.hp = Math.max(1, e.hp - dmg);
       e.hitFlash = 1.0;
-      e.knockbackVx = e.isBoss ? 75 : 145;
-      e.knockbackVz = e.isBoss ? 85 : 150;
-      e.tumbleSpin = e.isBoss ? 2.5 : 8.0;
+      e.knockbackVx = e.isBoss ? 75 : 135;
+      e.knockbackVz = e.isBoss ? 48 : 72;
+      e.tumbleAngle = e.isBoss ? 0.16 : 0.28;
+      e.tumbleSpin = 0;
       e.stunTimer = Math.max(e.stunTimer, 1.0);
       this._spawnDust(e.x, e.y, 3, 1.2);
       this._spawnDamageText(e.x, e.y - 26 * e.scale, `-${dmg}`, '#fbd38d', true);
@@ -4215,10 +4216,12 @@ class AutoBattleEngine {
 
     const kbResist = target.isBoss ? 0.22 : (target.scale >= 1.2 ? 0.55 : 1.0);
     if (kbVx) target.knockbackVx += kbVx * kbResist;
-    if (kbVz && kbVz * kbResist > 25) {
-      target.knockbackVz = Math.max(target.knockbackVz, kbVz * kbResist);
-      if (isCrit && !target.isBoss) {
-        target.tumbleSpin = (kbVx >= 0 ? 1 : -1) * 8.2;
+    if (kbVz && kbVz * kbResist > 35) {
+      target.knockbackVz = Math.max(target.knockbackVz, Math.min(72, kbVz * kbResist * 0.65));
+      if (!target.isBoss) {
+        const leanDir = kbVx >= 0 ? 1 : -1;
+        target.tumbleAngle = leanDir * 0.28; // 最大后仰约 16°，立刻回正
+        target.tumbleSpin = 0;
       }
     }
 
@@ -4411,17 +4414,17 @@ class AutoBattleEngine {
   }
 
   _pushDyingUnit(unit, flyDir) {
-    this._spawnDust(unit.x, unit.y + 8, unit.isBoss ? 6 : 3, unit.isBoss ? 1.6 : 1.15);
-    this._spawnSparks(unit.x, unit.y - 18, unit.side === 'ally' ? '#81e6d9' : '#feb2b2', unit.isBoss ? 16 : 8, flyDir);
+    this._spawnDust(unit.x, unit.y + 8, unit.isBoss ? 6 : 3, unit.isBoss ? 1.5 : 1.05);
+    this._spawnSparks(unit.x, unit.y - 18, unit.side === 'ally' ? '#81e6d9' : '#feb2b2', unit.isBoss ? 14 : 7, flyDir);
     this.dyingUnits.push({
       ...unit,
-      vx: flyDir * (unit.isBoss ? 72 : 148),
-      vz: unit.isBoss ? 95 : 165,
-      z: 2,
+      vx: flyDir * (unit.isBoss ? 48 : 88),
+      vz: unit.isBoss ? 36 : 58,
+      z: 0,
       tumbleAngle: 0,
-      tumbleSpin: flyDir * (unit.isBoss ? 4.5 : 10.0),
-      life: 0.65,
-      maxLife: 0.65
+      targetFallAngle: flyDir * (Math.PI * 0.48), // 自然向后仰倒约 86° 平躺在地，绝不转 360°
+      life: 0.72,
+      maxLife: 0.72
     });
   }
 
@@ -4493,14 +4496,16 @@ class AutoBattleEngine {
       const d = this.dyingUnits[i];
       d.life -= dt;
       d.x += d.vx * dt;
-      d.vx *= Math.pow(0.18, dt);
+      d.vx *= Math.pow(0.08, dt);
       d.z = Math.max(0, d.z + d.vz * dt);
-      d.vz -= 540 * dt;
+      d.vz -= 420 * dt;
       if (d.z <= 0) {
-        d.vz = Math.abs(d.vz) * 0.25;
-        d.tumbleSpin *= 0.6;
+        d.z = 0;
+        d.vz = 0;
       }
-      d.tumbleAngle += d.tumbleSpin * dt;
+      const fallProgress = Math.min(1, (d.maxLife - d.life) / 0.28);
+      const eased = 1 - Math.pow(1 - fallProgress, 3);
+      d.tumbleAngle = (d.targetFallAngle || 0) * eased;
       if (d.life <= 0) this.dyingUnits.splice(i, 1);
     }
 
@@ -5025,34 +5030,34 @@ class GameRenderer {
       }
 
       let atkTilt = 0;
-      const walkBounce = isWalking ? Math.abs(Math.sin(u.walkPhase)) : 0;
+      const walkStep = isWalking ? Math.abs(Math.sin(u.walkPhase)) : 0;
       let stretchY = isWalking
-        ? 0.94 + walkBounce * 0.13
-        : 1 + Math.sin(this.time * 3.8 + u.uid) * 0.032;
+        ? 0.985 + walkStep * 0.035
+        : 1 + Math.sin(this.time * 3.6 + u.uid) * 0.022;
 
       if (u.attackAnim > 0) {
         if (u.attackAnim < 0.34) {
           const t = u.attackAnim / 0.34;
-          atkTilt = -0.22 * facing * t; // 明显蓄力后仰
-          stretchY = 1 - 0.14 * t;       // 明显压低蓄势
+          atkTilt = -0.20 * facing * t; // 蓄力后仰
+          stretchY = 1 - 0.12 * t;       // 蓄力压低重心
         } else if (u.attackAnim < 0.64) {
           const t = (u.attackAnim - 0.34) / 0.30;
           const burst = Math.sin(t * Math.PI);
-          atkTilt = (u.range >= 90 ? -0.14 : 0.32) * facing * burst; // 近战前冲狠劈 / 远程后坐力
-          stretchY = 1 + 0.15 * burst;
+          atkTilt = (u.range >= 90 ? -0.12 : 0.28) * facing * burst;
+          stretchY = 1 + 0.12 * burst;
         }
       }
 
       let hitTilt = 0;
       if (u.hitSquash > 0.02 && !isDying) {
         const sq = u.hitSquash;
-        stretchY *= (1 - 0.22 * sq);
-        hitTilt = -0.20 * facing * sq;
+        stretchY *= (1 - 0.18 * sq);
+        hitTilt = -0.18 * facing * sq;
       }
 
-      const squashX = 1 / Math.max(0.76, stretchY);
-      const runTilt = isWalking ? (0.09 * facing + Math.sin(u.walkPhase) * 0.075) : 0;
-      const runHop = isWalking ? walkBounce * 6.5 : bob;
+      const squashX = 1 / Math.max(0.8, stretchY);
+      const runTilt = isWalking ? (0.07 * facing + Math.sin(u.walkPhase) * 0.055) : 0;
+      const runHop = isWalking ? walkStep * 1.8 : bob * 0.6;
 
       ctx.translate(u.x + lungeX, footY - totalZ - runHop);
       if (u.tumbleAngle) {
