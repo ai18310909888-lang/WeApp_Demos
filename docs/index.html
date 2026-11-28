@@ -524,23 +524,23 @@ const PLAYER_UNITS = {
   },
   thunder: {
     id: 'thunder',
-    name: '破阵灵弩车',
-    shortName: '车',
+    name: '紫霄雷修',
+    shortName: '雷',
     role: 'splash',
     visualType: 'catapult',
-    tag: '攻城炮车',
-    desc: '宗门木轮机关投雷车，高抛紫霄雷火弹砸向敌阵，造成大范围震飞溅射！',
+    tag: '范围雷法',
+    desc: '引落九霄神雷，高抛紫霄雷球砸向敌阵，造成大范围震飞溅射！',
     color: '#9f7aea',
     accent: '#f3e8ff',
     ballColor: '#805ad5',
     baseHp: 175,
     baseAtk: 34,
     range: 225,
-    speed: 38,
-    attackInterval: 1.75,
+    speed: 44,
+    attackInterval: 1.7,
     splashRadius: 68,
-    radius: 22,
-    scale: 1.22,
+    radius: 18,
+    scale: 1.12,
     upgradeBaseCost: 90,
     upgradeGrowth: 1.55,
     unlockStage: 3
@@ -4424,6 +4424,19 @@ const {
 } = require('./physics');
 const { ARENA_W, ARENA_H, GROUND_TOP, GROUND_BOTTOM } = require('./battle');
 const { SPECIAL_PINS } = require('../data/pins');
+const spriteStore = require('./sprites');
+
+function resolveSpriteId(u) {
+  const id = u.id;
+  if (id === 'captain') return 'elixir';
+  if (id === 'sword' || id === 'archer' || id === 'golem' || id === 'thunder' || id === 'elixir') return id;
+  if (id === 'wolf' || id === 'boss_wolf_chief') return 'wolf';
+  if (id === 'fox' || id === 'spider' || id === 'boss_venom_queen') return 'fox';
+  if (id === 'rock' || id === 'flame_guard' || id === 'boss_rock_lord' || id === 'boss_bear') return 'boss_bear';
+  if (id === 'ice_golem' || id === 'boss_frost') return 'boss_frost';
+  if (id === 'wraith' || id === 'demon_mage' || id === 'boss_abyss') return 'boss_abyss';
+  return u.side === 'ally' ? 'sword' : 'wolf';
+}
 
 function roundRectPath(ctx, x, y, w, h, r) {
   const rad = Math.min(r, w / 2, h / 2);
@@ -4773,108 +4786,161 @@ class GameRenderer {
     const scale = u.scale || 1.0;
     const zHeight = isDying ? (u.z || 0) : (u.knockbackZ || 0);
     const lungeX = facing * (u.lungeOffset || 0);
-    const bob = u.animState === 'walk' && !isDying ? Math.abs(Math.sin(u.walkPhase)) * 3.5 : Math.sin(this.time * 4 + u.uid) * 0.8;
+    const isWalking = u.animState === 'walk' && !isDying;
+    const bob = isWalking ? Math.abs(Math.sin(u.walkPhase)) * 4.5 : Math.sin(this.time * 3.8 + u.uid) * 1.1;
+
+    const spriteId = resolveSpriteId(u);
+    const spriteImg = spriteStore.getSprite(spriteId);
+
+    if (spriteImg) {
+      const baseSize = u.isBoss ? 62 : 58;
+      const drawSize = Math.round(baseSize * Math.min(1.9, scale));
+      const footY = u.y + 10;
+      const shScale = Math.max(0.42, 1 - zHeight / 130);
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      ctx.beginPath();
+      ctx.ellipse(u.x + lungeX * 0.4, footY, drawSize * 0.30 * shScale, drawSize * 0.10 * shScale, 0, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(15, 12, 10, ${0.42 * shScale})`;
+      ctx.fill();
+
+      if (!isDying && (u.isCaptain || u.tier >= 3 || u.isBoss)) {
+        ctx.save();
+        ctx.strokeStyle = u.isBoss
+          ? (u.enraged ? '#d6bcfa' : '#fc8181')
+          : (u.isCaptain ? '#5eead4' : '#f6ad55');
+        ctx.lineWidth = u.isBoss ? 2.8 : 2.3;
+        ctx.beginPath();
+        ctx.ellipse(u.x + lungeX * 0.4, footY, drawSize * 0.38, drawSize * 0.13, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        if (u.isBoss) {
+          ctx.fillStyle = u.enraged ? 'rgba(183, 148, 244, 0.18)' : 'rgba(229, 62, 62, 0.15)';
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      let atkTilt = 0;
+      let stretchY = isWalking
+        ? 1 + Math.sin(u.walkPhase * 2) * 0.045
+        : 1 + Math.sin(this.time * 3.8 + u.uid) * 0.025;
+      if (u.attackAnim > 0) {
+        if (u.attackAnim < 0.36) {
+          const t = u.attackAnim / 0.36;
+          atkTilt = -0.16 * facing * t; // 蓄力后仰
+          stretchY = 1 - 0.08 * t;       // 蓄力压低压缩
+        } else if (u.attackAnim < 0.65) {
+          const t = (u.attackAnim - 0.36) / 0.29;
+          const burst = Math.sin(t * Math.PI);
+          atkTilt = 0.26 * facing * burst; // 爆发猛劈前倾！
+          stretchY = 1 + 0.10 * burst;     // 爆发拉伸
+        }
+      }
+      const squashX = 1 / stretchY;
+      const runTilt = isWalking ? (0.06 * facing + Math.sin(u.walkPhase) * 0.055) : 0;
+
+      ctx.translate(u.x + lungeX, footY - zHeight - bob);
+      if (u.tumbleAngle) {
+        ctx.rotate(u.tumbleAngle);
+      } else {
+        ctx.rotate(runTilt + atkTilt);
+      }
+      ctx.scale(squashX, stretchY);
+
+      ctx.drawImage(spriteImg, -drawSize / 2, -drawSize + 4, drawSize, drawSize);
+
+      if (u.hitFlash > 0.22 && !isDying) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = Math.min(0.65, u.hitFlash * 0.72);
+        ctx.drawImage(spriteImg, -drawSize / 2, -drawSize + 4, drawSize, drawSize);
+        ctx.restore();
+      }
+
+      if (u.hitFlash > 0.38 && !isDying) {
+        const sparkR = 7 + u.hitFlash * 6;
+        ctx.save();
+        ctx.translate(facing * 4, -drawSize * 0.52);
+        ctx.rotate(u.hitFlash * 2.4);
+        ctx.fillStyle = '#fff5f5';
+        ctx.strokeStyle = '#e53e3e';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let k = 0; k < 8; k++) {
+          const ang = (k * Math.PI) / 4;
+          const rad = k % 2 === 0 ? sparkR : sparkR * 0.34;
+          const px = Math.cos(ang) * rad;
+          const py = Math.sin(ang) * rad;
+          if (k === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.restore();
+
+      if (!isDying && !u.isBoss && u.hp < u.maxHp) {
+        const bw = Math.round(drawSize * 0.54);
+        const bx = u.x + lungeX - bw / 2;
+        const by = footY - zHeight - drawSize - 3;
+        ctx.fillStyle = '#140e0c';
+        ctx.fillRect(bx - 1, by - 1, bw + 2, 5.5);
+        ctx.fillStyle = u.side === 'ally' ? '#48bb78' : '#f56565';
+        ctx.fillRect(bx, by, bw * Math.max(0, u.hp / u.maxHp), 3.5);
+      }
+
+      if (!isDying && u.side === 'ally' && (u.tier >= 3 || u.isCaptain)) {
+        const cx = u.x + lungeX;
+        const cy = footY - zHeight - drawSize - 7;
+        ctx.save();
+        if (u.tier >= 3) {
+          ctx.fillStyle = '#f6e05e';
+          ctx.strokeStyle = '#18100c';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(cx - 8, cy + 4);
+          ctx.lineTo(cx - 9, cy - 4);
+          ctx.lineTo(cx - 3.5, cy + 0.5);
+          ctx.lineTo(cx, cy - 6);
+          ctx.lineTo(cx + 3.5, cy + 0.5);
+          ctx.lineTo(cx + 9, cy - 4);
+          ctx.lineTo(cx + 8, cy + 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (u.isCaptain) {
+          ctx.fillStyle = '#81e6d9';
+          ctx.strokeStyle = '#0d1a17';
+          ctx.lineWidth = 2.6;
+          ctx.font = 'bold 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeText('护法', cx, cy + 2);
+          ctx.fillText('护法', cx, cy + 2);
+        }
+        ctx.restore();
+      }
+      return;
+    }
 
     ctx.save();
     ctx.globalAlpha = alpha;
-
     const shScale = Math.max(0.45, 1 - zHeight / 130);
     ctx.beginPath();
     ctx.ellipse(u.x + lungeX * 0.4, u.y + 8, (14 * scale) * shScale, (5.5 * scale) * shScale, 0, 0, Math.PI * 2);
     ctx.fillStyle = `rgba(15, 13, 12, ${0.34 * shScale})`;
     ctx.fill();
 
-    if (!isDying && (u.isCaptain || u.tier >= 3 || (u.isBoss && u.enraged))) {
-      ctx.beginPath();
-      ctx.ellipse(u.x + lungeX * 0.4, u.y + 8, 19 * scale, 7.5 * scale, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = u.isBoss ? '#d6bcfa' : (u.isCaptain ? '#5eead4' : '#f6ad55');
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-    }
-
     ctx.translate(u.x + lungeX, u.y - zHeight - bob);
-    if (u.tumbleAngle) {
-      ctx.rotate(u.tumbleAngle);
-    } else if (u.animState === 'walk' && !isDying) {
-      ctx.rotate(Math.sin(u.walkPhase) * 0.06);
-    }
+    if (u.tumbleAngle) ctx.rotate(u.tumbleAngle);
     ctx.scale(facing * scale, scale);
-
-    let swing = 0;
-    if (u.attackAnim > 0) {
-      if (u.attackAnim < 0.36) {
-        swing = -(u.attackAnim / 0.36) * 0.95; // 后拉蓄力
-      } else if (u.attackAnim < 0.64) {
-        const t = (u.attackAnim - 0.36) / 0.28;
-        swing = -0.95 + Math.sin(t * Math.PI * 0.5) * 2.15; // 猛力挥劈！
-      } else {
-        const t = (u.attackAnim - 0.64) / 0.36;
-        swing = 1.2 * (1 - t);
-      }
-    }
-    const legSwing = u.animState === 'walk' && !isDying ? Math.sin(u.walkPhase) * 7 : 0;
-
-    if (u.visualType === 'catapult') {
-      this._drawCatapultUnit(ctx, u, swing);
-    } else {
-      this._drawHumanoidUnit(ctx, u, swing, legSwing);
-    }
-
-    if (u.hitFlash > 0.35 && !isDying) {
-      const sparkR = (7 + u.hitFlash * 6);
-      ctx.save();
-      ctx.translate(4, -18);
-      ctx.rotate(u.hitFlash * 2.2);
-      ctx.fillStyle = '#fff5f5';
-      ctx.strokeStyle = '#e53e3e';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      for (let k = 0; k < 8; k++) {
-        const ang = (k * Math.PI) / 4;
-        const rad = k % 2 === 0 ? sparkR : sparkR * 0.34;
-        const px = Math.cos(ang) * rad;
-        const py = Math.sin(ang) * rad;
-        if (k === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    }
-
+    const legSwing = isWalking ? Math.sin(u.walkPhase) * 7 : 0;
+    this._drawHumanoidUnit(ctx, u, 0, legSwing);
     ctx.restore();
-
-    if (!isDying && !u.isBoss && u.hp < u.maxHp) {
-      const bw = 26 * Math.min(1.3, scale);
-      const bx = u.x + lungeX - bw / 2;
-      const by = u.y - zHeight - 36 * scale - 6;
-      ctx.fillStyle = '#140e0c';
-      ctx.fillRect(bx - 1, by - 1, bw + 2, 5);
-      ctx.fillStyle = u.side === 'ally' ? '#48bb78' : '#f56565';
-      ctx.fillRect(bx, by, bw * Math.max(0, u.hp / u.maxHp), 3);
-    }
-
-    if (!isDying && u.tier >= 3 && u.side === 'ally') {
-      const cx = u.x + lungeX;
-      const cy = u.y - zHeight - 38 * scale - 4;
-      ctx.save();
-      ctx.fillStyle = '#f6e05e';
-      ctx.strokeStyle = '#18100c';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(cx - 7, cy + 4);
-      ctx.lineTo(cx - 8, cy - 3);
-      ctx.lineTo(cx - 3, cy + 1);
-      ctx.lineTo(cx, cy - 5);
-      ctx.lineTo(cx + 3, cy + 1);
-      ctx.lineTo(cx + 8, cy - 3);
-      ctx.lineTo(cx + 7, cy + 4);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    }
   }
 
   
@@ -6461,7 +6527,7 @@ module.exports = {
             const ok = p.spiritStones >= s.nextCost;
             return `
               <div class="g-panel row">
-                <div class="unit-thumb" style="padding:0;background:transparent;border:none"><img src="${getUnitPortraitUrl(s)}" alt="${s.name}" style="width:100%;height:100%;object-fit:contain" /></div>
+                <div class="unit-thumb"><img src="${window.__EMBEDDED_SPRITES__[s.id]}" alt="${s.name}" /></div>
                 <div class="flex-1 col" style="gap:3px">
                   <div class="row"><span class="t-sm t-bold">${s.name}</span><span class="t-xs t-bold c-gold">Lv.${s.level}</span><span class="t-xs c-muted">${s.tag}</span></div>
                   <div class="t-xs c-muted">气血 <strong class="c-jade">${s.hp}</strong> · 攻击 <strong class="c-gold">${s.atk}</strong></div>

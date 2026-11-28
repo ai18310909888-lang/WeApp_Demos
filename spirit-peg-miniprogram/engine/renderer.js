@@ -18,6 +18,19 @@ const {
 } = require('./physics');
 const { ARENA_W, ARENA_H, GROUND_TOP, GROUND_BOTTOM } = require('./battle');
 const { SPECIAL_PINS } = require('../data/pins');
+const spriteStore = require('./sprites');
+
+function resolveSpriteId(u) {
+  const id = u.id;
+  if (id === 'captain') return 'elixir';
+  if (id === 'sword' || id === 'archer' || id === 'golem' || id === 'thunder' || id === 'elixir') return id;
+  if (id === 'wolf' || id === 'boss_wolf_chief') return 'wolf';
+  if (id === 'fox' || id === 'spider' || id === 'boss_venom_queen') return 'fox';
+  if (id === 'rock' || id === 'flame_guard' || id === 'boss_rock_lord' || id === 'boss_bear') return 'boss_bear';
+  if (id === 'ice_golem' || id === 'boss_frost') return 'boss_frost';
+  if (id === 'wraith' || id === 'demon_mage' || id === 'boss_abyss') return 'boss_abyss';
+  return u.side === 'ally' ? 'sword' : 'wolf';
+}
 
 function roundRectPath(ctx, x, y, w, h, r) {
   const rad = Math.min(r, w / 2, h / 2);
@@ -402,116 +415,170 @@ class GameRenderer {
     const scale = u.scale || 1.0;
     const zHeight = isDying ? (u.z || 0) : (u.knockbackZ || 0);
     const lungeX = facing * (u.lungeOffset || 0);
-    const bob = u.animState === 'walk' && !isDying ? Math.abs(Math.sin(u.walkPhase)) * 3.5 : Math.sin(this.time * 4 + u.uid) * 0.8;
+    const isWalking = u.animState === 'walk' && !isDying;
+    const bob = isWalking ? Math.abs(Math.sin(u.walkPhase)) * 4.5 : Math.sin(this.time * 3.8 + u.uid) * 1.1;
 
+    const spriteId = resolveSpriteId(u);
+    const spriteImg = spriteStore.getSprite(spriteId);
+
+    if (spriteImg) {
+      // 大尺寸高清 2.5D 建模：在宽敞石板演武场上纤毫毕现，体型随兵种/精英/Boss 明显分层
+      const baseSize = u.isBoss ? 62 : 58;
+      const drawSize = Math.round(baseSize * Math.min(1.9, scale));
+      const footY = u.y + 10;
+      const shScale = Math.max(0.42, 1 - zHeight / 130);
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // 1. 落地柔和椭圆阴影
+      ctx.beginPath();
+      ctx.ellipse(u.x + lungeX * 0.4, footY, drawSize * 0.30 * shScale, drawSize * 0.10 * shScale, 0, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(15, 12, 10, ${0.42 * shScale})`;
+      ctx.fill();
+
+      // 2. 护法长老青光环 / 金冠巨擘金环 / Boss 专属旋转光阵
+      if (!isDying && (u.isCaptain || u.tier >= 3 || u.isBoss)) {
+        ctx.save();
+        ctx.strokeStyle = u.isBoss
+          ? (u.enraged ? '#d6bcfa' : '#fc8181')
+          : (u.isCaptain ? '#5eead4' : '#f6ad55');
+        ctx.lineWidth = u.isBoss ? 2.8 : 2.3;
+        ctx.beginPath();
+        ctx.ellipse(u.x + lungeX * 0.4, footY, drawSize * 0.38, drawSize * 0.13, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        if (u.isBoss) {
+          ctx.fillStyle = u.enraged ? 'rgba(183, 148, 244, 0.18)' : 'rgba(229, 62, 62, 0.15)';
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 3. 2.5D 高清角色三段式弹性打斗形变（蓄力后压 → 猛冲前倾拉伸 → 落地回弹 + 击飞翻滚）
+      let atkTilt = 0;
+      let stretchY = isWalking
+        ? 1 + Math.sin(u.walkPhase * 2) * 0.045
+        : 1 + Math.sin(this.time * 3.8 + u.uid) * 0.025;
+      if (u.attackAnim > 0) {
+        if (u.attackAnim < 0.36) {
+          const t = u.attackAnim / 0.36;
+          atkTilt = -0.16 * facing * t; // 蓄力后仰
+          stretchY = 1 - 0.08 * t;       // 蓄力压低压缩
+        } else if (u.attackAnim < 0.65) {
+          const t = (u.attackAnim - 0.36) / 0.29;
+          const burst = Math.sin(t * Math.PI);
+          atkTilt = 0.26 * facing * burst; // 爆发猛劈前倾！
+          stretchY = 1 + 0.10 * burst;     // 爆发拉伸
+        }
+      }
+      const squashX = 1 / stretchY;
+      const runTilt = isWalking ? (0.06 * facing + Math.sin(u.walkPhase) * 0.055) : 0;
+
+      ctx.translate(u.x + lungeX, footY - zHeight - bob);
+      if (u.tumbleAngle) {
+        ctx.rotate(u.tumbleAngle);
+      } else {
+        ctx.rotate(runTilt + atkTilt);
+      }
+      ctx.scale(squashX, stretchY);
+
+      ctx.drawImage(spriteImg, -drawSize / 2, -drawSize + 4, drawSize, drawSize);
+
+      // 受击轮廓高光（只提亮角色本体不透明像素，绝对不出现白方块！）
+      if (u.hitFlash > 0.22 && !isDying) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = Math.min(0.65, u.hitFlash * 0.72);
+        ctx.drawImage(spriteImg, -drawSize / 2, -drawSize + 4, drawSize, drawSize);
+        ctx.restore();
+      }
+
+      // 受击漫画红白撞击星芒
+      if (u.hitFlash > 0.38 && !isDying) {
+        const sparkR = 7 + u.hitFlash * 6;
+        ctx.save();
+        ctx.translate(facing * 4, -drawSize * 0.52);
+        ctx.rotate(u.hitFlash * 2.4);
+        ctx.fillStyle = '#fff5f5';
+        ctx.strokeStyle = '#e53e3e';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let k = 0; k < 8; k++) {
+          const ang = (k * Math.PI) / 4;
+          const rad = k % 2 === 0 ? sparkR : sparkR * 0.34;
+          const px = Math.cos(ang) * rad;
+          const py = Math.sin(ang) * rad;
+          if (k === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.restore();
+
+      // 4. 非 Boss 受伤血条
+      if (!isDying && !u.isBoss && u.hp < u.maxHp) {
+        const bw = Math.round(drawSize * 0.54);
+        const bx = u.x + lungeX - bw / 2;
+        const by = footY - zHeight - drawSize - 3;
+        ctx.fillStyle = '#140e0c';
+        ctx.fillRect(bx - 1, by - 1, bw + 2, 5.5);
+        ctx.fillStyle = u.side === 'ally' ? '#48bb78' : '#f56565';
+        ctx.fillRect(bx, by, bw * Math.max(0, u.hp / u.maxHp), 3.5);
+      }
+
+      // 5. 金冠巨擘头顶金冠标志 / 护法长老称号标
+      if (!isDying && u.side === 'ally' && (u.tier >= 3 || u.isCaptain)) {
+        const cx = u.x + lungeX;
+        const cy = footY - zHeight - drawSize - 7;
+        ctx.save();
+        if (u.tier >= 3) {
+          ctx.fillStyle = '#f6e05e';
+          ctx.strokeStyle = '#18100c';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(cx - 8, cy + 4);
+          ctx.lineTo(cx - 9, cy - 4);
+          ctx.lineTo(cx - 3.5, cy + 0.5);
+          ctx.lineTo(cx, cy - 6);
+          ctx.lineTo(cx + 3.5, cy + 0.5);
+          ctx.lineTo(cx + 9, cy - 4);
+          ctx.lineTo(cx + 8, cy + 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (u.isCaptain) {
+          ctx.fillStyle = '#81e6d9';
+          ctx.strokeStyle = '#0d1a17';
+          ctx.lineWidth = 2.6;
+          ctx.font = 'bold 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeText('护法', cx, cy + 2);
+          ctx.fillText('护法', cx, cy + 2);
+        }
+        ctx.restore();
+      }
+      return;
+    }
+
+    // 兜底：精灵图尚未加载完成前的轻量矢量渲染
     ctx.save();
     ctx.globalAlpha = alpha;
-
-    // 1. 落地椭圆阴影（永远贴地，角色被击飞腾空时阴影自然缩小变浅）
     const shScale = Math.max(0.45, 1 - zHeight / 130);
     ctx.beginPath();
     ctx.ellipse(u.x + lungeX * 0.4, u.y + 8, (14 * scale) * shScale, (5.5 * scale) * shScale, 0, 0, Math.PI * 2);
     ctx.fillStyle = `rgba(15, 13, 12, ${0.34 * shScale})`;
     ctx.fill();
 
-    // 2. 护法长老青色光环 / 金冠巨擘金色光环（参考图主角脚底圆环）
-    if (!isDying && (u.isCaptain || u.tier >= 3 || (u.isBoss && u.enraged))) {
-      ctx.beginPath();
-      ctx.ellipse(u.x + lungeX * 0.4, u.y + 8, 19 * scale, 7.5 * scale, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = u.isBoss ? '#d6bcfa' : (u.isCaptain ? '#5eead4' : '#f6ad55');
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-    }
-
-    // 3. 角色局部坐标系（含击飞翻滚旋转与朝向镜像）
     ctx.translate(u.x + lungeX, u.y - zHeight - bob);
-    if (u.tumbleAngle) {
-      ctx.rotate(u.tumbleAngle);
-    } else if (u.animState === 'walk' && !isDying) {
-      ctx.rotate(Math.sin(u.walkPhase) * 0.06);
-    }
+    if (u.tumbleAngle) ctx.rotate(u.tumbleAngle);
     ctx.scale(facing * scale, scale);
-
-    // 攻击武器挥动角（三段式：蓄力后拉 → 爆发前劈 → 收招）
-    let swing = 0;
-    if (u.attackAnim > 0) {
-      if (u.attackAnim < 0.36) {
-        swing = -(u.attackAnim / 0.36) * 0.95; // 后拉蓄力
-      } else if (u.attackAnim < 0.64) {
-        const t = (u.attackAnim - 0.36) / 0.28;
-        swing = -0.95 + Math.sin(t * Math.PI * 0.5) * 2.15; // 猛力挥劈！
-      } else {
-        const t = (u.attackAnim - 0.64) / 0.36;
-        swing = 1.2 * (1 - t);
-      }
-    }
-    const legSwing = u.animState === 'walk' && !isDying ? Math.sin(u.walkPhase) * 7 : 0;
-
-    // 机械载具：破阵灵弩车（完全独立的木架双轮投石车模型！）
-    if (u.visualType === 'catapult') {
-      this._drawCatapultUnit(ctx, u, swing);
-    } else {
-      this._drawHumanoidUnit(ctx, u, swing, legSwing);
-    }
-
-    // 受击漫画撞击星芒（干净利落，绝不遮挡背景产生白框）
-    if (u.hitFlash > 0.35 && !isDying) {
-      const sparkR = (7 + u.hitFlash * 6);
-      ctx.save();
-      ctx.translate(4, -18);
-      ctx.rotate(u.hitFlash * 2.2);
-      ctx.fillStyle = '#fff5f5';
-      ctx.strokeStyle = '#e53e3e';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      for (let k = 0; k < 8; k++) {
-        const ang = (k * Math.PI) / 4;
-        const rad = k % 2 === 0 ? sparkR : sparkR * 0.34;
-        const px = Math.cos(ang) * rad;
-        const py = Math.sin(ang) * rad;
-        if (k === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    }
-
+    const legSwing = isWalking ? Math.sin(u.walkPhase) * 7 : 0;
+    this._drawHumanoidUnit(ctx, u, 0, legSwing);
     ctx.restore();
-
-    // 4. 头顶紧凑血条（受伤后显示，Boss 顶部已有大血条，小怪/精英受伤才显，保持极度清爽）
-    if (!isDying && !u.isBoss && u.hp < u.maxHp) {
-      const bw = 26 * Math.min(1.3, scale);
-      const bx = u.x + lungeX - bw / 2;
-      const by = u.y - zHeight - 36 * scale - 6;
-      ctx.fillStyle = '#140e0c';
-      ctx.fillRect(bx - 1, by - 1, bw + 2, 5);
-      ctx.fillStyle = u.side === 'ally' ? '#48bb78' : '#f56565';
-      ctx.fillRect(bx, by, bw * Math.max(0, u.hp / u.maxHp), 3);
-    }
-
-    // 金冠巨擘头顶小金冠图标
-    if (!isDying && u.tier >= 3 && u.side === 'ally') {
-      const cx = u.x + lungeX;
-      const cy = u.y - zHeight - 38 * scale - 4;
-      ctx.save();
-      ctx.fillStyle = '#f6e05e';
-      ctx.strokeStyle = '#18100c';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(cx - 7, cy + 4);
-      ctx.lineTo(cx - 8, cy - 3);
-      ctx.lineTo(cx - 3, cy + 1);
-      ctx.lineTo(cx, cy - 5);
-      ctx.lineTo(cx + 3, cy + 1);
-      ctx.lineTo(cx + 8, cy - 3);
-      ctx.lineTo(cx + 7, cy + 4);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    }
   }
 
   /**
