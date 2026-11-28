@@ -186,6 +186,7 @@ class AutoBattleEngine {
         splashRadius: base.splashRadius + (ball.splashBonus ? 30 : 0),
         radius: base.radius + (mergePower > 1.5 ? 2 : 0),
         isEliteMerged: mergePower > 1.5,
+        rallied: false,
         animState: 'move',
         hitFlash: 0,
         stunTimer: 0
@@ -198,7 +199,7 @@ class AutoBattleEngine {
   }
 
   /**
-   * 落球聚兵期（DROPPING）：我方修士丝滑出列集结，敌方在右侧蓄势待命不提前偷家
+   * 落球聚兵期（DROPPING）：我方修士丝滑出列集结，到位后自然站定绝不来回拉扯发抖
    */
   stepRally(dt) {
     this._updateEffects(dt);
@@ -207,18 +208,23 @@ class AutoBattleEngine {
 
     for (let i = 0; i < this.allyUnits.length; i++) {
       const u = this.allyUnits[i];
+      if (u.rallied) {
+        u.animState = 'idle';
+        continue;
+      }
       const tx = u.rallyX != null ? u.rallyX : 96;
       const ty = u.rallyY != null ? u.rallyY : u.y;
       const dx = tx - u.x;
       const dy = ty - u.y;
       const dist = Math.hypot(dx, dy);
-      if (dist > 3) {
+      if (dist > 4) {
         const stepSpd = Math.max(108, u.speed * 1.9);
         const move = Math.min(dist, stepSpd * dt);
         u.x += (dx / dist) * move;
         u.y += (dy / dist) * move;
         u.animState = 'move';
       } else {
+        u.rallied = true;
         u.animState = 'idle';
       }
     }
@@ -227,8 +233,8 @@ class AutoBattleEngine {
       this.enemyUnits[i].animState = 'idle';
     }
 
-    this._applySeparation(this.allyUnits, dt, 18);
-    this._applySeparation(this.enemyUnits, dt, 18);
+    this._applySeparation(this.allyUnits, dt, 18, true);
+    this._applySeparation(this.enemyUnits, dt, 18, true);
   }
 
   beginCharge() {
@@ -447,7 +453,8 @@ class AutoBattleEngine {
       }
 
       const dist = Math.hypot(target.x - u.x, target.y - u.y);
-      if (dist <= u.range + target.radius) {
+      const engageRange = u.range + target.radius + (u.animState === 'attack' ? 8 : 0);
+      if (dist <= engageRange) {
         u.animState = 'attack';
         if (u.attackTimer <= 0) {
           u.attackTimer = u.attackInterval;
@@ -494,7 +501,8 @@ class AutoBattleEngine {
       const target = this._findNearest(e, this.allyUnits);
       if (target) {
         const dist = Math.hypot(target.x - e.x, target.y - e.y);
-        if (dist <= e.range + target.radius) {
+        const engageRange = e.range + target.radius + (e.animState === 'attack' ? 8 : 0);
+        if (dist <= engageRange) {
           e.animState = 'attack';
           if (e.attackTimer <= 0) {
             e.attackTimer = e.attackInterval;
@@ -529,8 +537,8 @@ class AutoBattleEngine {
       }
     }
 
-    this._applySeparation(this.allyUnits, dt, 15);
-    this._applySeparation(this.enemyUnits, dt, 15);
+    this._applySeparation(this.allyUnits, dt, 15, false);
+    this._applySeparation(this.enemyUnits, dt, 15, false);
     this._cleanupDead();
 
     // 判定胜负
@@ -541,16 +549,15 @@ class AutoBattleEngine {
       return { status: 'defeat' };
     }
     if (this.battleTime >= MAX_BATTLE_TIME) {
-      // 超时按是否清完判定（每日天劫按输出计分也允许结算）
       return { status: 'timeout' };
     }
     return { status: 'fighting' };
   }
 
   /**
-   * 同阵营单位柔和排斥力：避免爆兵重叠成一团，并约束在战场边界内
+   * 同阵营单位柔和排斥力：避免爆兵重叠成一团，同时不对已站定/正在攻击的单位造成回弹抖动
    */
-  _applySeparation(units, dt, minSpacing) {
+  _applySeparation(units, dt, minSpacing, isRallyPhase) {
     const n = units.length;
     for (let i = 0; i < n; i++) {
       const a = units[i];
@@ -562,13 +569,18 @@ class AutoBattleEngine {
         const space = minSpacing + (a.isBoss || b.isBoss ? 10 : 0);
         if (d2 > 0.01 && d2 < space * space) {
           const d = Math.sqrt(d2);
-          const push = ((space - d) / space) * 34 * dt;
+          const damping = (!isRallyPhase && (a.animState === 'attack' || b.animState === 'attack')) ? 0.25 : 0.7;
+          const push = ((space - d) / space) * 28 * damping * dt;
           const nx = dx / d;
           const ny = dy / d;
           a.x -= nx * push;
           a.y -= ny * push;
           b.x += nx * push;
           b.y += ny * push;
+          if (isRallyPhase) {
+            if (a.rallied) { a.rallyX = a.x; a.rallyY = a.y; }
+            if (b.rallied) { b.rallyX = b.x; b.rallyY = b.y; }
+          }
         }
       }
       a.x = Math.max(ARENA_LEFT + 6, Math.min(ARENA_RIGHT - 6, a.x));
