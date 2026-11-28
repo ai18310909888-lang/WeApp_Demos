@@ -1,35 +1,46 @@
 /**
- * 八卦聚灵盘 - 固定步长 2D 确定性物理引擎
- * 逻辑坐标系：宽 360，钉板区 Y 范围 [206, 536]
- * 纯 JS 实现，零 wx 依赖，跨端一致
+ * 八卦聚灵盘 - 固定步长 2D 确定性物理引擎（独立局部坐标系 300 × 400）
+ * 支持横屏双栏与竖屏双区无缝适配，9 槽高对比倍率盘，防御风死循环多重保底
  */
 
 const { createPRNG } = require('./prng');
 const { PLAYER_UNITS } = require('../data/units');
 const { SPECIAL_PINS, getPinStats } = require('../data/pins');
 
-const LOGICAL_WIDTH = 360;
-const LOGICAL_HEIGHT = 560;
-const BOARD_TOP = 224;
-const BOARD_BOTTOM = 536;
-const BOARD_LEFT = 16;
-const BOARD_RIGHT = 344;
-const CUP_TOP = 492;
-const CUP_COUNT = 7;
+const BOARD_W = 300;
+const BOARD_H = 400;
+const BOARD_TOP = 64;
+const BOARD_BOTTOM = 392;
+const BOARD_LEFT = 12;
+const BOARD_RIGHT = 288;
+const CUP_TOP = 346;
+const CUP_COUNT = 9;
 
 const FIXED_DT = 1 / 60;
 const SUBSTEPS = 2;
-const BASE_GRAVITY = 640;
-const BALL_RADIUS = 7.5;
-const PEG_RADIUS = 6.2;
-const SPECIAL_PEG_RADIUS = 10.5;
-const MAX_ACTIVE_BALLS = 28;
+const BASE_GRAVITY = 650;
+const BALL_RADIUS = 6.8;
+const PEG_RADIUS = 5.5;
+const SPECIAL_PEG_RADIUS = 9.5;
+const MAX_ACTIVE_BALLS = 22;
+const MAX_SPRING_HITS_PER_BALL = 2;
+const BALL_FORCE_GRAVITY_AGE = 5.5;
+const BALL_MAX_AGE = 8.0;
+
+function formatCupMult(mult) {
+  if (mult >= 10 || Math.abs(mult - Math.round(mult)) < 0.05) {
+    return `${Math.round(mult)}×`;
+  }
+  return `${Number(mult).toFixed(1)}×`;
+}
 
 class PegBoardPhysics {
   constructor(options) {
     this.seed = options.seed || 12345;
     this.rng = createPRNG(this.seed);
-    this.cups = (options.cups || [20, 5, 2, 1, 2, 5, 20]).slice();
+    this.cups = (options.cups || [12, 4.2, 2.1, 0.9, 0.5, 0.9, 2.1, 4.2, 12]).slice();
+    while (this.cups.length < CUP_COUNT) this.cups.push(1);
+    this.cups = this.cups.slice(0, CUP_COUNT);
     this.baseCups = this.cups.slice();
     this.hazard = options.hazard || null;
     this.pinLevels = options.pinLevels || {};
@@ -61,15 +72,14 @@ class PegBoardPhysics {
   _initBoard() {
     this.pegs = [];
     const rows = 7;
-    const startY = BOARD_TOP + 62;
-    const endY = CUP_TOP - 24;
+    const startY = BOARD_TOP + 54;
+    const endY = CUP_TOP - 22;
     const rowSpacing = (endY - startY) / (rows - 1);
-    const colSpacing = 40;
-    const centerX = LOGICAL_WIDTH / 2;
+    const colSpacing = 31;
+    const centerX = BOARD_W / 2;
 
     let idCounter = 0;
     for (let r = 0; r < rows; r++) {
-      // 交错布局：从 3 颗扩散到满宽
       const cols = Math.min(8, 3 + r);
       const totalW = (cols - 1) * colSpacing;
       const startX = centerX - totalW / 2;
@@ -112,25 +122,19 @@ class PegBoardPhysics {
       });
     } else if (this.hazard.type === 'vortex') {
       this.vortexPos = {
-        x: LOGICAL_WIDTH / 2,
-        y: BOARD_TOP + 165,
-        radius: 17,
-        pullRadius: 68
+        x: BOARD_W / 2,
+        y: BOARD_TOP + 158,
+        radius: 15,
+        pullRadius: 60
       };
     }
   }
 
-  /**
-   * 顿悟强化：提升两翼灵泉倍率
-   */
   applyEdgeCupBoost(multiplier) {
-    this.cups[0] = Math.round(this.cups[0] * multiplier);
-    this.cups[CUP_COUNT - 1] = Math.round(this.cups[CUP_COUNT - 1] * multiplier);
+    this.cups[0] = Number((this.cups[0] * multiplier).toFixed(1));
+    this.cups[CUP_COUNT - 1] = Number((this.cups[CUP_COUNT - 1] * multiplier).toFixed(1));
   }
 
-  /**
-   * 放置或移除阵眼符箓
-   */
   placeSpecialPin(pegIndex, pinId) {
     const peg = this.pegs[pegIndex];
     if (!peg || peg.locked || peg.destroyed) return false;
@@ -162,10 +166,7 @@ class PegBoardPhysics {
       .map((p) => ({ pegIndex: p.index, pinId: p.specialPinId }));
   }
 
-  /**
-   * 点击画布逻辑坐标，查找最近的有效阵眼
-   */
-  findPegAt(x, y, maxDist = 22) {
+  findPegAt(x, y, maxDist = 20) {
     let best = null;
     let bestD2 = maxDist * maxDist;
     for (let i = 0; i < this.pegs.length; i++) {
@@ -182,9 +183,6 @@ class PegBoardPhysics {
     return best;
   }
 
-  /**
-   * 新一轮落球前重置已被炸毁的普通钉/恢复状态（保留未触发或已放置的特殊钉）
-   */
   prepareRound(roundSeed) {
     this.rng = createPRNG(roundSeed || this.seed);
     this.balls = [];
@@ -195,7 +193,6 @@ class PegBoardPhysics {
     this.dropIndex = 0;
     this.quakeTimer = 0;
 
-    // 重置被炸毁的普通钉，但保留玩家已摆好的特殊钉
     for (let i = 0; i < this.pegs.length; i++) {
       const p = this.pegs[i];
       p.destroyed = false;
@@ -215,8 +212,20 @@ class PegBoardPhysics {
     this.balls = [];
     this.isDropping = true;
     this.dropFinished = false;
-    this.dropTimer = 0.05;
+    this.dropTimer = 0.06;
     this.dropIndex = 0;
+  }
+
+  /**
+   * 战斗中追加空投灵珠（用于激励视频复活天兵增援等场景）
+   */
+  enqueueBalls(ballUnitIds) {
+    if (!Array.isArray(ballUnitIds) || ballUnitIds.length === 0) return;
+    this.ballQueue = this.ballQueue.concat(ballUnitIds);
+    this.totalBallsCount += ballUnitIds.length;
+    this.isDropping = true;
+    this.dropFinished = false;
+    this.dropTimer = 0.05;
   }
 
   _spawnNextBall() {
@@ -224,30 +233,32 @@ class PegBoardPhysics {
     const unitId = this.ballQueue.shift();
     this.droppedBallsCount += 1;
     const unitCfg = PLAYER_UNITS[unitId] || PLAYER_UNITS.sword;
-    const jitter = (this.rng() - 0.5) * 14;
-    const vx = (this.rng() - 0.5) * 28;
+    const jitter = (this.rng() - 0.5) * 12;
+    const vx = (this.rng() - 0.5) * 26;
     this.balls.push({
       id: ++this.dropIndex,
       unitId,
       color: unitCfg.ballColor,
       accent: unitCfg.accent,
       label: unitCfg.shortName,
-      x: LOGICAL_WIDTH / 2 + jitter,
-      y: BOARD_TOP + 34,
+      x: BOARD_W / 2 + jitter,
+      y: BOARD_TOP + 22,
       vx,
-      vy: 34,
+      vy: 38,
       radius: BALL_RADIUS,
       atkMul: 1.0,
       hpMul: 1.0,
       splashBonus: false,
       splitCooldown: 0,
+      springCooldown: 0,
+      springHits: 0,
       stuckTime: 0,
+      age: 0,
       trail: []
     });
   }
 
   step(dt) {
-    // 更新视觉计时
     this.vortexAngle += dt * 3.6;
     for (let i = 0; i < CUP_COUNT; i++) {
       if (this.cupFlash[i] > 0) this.cupFlash[i] = Math.max(0, this.cupFlash[i] - dt * 2.2);
@@ -261,25 +272,24 @@ class PegBoardPhysics {
 
     if (!this.isDropping) return;
 
-    // 依次放球
+    // 边打边落珠：每 0.48 秒依次掉一颗，形成持续实时增援节奏
     if (this.ballQueue.length > 0) {
       this.dropTimer -= dt;
       if (this.dropTimer <= 0) {
         this._spawnNextBall();
-        this.dropTimer = 0.22;
+        this.dropTimer = 0.48;
       }
     }
 
-    // 妖熊震盘效果
     let quakeImpulse = 0;
     if (this.hazard && this.hazard.type === 'quake') {
       this.quakeTimer += dt;
-      if (this.quakeTimer >= 1.1) {
+      if (this.quakeTimer >= 1.15) {
         this.quakeTimer = 0;
-        quakeImpulse = (this.rng() - 0.5) * 90;
+        quakeImpulse = (this.rng() - 0.5) * 78;
         this.floatingTexts.push({
-          x: LOGICAL_WIDTH / 2,
-          y: BOARD_TOP + 34,
+          x: BOARD_W / 2,
+          y: BOARD_TOP + 28,
           text: '震盘！',
           color: '#feb2b2',
           life: 0.7
@@ -289,10 +299,10 @@ class PegBoardPhysics {
 
     const subDt = dt / SUBSTEPS;
     const gravity = this.hazard && this.hazard.type === 'low_gravity'
-      ? BASE_GRAVITY * 0.54
+      ? BASE_GRAVITY * 0.58
       : BASE_GRAVITY;
     const windAccel = this.hazard && this.hazard.type === 'wind'
-      ? (this.hazard.strength || 65)
+      ? (this.hazard.strength || 60)
       : 0;
 
     for (let s = 0; s < SUBSTEPS; s++) {
@@ -306,31 +316,87 @@ class PegBoardPhysics {
     }
   }
 
+  _settleBallIntoCup(b, indexInList) {
+    const cupWidth = (BOARD_RIGHT - BOARD_LEFT) / CUP_COUNT;
+    let cupIdx = Math.floor((b.x - BOARD_LEFT) / cupWidth);
+    cupIdx = Math.max(0, Math.min(CUP_COUNT - 1, cupIdx));
+    let mult = this.cups[cupIdx];
+
+    if (this.cupFrozen[cupIdx]) {
+      this.cupFrozenHits[cupIdx] -= 1;
+      if (this.cupFrozenHits[cupIdx] <= 0) {
+        this.cupFrozen[cupIdx] = false;
+        this.floatingTexts.push({
+          x: BOARD_LEFT + (cupIdx + 0.5) * cupWidth,
+          y: CUP_TOP - 8,
+          text: '破冰解封！',
+          color: '#90cdf4',
+          life: 1.0
+        });
+      } else {
+        mult = Math.max(0.5, Number((mult * 0.35).toFixed(1)));
+        this.floatingTexts.push({
+          x: BOARD_LEFT + (cupIdx + 0.5) * cupWidth,
+          y: CUP_TOP - 8,
+          text: '冰封减效!',
+          color: '#90cdf4',
+          life: 0.9
+        });
+      }
+    }
+
+    this.cupFlash[cupIdx] = 1.0;
+    const cupCenterX = BOARD_LEFT + (cupIdx + 0.5) * cupWidth;
+    this._spawnParticles(cupCenterX, CUP_TOP + 12, mult >= 4 ? '#fbd38d' : b.color, mult >= 4 ? 14 : 7);
+    this.floatingTexts.push({
+      x: cupCenterX,
+      y: CUP_TOP - 4,
+      text: `${b.label} ${formatCupMult(mult)}`,
+      color: mult >= 4 ? '#fbd38d' : (mult < 1 ? '#cbd5e0' : '#81e6d9'),
+      life: 1.15
+    });
+
+    this.onBallEnterCup(b, cupIdx, mult);
+    this.balls.splice(indexInList, 1);
+  }
+
   _physicsSubstep(dt, gravity, windAccel, quakeImpulse) {
     const cupWidth = (BOARD_RIGHT - BOARD_LEFT) / CUP_COUNT;
     const newlySpawned = [];
 
     for (let i = this.balls.length - 1; i >= 0; i--) {
       const b = this.balls[i];
+      b.age += dt;
       if (b.splitCooldown > 0) b.splitCooldown -= dt;
+      if (b.springCooldown > 0) b.springCooldown -= dt;
+
+      // 硬性最大寿命保底：超过 8 秒强制落入正下方杯口，100% 杜绝无限弹跳卡死
+      if (b.age >= BALL_MAX_AGE) {
+        this._settleBallIntoCup(b, i);
+        continue;
+      }
 
       // 拖尾采样
       if (b.trail.length === 0 || Math.hypot(b.x - b.trail[b.trail.length - 1].x, b.y - b.trail[b.trail.length - 1].y) > 4) {
         b.trail.push({ x: b.x, y: b.y });
-        if (b.trail.length > 7) b.trail.shift();
+        if (b.trail.length > 6) b.trail.shift();
       }
 
-      // 外力
-      b.vy += gravity * dt;
+      // 超过 5.5 秒启动强重力加速直落，不再受低重力/御风/黑洞拖延
+      const forcingDown = b.age >= BALL_FORCE_GRAVITY_AGE;
+      const effGravity = forcingDown ? BASE_GRAVITY * 2.2 : gravity;
+      b.vy += effGravity * dt;
+      if (forcingDown && b.vy < 120) {
+        b.vy = 120;
+      }
       b.vx += windAccel * dt + quakeImpulse;
 
-      // 噬灵黑洞引力与吞噬
-      if (this.vortexPos) {
+      // 噬灵黑洞引力与吞噬（加速直落期免疫黑洞拖死）
+      if (this.vortexPos && !forcingDown) {
         const dx = this.vortexPos.x - b.x;
         const dy = this.vortexPos.y - b.y;
         const dist = Math.hypot(dx, dy);
         if (dist < this.vortexPos.radius + b.radius * 0.4) {
-          // 灵珠被黑洞吞噬
           this._spawnParticles(b.x, b.y, '#b794f4', 10);
           this.floatingTexts.push({
             x: b.x,
@@ -342,30 +408,36 @@ class PegBoardPhysics {
           this.balls.splice(i, 1);
           continue;
         } else if (dist < this.vortexPos.pullRadius && dist > 1) {
-          const pull = (1 - dist / this.vortexPos.pullRadius) * 420;
+          const pull = (1 - dist / this.vortexPos.pullRadius) * 380;
           b.vx += (dx / dist) * pull * dt;
           b.vy += (dy / dist) * pull * dt;
         }
       }
 
-      // 空气微阻尼与限速
-      b.vx *= 0.998;
-      b.vy *= 0.999;
+      // 空气阻尼与限速
+      b.vx *= 0.996;
+      b.vy *= 0.998;
       const speed = Math.hypot(b.vx, b.vy);
-      if (speed > 620) {
-        b.vx = (b.vx / speed) * 620;
-        b.vy = (b.vy / speed) * 620;
+      if (speed > 540) {
+        b.vx = (b.vx / speed) * 540;
+        b.vy = (b.vy / speed) * 540;
       }
 
       b.x += b.vx * dt;
       b.y += b.vy * dt;
 
+      // 顶部防飞出上界
+      if (b.y - b.radius < BOARD_TOP + 6) {
+        b.y = BOARD_TOP + 6 + b.radius;
+        b.vy = Math.abs(b.vy) * 0.45 + 30;
+      }
+
       // 防卡死保底
-      if (speed < 18) {
+      if (speed < 22) {
         b.stuckTime += dt;
-        if (b.stuckTime > 0.45) {
-          b.vx += (this.rng() > 0.5 ? 1 : -1) * 85;
-          b.vy += 40;
+        if (b.stuckTime > 0.35) {
+          b.vx += (this.rng() > 0.5 ? 1 : -1) * 80;
+          b.vy += 65;
           b.stuckTime = 0;
         }
       } else {
@@ -375,10 +447,10 @@ class PegBoardPhysics {
       // 左右墙壁反弹
       if (b.x - b.radius < BOARD_LEFT) {
         b.x = BOARD_LEFT + b.radius;
-        b.vx = Math.abs(b.vx) * 0.72 + 12;
+        b.vx = Math.abs(b.vx) * 0.68 + 10;
       } else if (b.x + b.radius > BOARD_RIGHT) {
         b.x = BOARD_RIGHT - b.radius;
-        b.vx = -Math.abs(b.vx) * 0.72 - 12;
+        b.vx = -Math.abs(b.vx) * 0.68 - 10;
       }
 
       // 与阵眼钉子碰撞
@@ -394,37 +466,40 @@ class PegBoardPhysics {
           const dist = Math.sqrt(distSq) || 0.001;
           const nx = dx / dist;
           const ny = dy / dist;
-          // 分离穿透
           const overlap = minDist - dist;
           b.x += nx * overlap;
           b.y += ny * overlap;
 
           const vn = b.vx * nx + b.vy * ny;
           if (vn < 0) {
-            const restitution = peg.specialPinId === 'spring' ? 1.15 : 0.62;
+            // 强制加速下落期取消高反弹，确保迅速入杯
+            const restitution = forcingDown
+              ? 0.28
+              : (peg.specialPinId === 'spring' && b.springHits < MAX_SPRING_HITS_PER_BALL ? 0.72 : 0.60);
             b.vx -= (1 + restitution) * vn * nx;
             b.vy -= (1 + restitution) * vn * ny;
-            // 微弱确定性切向偏移，保证下落分布自然灵动
-            b.vx += (this.rng() - 0.5) * 26;
+            b.vx += (this.rng() - 0.5) * 24;
           }
 
           peg.hitFlash = 1.0;
-          this._handlePegSpecial(peg, b, nx, ny, newlySpawned);
+          if (!forcingDown) {
+            this._handlePegSpecial(peg, b, nx, ny, newlySpawned);
+          }
         }
       }
 
-      // 杯口隔板碰撞（Y > CUP_TOP）
+      // 杯口隔板碰撞
       if (b.y + b.radius > CUP_TOP) {
         for (let k = 1; k < CUP_COUNT; k++) {
           const wallX = BOARD_LEFT + k * cupWidth;
           const distToWall = Math.abs(b.x - wallX);
-          if (distToWall < b.radius + 2) {
+          if (distToWall < b.radius + 1.8) {
             if (b.x < wallX) {
-              b.x = wallX - b.radius - 2;
-              b.vx = -Math.abs(b.vx) * 0.55;
+              b.x = wallX - b.radius - 1.8;
+              b.vx = -Math.abs(b.vx) * 0.5;
             } else {
-              b.x = wallX + b.radius + 2;
-              b.vx = Math.abs(b.vx) * 0.55;
+              b.x = wallX + b.radius + 1.8;
+              b.vx = Math.abs(b.vx) * 0.5;
             }
           }
         }
@@ -432,50 +507,10 @@ class PegBoardPhysics {
 
       // 落入杯口结算
       if (b.y >= BOARD_BOTTOM - 10) {
-        let cupIdx = Math.floor((b.x - BOARD_LEFT) / cupWidth);
-        cupIdx = Math.max(0, Math.min(CUP_COUNT - 1, cupIdx));
-        let mult = this.cups[cupIdx];
-
-        if (this.cupFrozen[cupIdx]) {
-          this.cupFrozenHits[cupIdx] -= 1;
-          if (this.cupFrozenHits[cupIdx] <= 0) {
-            this.cupFrozen[cupIdx] = false;
-            this.floatingTexts.push({
-              x: BOARD_LEFT + (cupIdx + 0.5) * cupWidth,
-              y: CUP_TOP - 8,
-              text: '破冰解封！',
-              color: '#90cdf4',
-              life: 1.0
-            });
-          } else {
-            mult = Math.max(1, Math.round(mult * 0.35));
-            this.floatingTexts.push({
-              x: BOARD_LEFT + (cupIdx + 0.5) * cupWidth,
-              y: CUP_TOP - 8,
-              text: '冰封减效!',
-              color: '#90cdf4',
-              life: 0.9
-            });
-          }
-        }
-
-        this.cupFlash[cupIdx] = 1.0;
-        const cupCenterX = BOARD_LEFT + (cupIdx + 0.5) * cupWidth;
-        this._spawnParticles(cupCenterX, CUP_TOP + 12, mult >= 10 ? '#fbd38d' : b.color, mult >= 10 ? 16 : 8);
-        this.floatingTexts.push({
-          x: cupCenterX,
-          y: CUP_TOP - 4,
-          text: `${b.label} ×${mult}`,
-          color: mult >= 10 ? '#fbd38d' : '#81e6d9',
-          life: 1.15
-        });
-
-        this.onBallEnterCup(b, cupIdx, mult);
-        this.balls.splice(i, 1);
+        this._settleBallIntoCup(b, i);
       }
     }
 
-    // 合并分裂出的新灵珠
     for (let i = 0; i < newlySpawned.length; i++) {
       if (this.balls.length < MAX_ACTIVE_BALLS) {
         this.balls.push(newlySpawned[i]);
@@ -495,7 +530,6 @@ class PegBoardPhysics {
     const pinId = peg.specialPinId;
 
     if (pinId === 'bomb') {
-      // 引雷符：首颗球触发，震碎周围普通钉子，破除最近冰封，并加雷伤
       peg.destroyed = true;
       peg.specialPinId = null;
       ball.atkMul += stats.value;
@@ -505,13 +539,12 @@ class PegBoardPhysics {
         const other = this.pegs[k];
         if (other !== peg && !other.locked && !other.specialPinId && !other.destroyed) {
           const d = Math.hypot(other.x - peg.x, other.y - peg.y);
-          if (d <= 58) {
+          if (d <= 48) {
             other.destroyed = true;
             this._spawnParticles(other.x, other.y, '#fc8181', 5);
           }
         }
       }
-      // 破冰特效：若存在冰封杯口，直接震碎一个冰封
       for (let c = 0; c < CUP_COUNT; c++) {
         if (this.cupFrozen[c]) {
           this.cupFrozen[c] = false;
@@ -519,40 +552,53 @@ class PegBoardPhysics {
           break;
         }
       }
-      ball.vx += (ball.x >= LOGICAL_WIDTH / 2 ? 1 : -1) * 145;
-      ball.vy = -120;
-      this._spawnParticles(peg.x, peg.y, '#fc8181', 18);
-      this.floatingTexts.push({ x: peg.x, y: peg.y - 10, text: '天雷破阵！', color: '#feb2b2', life: 1.0 });
+      ball.vx += (ball.x >= BOARD_W / 2 ? 1 : -1) * 135;
+      ball.vy = -95;
+      this._spawnParticles(peg.x, peg.y, '#fc8181', 16);
+      this.floatingTexts.push({ x: peg.x, y: peg.y - 10, text: '天雷破阵！', color: '#feb2b2', life: 0.95 });
     } else if (pinId === 'spring') {
-      // 御风阵：强力弹向两翼高倍区
-      const sideDir = ball.x >= LOGICAL_WIDTH / 2 ? 1 : -1;
-      const boost = stats.value;
-      ball.vx = sideDir * (165 * boost) + nx * 60;
-      ball.vy = -Math.max(150, Math.abs(ball.vy) * 0.75 * boost);
-      this._spawnParticles(peg.x, peg.y, '#68d391', 10);
-      this.floatingTexts.push({ x: peg.x, y: peg.y - 8, text: '御风弹射', color: '#9ae6b4', life: 0.75 });
+      // 御风阵：单球最多触发 2 次（带冷却与衰减），强推向两翼绝不原地永动机
+      if (ball.springHits >= MAX_SPRING_HITS_PER_BALL || ball.springCooldown > 0) {
+        return;
+      }
+      ball.springHits += 1;
+      ball.springCooldown = 0.25;
+      const sideDir = ball.x >= BOARD_W / 2 ? 1 : -1;
+      const boost = Math.min(2.0, stats.value);
+      if (ball.springHits === 1) {
+        ball.vx = sideDir * (145 * boost) + nx * 40;
+        ball.vy = -Math.min(130, 88 * boost);
+      } else {
+        // 第 2 次触发改为平推衰减，保证迅速下落入杯
+        ball.vx = sideDir * (92 * boost) + nx * 25;
+        ball.vy = Math.min(ball.vy, -32);
+      }
+      this._spawnParticles(peg.x, peg.y, '#68d391', 9);
+      this.floatingTexts.push({ x: peg.x, y: peg.y - 8, text: '御风弹射', color: '#9ae6b4', life: 0.7 });
     } else if (pinId === 'split') {
-      // 聚灵阵：一化为二
       if (peg.remainingSplits > 0 && ball.splitCooldown <= 0 && this.balls.length + newlySpawned.length < MAX_ACTIVE_BALLS) {
         peg.remainingSplits -= 1;
-        ball.splitCooldown = 0.25;
+        ball.splitCooldown = 0.3;
         const clone = {
           ...ball,
           id: ++this.dropIndex,
-          x: ball.x + (nx >= 0 ? -10 : 10),
+          x: ball.x + (nx >= 0 ? -9 : 9),
           y: ball.y - 2,
-          vx: -ball.vx * 0.9 + (nx >= 0 ? -70 : 70),
-          vy: Math.min(ball.vy, -75),
-          splitCooldown: 0.35,
+          vx: -ball.vx * 0.85 + (nx >= 0 ? -65 : 65),
+          vy: Math.min(ball.vy, -60),
+          splitCooldown: 0.4,
+          springCooldown: 0.2,
+          springHits: Math.min(1, ball.springHits),
+          age: Math.min(ball.age, 1.5),
           trail: []
         };
         newlySpawned.push(clone);
-        this._spawnParticles(peg.x, peg.y, '#b794f4', 12);
-        this.floatingTexts.push({ x: peg.x, y: peg.y - 10, text: '聚灵化双！', color: '#d6bcfa', life: 0.85 });
+        this._spawnParticles(peg.x, peg.y, '#b794f4', 10);
+        this.floatingTexts.push({ x: peg.x, y: peg.y - 10, text: '聚灵化双！', color: '#d6bcfa', life: 0.8 });
       }
     } else if (pinId === 'power') {
-      ball.atkMul = Math.min(3.5, ball.atkMul + stats.value);
-      this._spawnParticles(peg.x, peg.y, '#f6ad55', 8);
+      ball.atkMul = Math.min(3.2, ball.atkMul + stats.value);
+      this._spawnParticles(peg.x, peg.y, '#f6ad55', 7);
       this.floatingTexts.push({
         x: peg.x,
         y: peg.y - 8,
@@ -561,8 +607,8 @@ class PegBoardPhysics {
         life: 0.75
       });
     } else if (pinId === 'shield') {
-      ball.hpMul = Math.min(4.0, ball.hpMul + stats.value);
-      this._spawnParticles(peg.x, peg.y, '#63b3ed', 8);
+      ball.hpMul = Math.min(3.5, ball.hpMul + stats.value);
+      this._spawnParticles(peg.x, peg.y, '#63b3ed', 7);
       this.floatingTexts.push({
         x: peg.x,
         y: peg.y - 8,
@@ -575,18 +621,18 @@ class PegBoardPhysics {
 
   _spawnParticles(x, y, color, count) {
     for (let i = 0; i < count; i++) {
-      if (this.particles.length > 90) this.particles.shift();
+      if (this.particles.length > 80) this.particles.shift();
       const angle = this.rng() * Math.PI * 2;
-      const spd = 35 + this.rng() * 110;
+      const spd = 30 + this.rng() * 95;
       this.particles.push({
         x,
         y,
         vx: Math.cos(angle) * spd,
-        vy: Math.sin(angle) * spd - 20,
-        size: 2 + this.rng() * 2.5,
+        vy: Math.sin(angle) * spd - 16,
+        size: 2 + this.rng() * 2.2,
         color,
-        life: 0.35 + this.rng() * 0.35,
-        maxLife: 0.7
+        life: 0.32 + this.rng() * 0.32,
+        maxLife: 0.64
       });
     }
   }
@@ -596,13 +642,13 @@ class PegBoardPhysics {
       const p = this.particles[i];
       p.x += p.vx * dt;
       p.y += p.vy * dt;
-      p.vy += 160 * dt;
+      p.vy += 150 * dt;
       p.life -= dt;
       if (p.life <= 0) this.particles.splice(i, 1);
     }
     for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
       const ft = this.floatingTexts[i];
-      ft.y -= 28 * dt;
+      ft.y -= 26 * dt;
       ft.life -= dt;
       if (ft.life <= 0) this.floatingTexts.splice(i, 1);
     }
@@ -611,13 +657,14 @@ class PegBoardPhysics {
 
 module.exports = {
   PegBoardPhysics,
-  LOGICAL_WIDTH,
-  LOGICAL_HEIGHT,
+  BOARD_W,
+  BOARD_H,
   BOARD_TOP,
   BOARD_BOTTOM,
   BOARD_LEFT,
   BOARD_RIGHT,
   CUP_TOP,
   CUP_COUNT,
-  FIXED_DT
+  FIXED_DT,
+  formatCupMult
 };

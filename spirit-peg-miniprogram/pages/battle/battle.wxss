@@ -95,14 +95,59 @@
 
 .control-dock {
   margin: 4rpx 12rpx calc(12rpx + env(safe-area-inset-bottom));
+  height: 222rpx;
+  box-sizing: border-box;
   background: linear-gradient(180deg, #3a1f1b 0%, #271411 100%);
   border: 4rpx solid #120806;
   border-radius: 20rpx;
   box-shadow: 0 5rpx 0 #0c0604;
-  padding: 14rpx 16rpx;
+  padding: 12rpx 16rpx;
   display: flex;
   flex-direction: column;
-  gap: 12rpx;
+  justify-content: space-between;
+  gap: 8rpx;
+  flex-shrink: 0;
+}
+
+.control-dock.tall-dock {
+  height: 288rpx;
+}
+
+.combat-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.combat-badge {
+  font-size: 20rpx;
+  font-weight: 800;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  border: 2rpx solid #120806;
+}
+
+.combat-badge.ally {
+  background: rgba(56, 178, 172, 0.25);
+  color: #81e6d9;
+}
+
+.combat-badge.enemy {
+  background: rgba(229, 62, 62, 0.25);
+  color: #feb2b2;
+}
+
+.ad-revive-btn {
+  margin: 14rpx 0 8rpx;
+  padding: 18rpx 16rpx;
+  border-radius: 16rpx;
+  background: linear-gradient(180deg, #f6ad55 0%, #dd6b20 100%);
+  border: 4rpx solid #120806;
+  box-shadow: 0 5rpx 0 #0e0604;
+  color: #1f1204;
+  font-size: 26rpx;
+  font-weight: 900;
+  text-align: center;
 }
 
 .ball-queue-row {

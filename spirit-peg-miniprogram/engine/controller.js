@@ -1,11 +1,11 @@
 /**
  * 单局游戏状态机主控制器（纯 JS，零 wx 依赖）
- * 状态流转：PREPARE -> DROPPING -> FIGHTING -> (PERK_SELECT -> PREPARE) | VICTORY | DEFEAT
+ * 节奏核心：布阵 -> 同步推进交战+实时落珠增援 -> 战间顿悟(支持全拿) -> 胜负结算(支持惜败复活翻盘)
  */
 
-const { PegBoardPhysics, FIXED_DT, LOGICAL_WIDTH, LOGICAL_HEIGHT } = require('./physics');
+const { PegBoardPhysics, FIXED_DT, BOARD_W, BOARD_H } = require('./physics');
 const { AutoBattleEngine, MAX_BATTLE_TIME } = require('./battle');
-const { GameRenderer } = require('./renderer');
+const { GameRenderer, computeLayout } = require('./renderer');
 const { createPRNG, hashString } = require('./prng');
 const { getLevelById, getBoardTemplate, ROGUE_PERKS } = require('../data/levels');
 const { getDailyChallenge } = require('../data/daily');
@@ -15,16 +15,6 @@ const { CAPTAINS } = require('../data/captains');
 const audioService = require('../services/audio');
 
 class GameController {
-  /**
-   * @param {object} config
-   * @param {'campaign'|'daily'|'practice'|'challenge'} config.mode
-   * @param {number} [config.stageId]
-   * @param {string} [config.dateKey]
-   * @param {object} config.profile - 来自 storage.getProfile()
-   * @param {object} [config.challengeInfo] - 来自好友分享挑战
-   * @param {function} [config.onStateChange] - 通知 UI 层更新 HUD
-   * @param {function} [config.onFinish] - 通知 UI 层弹出结算
-   */
   constructor(config) {
     this.mode = config.mode || 'campaign';
     this.profile = config.profile;
@@ -43,8 +33,9 @@ class GameController {
     this.perkChoices = [];
     this.extraBallsNextRound = [];
     this.adPinUsed = false;
+    this.adPerkAllUsed = false;
+    this.adReviveUsed = false;
 
-    // 准备关卡数据
     if (this.mode === 'campaign') {
       const lv = getLevelById(config.stageId || 1);
       const board = getBoardTemplate(lv.boardId);
@@ -91,9 +82,8 @@ class GameController {
       pinId,
       placedPegIndex: null
     }));
-    this.selectedHandSlotIndex = 0; // 默认选中第一枚待放符箓，点盘即放
+    this.selectedHandSlotIndex = 0;
 
-    // 每日天劫采用公平统一等级（Lv.1），主线采用玩家局外养成等级
     const isFairDaily = this.mode !== 'campaign';
     const unitLevels = isFairDaily ? {} : (this.profile.unitLevels || {});
     const pinLevels = isFairDaily ? {} : (this.profile.pinLevels || {});
@@ -105,7 +95,7 @@ class GameController {
       hazard: this.stageData.hazard,
       pinLevels,
       onBallEnterCup: (ball, cupIdx, mult) => {
-        audioService.playSfx(mult >= 10 ? 'cup_jackpot' : 'cup_normal');
+        audioService.playSfx(mult >= 4 ? 'cup_jackpot' : 'cup_normal');
         this.battle.summonFromBall(ball, mult);
       },
       onEvent: (ev) => {
@@ -115,9 +105,7 @@ class GameController {
           audioService.playSfx('special_hit');
         } else if (ev.type === 'drop_complete' && this.phase === 'DROPPING') {
           this.phase = 'FIGHTING';
-          this.battle.beginCharge();
-          audioService.playSfx('charge');
-          this._emitUI(true);
+          this._emitUI();
         }
       }
     });
@@ -129,24 +117,18 @@ class GameController {
       captainStar
     });
 
-    // 生成第一波妖军供布阵阶段预览
+    // 布阵期同时展示我方先锋与敌方阵容（含大 Boss）
     this.battle.spawnEnemyWave(this.stageData.waves[0], this.stageData.enemyScale);
-    this._emitUI(true);
+    this._emitUI();
   }
 
-  /**
-   * 选中底部手牌中的某枚符箓
-   */
   selectHandSlot(slotIndex) {
     if (this.phase !== 'PREPARE') return;
     if (slotIndex < 0 || slotIndex >= this.handPins.length) return;
     this.selectedHandSlotIndex = this.selectedHandSlotIndex === slotIndex ? -1 : slotIndex;
-    this._emitUI(true);
+    this._emitUI();
   }
 
-  /**
-   * 选择护法长老（每日天劫 3 选 1）
-   */
   selectCaptain(captainId) {
     if (this.phase !== 'PREPARE') return;
     if (this.stageData.availableCaptains.indexOf(captainId) === -1) return;
@@ -155,20 +137,17 @@ class GameController {
       ? ((this.profile.captainStars && this.profile.captainStars[captainId]) || 1)
       : 1;
     this.battle.setCaptain(captainId, star);
-    this._emitUI(true);
+    this._emitUI();
   }
 
-  /**
-   * 切换 1× / 2× 倍速
-   */
   toggleSpeed() {
     this.speedMultiplier = this.speedMultiplier === 1 ? 2 : 1;
-    this._emitUI(true);
+    this._emitUI();
     return this.speedMultiplier;
   }
 
   /**
-   * 激励视频奖励：主线布阵阶段额外获赠 1 枚强力符箓（每局限 1 次，每日天劫公平模式禁用）
+   * 激励视频 1：战前增援 +1 枚聚灵阵
    */
   grantAdBonusPin(pinId = 'split') {
     if (this.mode !== 'campaign' || this.phase !== 'PREPARE' || this.adPinUsed) {
@@ -183,76 +162,123 @@ class GameController {
       placedPegIndex: null
     });
     this.selectedHandSlotIndex = newIndex;
-    this._emitUI(true);
+    this._emitUI();
     return true;
   }
 
   /**
-   * 释放护法本命神通
+   * 激励视频 2：战间顿悟「三道机缘全拿」
    */
+  chooseAllPerks() {
+    if (this.mode !== 'campaign' || this.phase !== 'PERK_SELECT' || this.adPerkAllUsed) {
+      return false;
+    }
+    this.adPerkAllUsed = true;
+    this.perkChoices.forEach((perk) => this._applySinglePerkEffect(perk));
+    this._advanceToNextRound();
+    return true;
+  }
+
+  /**
+   * 激励视频 3：主线惜败原地复活翻盘（震伤敌军 + 空投 3 颗精英灵珠续战）
+   */
+  reviveFromAd() {
+    if (this.mode !== 'campaign' || this.phase !== 'DEFEAT' || this.adReviveUsed) {
+      return false;
+    }
+    this.adReviveUsed = true;
+    this.phase = 'DROPPING';
+    this.battle.reviveFromDefeat();
+    this.physics.enqueueBalls(['elixir', 'golem', 'thunder']);
+    audioService.playSfx('skill');
+    this._emitUI();
+    return true;
+  }
+
   triggerCaptainSkill() {
     if (this.phase !== 'DROPPING' && this.phase !== 'FIGHTING') return false;
     const ok = this.battle.triggerCaptainSkill();
     if (ok) {
       audioService.playSfx('skill');
-      this._emitUI(true);
+      this._emitUI();
     }
     return ok;
   }
 
   /**
-   * 同步画布点击事件（传入像素坐标与画布尺寸）
+   * 供脚本或逻辑直接按 pegIndex 放置/移除符箓
+   */
+  togglePinAtPegIndex(pegIndex) {
+    if (this.phase !== 'PREPARE') return false;
+    const peg = this.physics.pegs[pegIndex];
+    if (!peg || peg.locked || peg.destroyed) return false;
+
+    if (peg.specialPinId) {
+      this.physics.removeSpecialPin(peg.index);
+      audioService.playSfx('place');
+      const ownerSlot = this.handPins.find((s) => s.placedPegIndex === peg.index);
+      if (ownerSlot) {
+        ownerSlot.placedPegIndex = null;
+        this.selectedHandSlotIndex = this.handPins.indexOf(ownerSlot);
+      }
+      this._emitUI();
+      return true;
+    }
+
+    let slotIdx = this.selectedHandSlotIndex;
+    if (slotIdx < 0 || slotIdx >= this.handPins.length || this.handPins[slotIdx].placedPegIndex !== null) {
+      slotIdx = this.handPins.findIndex((s) => s.placedPegIndex === null);
+    }
+    if (slotIdx === -1) return false;
+
+    const slot = this.handPins[slotIdx];
+    if (this.physics.placeSpecialPin(peg.index, slot.pinId)) {
+      audioService.playSfx('place');
+      slot.placedPegIndex = peg.index;
+      this.selectedHandSlotIndex = this.handPins.findIndex((s) => s.placedPegIndex === null);
+      this._emitUI();
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * 同步画布点击事件：通过 computeLayout 精准映射到宽屏双栏或竖屏双区
    */
   handleCanvasTap(px, py, canvasWidth, canvasHeight) {
     if (!canvasWidth || !canvasHeight) return;
-    const lx = (px / canvasWidth) * LOGICAL_WIDTH;
-    const ly = (py / canvasHeight) * LOGICAL_HEIGHT;
+    const layout = computeLayout(canvasWidth, canvasHeight);
 
-    // 战斗中点击上方战场预警圈 -> 御风闪避
+    // 战斗中点击演武场区域 -> 触发 Boss 技能闪避
     if (this.phase === 'DROPPING' || this.phase === 'FIGHTING') {
-      if (this.battle.tryDodgeBossWarning(lx, ly)) {
-        audioService.playSfx('special_hit');
-        this._emitUI(true);
+      const ar = layout.arenaRect;
+      if (px >= ar.x && px <= ar.x + ar.w && py >= ar.y && py <= ar.y + ar.h) {
+        const ax = (px - ar.x) / ar.scale;
+        const ay = (py - ar.y) / ar.scale;
+        if (this.battle.tryDodgeBossWarning(ax, ay)) {
+          audioService.playSfx('special_hit');
+          this._emitUI();
+        }
       }
       return;
     }
 
-    // 布阵阶段点击下方钉板 -> 放置/收回/替换特殊符箓
+    // 布阵期点击聚灵盘区域 -> 放置/收回符箓
     if (this.phase === 'PREPARE') {
-      const peg = this.physics.findPegAt(lx, ly, 24);
-      if (!peg || peg.locked) return;
-
-      if (peg.specialPinId) {
-        this.physics.removeSpecialPin(peg.index);
-        audioService.playSfx('place');
-        const ownerSlot = this.handPins.find((s) => s.placedPegIndex === peg.index);
-        if (ownerSlot) {
-          ownerSlot.placedPegIndex = null;
-          this.selectedHandSlotIndex = this.handPins.indexOf(ownerSlot);
+      const br = layout.boardRect;
+      if (px >= br.x && px <= br.x + br.w && py >= br.y && py <= br.y + br.h) {
+        const bx = ((px - br.x) / br.w) * BOARD_W;
+        const by = ((py - br.y) / br.h) * BOARD_H;
+        const peg = this.physics.findPegAt(bx, by, 22);
+        if (peg && !peg.locked) {
+          this.togglePinAtPegIndex(peg.index);
         }
-        this._emitUI(true);
-        return;
-      }
-
-      let slotIdx = this.selectedHandSlotIndex;
-      if (slotIdx < 0 || slotIdx >= this.handPins.length || this.handPins[slotIdx].placedPegIndex !== null) {
-        slotIdx = this.handPins.findIndex((s) => s.placedPegIndex === null);
-      }
-      if (slotIdx === -1) return;
-
-      const slot = this.handPins[slotIdx];
-      if (this.physics.placeSpecialPin(peg.index, slot.pinId)) {
-        audioService.playSfx('place');
-        slot.placedPegIndex = peg.index;
-        const nextUnplaced = this.handPins.findIndex((s) => s.placedPegIndex === null);
-        this.selectedHandSlotIndex = nextUnplaced;
-        this._emitUI(true);
       }
     }
   }
 
   /**
-   * 玩家点击「开启聚灵（DROP）」开始本轮落球与战斗
+   * 点击「开启聚灵」：双方先锋立刻开战推进，同时钉板开始连续落珠增援！
    */
   startDrop() {
     if (this.phase !== 'PREPARE') return false;
@@ -261,38 +287,40 @@ class GameController {
     this.extraBallsNextRound = [];
     const roundSeed = this.stageData.seed + this.currentRound * 997;
     this.physics.startDrop(roundBalls, roundSeed);
-    this._emitUI(true);
+    audioService.playSfx('charge');
+    this._emitUI();
     return true;
   }
 
-  /**
-   * 多轮主线中，玩家选择顿悟三选一强化
-   */
+  _applySinglePerkEffect(perk) {
+    if (!perk || !perk.effect) return;
+    if (perk.effect.edgeCupMul) {
+      this.physics.applyEdgeCupBoost(perk.effect.edgeCupMul);
+    }
+    if (perk.effect.extraBalls) {
+      this.extraBallsNextRound = this.extraBallsNextRound.concat(perk.effect.extraBalls);
+    }
+    if (perk.effect.extraPin) {
+      this.handPins.push({
+        slotId: this.handPins.length,
+        pinId: perk.effect.extraPin,
+        placedPegIndex: null
+      });
+    }
+    this.battle.applyPerk(perk.effect);
+  }
+
   choosePerk(perkId) {
     if (this.phase !== 'PERK_SELECT') return;
     const perk = this.perkChoices.find((p) => p.id === perkId) || this.perkChoices[0];
-    if (perk && perk.effect) {
-      if (perk.effect.edgeCupMul) {
-        this.physics.applyEdgeCupBoost(perk.effect.edgeCupMul);
-      }
-      if (perk.effect.extraBalls) {
-        this.extraBallsNextRound = this.extraBallsNextRound.concat(perk.effect.extraBalls);
-      }
-      if (perk.effect.extraPin) {
-        this.handPins.push({
-          slotId: this.handPins.length,
-          pinId: perk.effect.extraPin,
-          placedPegIndex: null
-        });
-      }
-      this.battle.applyPerk(perk.effect);
-    }
+    this._applySinglePerkEffect(perk);
+    this._advanceToNextRound();
+  }
 
-    // 进入下一波布阵
+  _advanceToNextRound() {
     this.currentRound += 1;
     this.perkChoices = [];
     this.physics.prepareRound(this.stageData.seed + this.currentRound * 997);
-    // 重新把上一轮放置的符箓同步回盘面（已被引雷炸掉的引雷符允许玩家重新布阵）
     this.handPins.forEach((slot) => {
       if (slot.placedPegIndex !== null) {
         const peg = this.physics.pegs[slot.placedPegIndex];
@@ -302,14 +330,12 @@ class GameController {
       }
     });
     this.selectedHandSlotIndex = this.handPins.findIndex((s) => s.placedPegIndex === null);
+    this.battle.prepareNextWave();
     this.battle.spawnEnemyWave(this.stageData.waves[this.currentRound], this.stageData.enemyScale);
     this.phase = 'PREPARE';
-    this._emitUI(true);
+    this._emitUI();
   }
 
-  /**
-   * 固定步长帧更新（供 requestAnimationFrame 或 Node 仿真调用）
-   */
   update(realDt) {
     const clamped = Math.min(realDt, 0.05) * this.speedMultiplier;
     this.accumulator += clamped;
@@ -322,26 +348,21 @@ class GameController {
     this.uiSyncTimer += realDt;
     if (this.uiSyncTimer >= 0.12) {
       this.uiSyncTimer = 0;
-      this._emitUI(false);
+      this._emitUI();
     }
   }
 
   _fixedStep(dt) {
     this.physics.step(dt);
 
-    if (this.phase === 'DROPPING') {
-      // 落球聚兵期：我方修士丝滑入场列阵，敌方在右侧蓄势待命，不提前偷家
-      this.battle.stepRally(dt);
-      return;
-    }
-
-    if (this.phase === 'FIGHTING') {
+    // 关键机制升级：DROPPING 和 FIGHTING 都是实时交战态，边推进打斗边落珠实时增援！
+    if (this.phase === 'DROPPING' || this.phase === 'FIGHTING') {
       const res = this.battle.step(dt, true);
       if (res.status === 'wave_cleared') {
         if (this.currentRound + 1 < this.totalRounds) {
           this.phase = 'PERK_SELECT';
           this.perkChoices = this._rollPerks(3);
-          this._emitUI(true);
+          this._emitUI();
         } else {
           this._finishGame(true);
         }
@@ -372,7 +393,7 @@ class GameController {
     audioService.playSfx(victory ? 'victory' : 'defeat');
 
     const hpPct = this.battle.baseHp / this.battle.baseMaxHp;
-    const stars = victory ? (hpPct >= 0.9 ? 3 : hpPct >= 0.5 ? 2 : 1) : 0;
+    const stars = victory ? (hpPct >= 0.85 ? 3 : hpPct >= 0.45 ? 2 : 1) : 0;
     const dailyScore = this.battle.computeDailyScore(victory);
 
     const summary = {
@@ -391,10 +412,11 @@ class GameController {
       placements: this.physics.getSpecialPlacements(),
       rewardStones: victory ? (this.stageData.rewardStones || 0) : 0,
       rewardShards: victory ? (this.stageData.rewardShards || 0) : 0,
+      canRevive: !victory && this.mode === 'campaign' && !this.adReviveUsed,
       friendScore: this.challengeInfo ? this.challengeInfo.friendScore : 0
     };
 
-    this._emitUI(true);
+    this._emitUI();
     this.onFinish(summary);
   }
 
@@ -454,11 +476,15 @@ class GameController {
       }),
       placedCount: this.handPins.filter((s) => s.placedPegIndex !== null).length,
       totalPinCount: this.handPins.length,
+      allyAliveCount: this.battle.allyUnits.length,
+      enemyAliveCount: this.battle.enemyUnits.length,
       ballSummary,
       perkChoices: this.perkChoices,
       timeLeft: Math.max(0, Math.ceil(MAX_BATTLE_TIME - this.battle.battleTime)),
       hasBossWarning: Boolean(this.battle.bossWarning),
       canClaimAdPin: this.mode === 'campaign' && this.phase === 'PREPARE' && !this.adPinUsed,
+      canClaimAdAllPerks: this.mode === 'campaign' && this.phase === 'PERK_SELECT' && !this.adPerkAllUsed,
+      canRevive: this.mode === 'campaign' && !this.adReviveUsed,
       twist: this.stageData.twist || null,
       challengeInfo: this.challengeInfo
     };

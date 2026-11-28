@@ -28,7 +28,7 @@
   </view>
 
   <!-- 底部操作台：布阵阶段 -->
-  <view class="control-dock" wx:if="{{ui && ui.phase === 'PREPARE'}}">
+  <view class="control-dock {{ui.availableCaptains.length > 1 ? 'tall-dock' : ''}}" wx:if="{{ui && ui.phase === 'PREPARE'}}">
     <!-- 灵珠队列预览 + 主线看广告加符箓 -->
     <view class="ball-queue-row">
       <text class="dock-label">本轮灵珠</text>
@@ -85,13 +85,17 @@
     </view>
   </view>
 
-  <!-- 底部操作台：落球与激战阶段（护法本命神通释放） -->
-  <view class="control-dock combat-dock" wx:if="{{ui && (ui.phase === 'DROPPING' || ui.phase === 'FIGHTING')}}">
+  <!-- 底部操作台：落球与激战阶段（与布阵台等高锁定，零跳动） -->
+  <view class="control-dock combat-dock {{ui.availableCaptains.length > 1 ? 'tall-dock' : ''}}" wx:if="{{ui && (ui.phase === 'DROPPING' || ui.phase === 'FIGHTING')}}">
+    <view class="combat-meta-row">
+      <text class="combat-badge ally">我方精锐 {{ui.allyAliveCount}}/12</text>
+      <text class="combat-badge enemy">敌方存活 {{ui.enemyAliveCount}}</text>
+    </view>
     <view class="combat-tip" wx:if="{{ui.hasBossWarning}}">
       ⚠️ 妖王蓄力中！速点战场红色阵圈触发【御风闪避】！
     </view>
     <view class="combat-tip muted" wx:else>
-      {{ui.phase === 'DROPPING' ? '灵珠入盘聚兵中...' : '全军激战中，蓄满灵力可施展护法神通'}}
+      {{ui.phase === 'DROPPING' ? '前线激战 + 灵珠落盘实时增援中...' : '全军激战中，蓄满灵力点击释放护法神通'}}
     </view>
 
     <view
@@ -106,7 +110,7 @@
     </view>
   </view>
 
-  <!-- 顿悟三选一弹窗（多轮主线肉鸽强化） -->
+  <!-- 顿悟三选一弹窗（多轮主线肉鸽强化 + 激励视频全拿） -->
   <view class="modal-mask" wx:if="{{ui && ui.phase === 'PERK_SELECT'}}">
     <view class="modal-box card-gold">
       <text class="modal-title">✦ 战间顿悟 · 三选一 ✦</text>
@@ -126,6 +130,11 @@
           <text class="perk-desc text-muted">{{item.desc}}</text>
         </view>
       </view>
+      <view
+        class="ad-double-btn"
+        wx:if="{{ui.canClaimAdAllPerks}}"
+        bindtap="onWatchAdAllPerks"
+      >🎬 看视频【三道机缘全拿】</view>
     </view>
   </view>
 
@@ -152,7 +161,7 @@
 
       <view class="stats-grid">
         <view class="stat-cell">
-          <text class="stat-k">召唤修士</text>
+          <text class="stat-k">召唤精锐</text>
           <text class="stat-v text-jade">{{summary.summonedTotal}}</text>
         </view>
         <view class="stat-cell">
@@ -164,6 +173,12 @@
           <text class="stat-v">{{summary.totalDamage}}</text>
         </view>
       </view>
+
+      <view
+        class="ad-revive-btn"
+        wx:if="{{summary.canRevive}}"
+        bindtap="onWatchAdRevive"
+      >🎬 看视频召唤天兵增援 · 原地复活翻盘</view>
 
       <view class="reward-strip" wx:if="{{rewardInfo && (rewardInfo.stones > 0 || rewardInfo.shards > 0)}}">
         <text class="text-gold">获得灵石 +{{rewardInfo.stones}}</text>

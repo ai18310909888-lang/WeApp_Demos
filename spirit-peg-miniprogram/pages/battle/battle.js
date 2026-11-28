@@ -215,6 +215,33 @@ Page({
     });
   },
 
+  onWatchAdAllPerks() {
+    if (!this._controller) return;
+    adService.showRewardedVideo('perk_all', '战间顿悟三道机缘全部拿下').then((res) => {
+      if (res.rewarded) {
+        if (this._controller.chooseAllPerks()) {
+          wx.showToast({ title: '三道机缘全部加持！', icon: 'success' });
+        }
+      } else {
+        wx.showToast({ title: res.message, icon: 'none' });
+      }
+    });
+  },
+
+  onWatchAdRevive() {
+    if (!this._controller) return;
+    adService.showRewardedVideo('revive', '天兵增援原地复活并震伤全场妖兽').then((res) => {
+      if (res.rewarded) {
+        if (this._controller.reviveFromAd()) {
+          this.setData({ summary: null, rewardInfo: null });
+          wx.showToast({ title: '天兵降临，逆转反攻！', icon: 'success' });
+        }
+      } else {
+        wx.showToast({ title: res.message, icon: 'none' });
+      }
+    });
+  },
+
   _handleGameFinish(summary) {
     let rewardInfo = null;
     if (summary.mode === 'campaign' && summary.victory) {

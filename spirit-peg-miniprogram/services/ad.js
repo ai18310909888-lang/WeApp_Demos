@@ -14,7 +14,9 @@ const AD_CONFIG = {
     double_reward: 'adunit-placeholder-rewarded',
     extra_pin: 'adunit-placeholder-rewarded',
     daily_extra_rank: 'adunit-placeholder-rewarded',
-    upgrade_stones: 'adunit-placeholder-rewarded'
+    upgrade_stones: 'adunit-placeholder-rewarded',
+    revive: 'adunit-placeholder-rewarded',
+    perk_all: 'adunit-placeholder-rewarded'
   },
   // 开发/测试号未填真实广告位时的模拟兜底开关（正式提审上线前建议改为 false）
   DEV_MOCK_FALLBACK: true
