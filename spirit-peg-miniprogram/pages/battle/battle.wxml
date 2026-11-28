@@ -46,7 +46,7 @@
       >🎬 +1聚灵阵</view>
     </view>
 
-    <!-- 每日天劫：护法 3 选 1 -->
+    <!-- 每日天劫：护法 3 选 1（带立绘头像） -->
     <view class="captain-pick-row" wx:if="{{ui.availableCaptains.length > 1}}">
       <view
         wx:for="{{ui.availableCaptains}}"
@@ -55,8 +55,8 @@
         data-id="{{item.id}}"
         bindtap="onSelectCaptain"
       >
+        <image class="cap-mini-img" src="/assets/ui/cap_{{item.id}}.jpg" mode="aspectFill"></image>
         <text class="cap-mini-name">{{item.name}}</text>
-        <text class="cap-mini-desc">{{item.passiveDesc}}</text>
       </view>
     </view>
 

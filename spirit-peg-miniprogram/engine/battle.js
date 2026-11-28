@@ -8,10 +8,10 @@ const { getPlayerUnitStats, ENEMY_UNITS } = require('../data/units');
 const { getCaptainStats } = require('../data/captains');
 const { createPRNG } = require('./prng');
 
-const ARENA_LEFT = 22;
-const ARENA_RIGHT = 338;
-const ARENA_TOP = 54;
-const ARENA_BOTTOM = 178;
+const ARENA_LEFT = 16;
+const ARENA_RIGHT = 344;
+const ARENA_TOP = 64;
+const ARENA_BOTTOM = 204;
 const MAX_BATTLE_TIME = 45;
 
 class AutoBattleEngine {
@@ -27,19 +27,23 @@ class AutoBattleEngine {
     this.projectiles = [];
     this.effects = [];
     this.damageTexts = [];
+    this.dusts = [];
 
     this.baseMaxHp = 500;
     this.baseHp = 500;
     this.enemyBaseMaxHp = 300;
     this.enemyBaseHp = 300;
     this.hasBoss = false;
+    this.waveEnemyInitialHp = 1;
+    this.waveAllyPeakHp = 1;
+    this.dustTimer = 0;
 
     this.energy = 35; // 护法长老本命神通充能 (0~100)
     this.shieldBuffTimer = 0; // 不动金钟减伤
     this.frenzyBuffTimer = 0; // 剑阵狂潮攻速
     this.dodgeInvulnTimer = 0; // 闪避无敌
 
-    this.bossWarning = null; // { x, y, radius, timer, maxTimer, dmg, skillName }
+    this.bossWarning = null;
     this.battleTime = 0;
     this.totalDamageDealt = 0;
     this.enemiesKilled = 0;
@@ -117,6 +121,14 @@ class AutoBattleEngine {
         });
       }
     });
+    this.waveEnemyInitialHp = Math.max(
+      1,
+      this.enemyUnits.reduce((sum, u) => sum + u.maxHp, 0)
+    );
+    this.waveAllyPeakHp = Math.max(
+      1,
+      this.allyUnits.reduce((sum, u) => sum + u.hp, 0)
+    );
   }
 
   /**
@@ -130,7 +142,6 @@ class AutoBattleEngine {
     const base = getPlayerUnitStats(ball.unitId, unitLevel);
     const capBuff = this.captainStats.effectiveBuffs;
 
-    // 超过 8 个时合并为精锐个体，保证满屏大场面同时维持 60fps
     const entityCount = Math.min(cupMultiplier, 8);
     const mergePower = cupMultiplier / entityCount;
 
@@ -147,11 +158,11 @@ class AutoBattleEngine {
     const isFrontline = base.role === 'melee' || base.role === 'elite';
 
     for (let i = 0; i < entityCount; i++) {
-      const laneY = ARENA_TOP + 22 + this.rng() * (ARENA_BOTTOM - ARENA_TOP - 44);
-      const startX = ARENA_LEFT + 2 + this.rng() * 10;
+      const laneY = ARENA_TOP + 26 + this.rng() * (ARENA_BOTTOM - ARENA_TOP - 44);
+      const startX = ARENA_LEFT + 6 + this.rng() * 12;
       const rallyX = isFrontline
-        ? 86 + this.rng() * 44
-        : 44 + this.rng() * 40;
+        ? 92 + this.rng() * 44
+        : 44 + this.rng() * 44;
       this.allyUnits.push({
         uid: ++this.uidCounter,
         side: 'ally',
@@ -181,7 +192,8 @@ class AutoBattleEngine {
       });
     }
 
-    // 召唤成功给长老少量充能
+    const totalAllyHp = this.allyUnits.reduce((sum, u) => sum + u.hp, 0);
+    if (totalAllyHp > this.waveAllyPeakHp) this.waveAllyPeakHp = totalAllyHp;
     this.energy = Math.min(100, this.energy + Math.min(12, cupMultiplier * 1.4));
   }
 
@@ -191,6 +203,7 @@ class AutoBattleEngine {
   stepRally(dt) {
     this._updateEffects(dt);
     this._updateProjectiles(dt);
+    this._spawnRunningDust(dt);
 
     for (let i = 0; i < this.allyUnits.length; i++) {
       const u = this.allyUnits[i];
@@ -200,7 +213,7 @@ class AutoBattleEngine {
       const dy = ty - u.y;
       const dist = Math.hypot(dx, dy);
       if (dist > 3) {
-        const stepSpd = Math.max(105, u.speed * 1.9);
+        const stepSpd = Math.max(108, u.speed * 1.9);
         const move = Math.min(dist, stepSpd * dt);
         u.x += (dx / dist) * move;
         u.y += (dy / dist) * move;
@@ -214,24 +227,51 @@ class AutoBattleEngine {
       this.enemyUnits[i].animState = 'idle';
     }
 
-    this._applySeparation(this.allyUnits, dt, 16);
-    this._applySeparation(this.enemyUnits, dt, 16);
+    this._applySeparation(this.allyUnits, dt, 18);
+    this._applySeparation(this.enemyUnits, dt, 18);
   }
 
-  /**
-   * 全部灵珠落完，正式吹响全军对冲号角
-   */
   beginCharge() {
     this.battleTime = 0;
+    const totalAllyHp = this.allyUnits.reduce((sum, u) => sum + u.hp, 0);
+    this.waveAllyPeakHp = Math.max(1, totalAllyHp);
     this.effects.push({
       type: 'banner',
       x: 180,
-      y: 96,
+      y: 122,
       text: '阵成 · 全军出击！',
       color: '#fbd38d',
       life: 1.15,
       maxLife: 1.15
     });
+  }
+
+  getArmyHpMetrics() {
+    const allyCur = this.allyUnits.reduce((s, u) => s + Math.max(0, u.hp), 0);
+    const enemyCur = this.enemyUnits.reduce((s, u) => s + Math.max(0, u.hp), 0);
+    const allyPct = this.allyUnits.length === 0 ? 0 : Math.min(100, Math.round((allyCur / Math.max(1, this.waveAllyPeakHp)) * 100));
+    const enemyPct = this.enemyUnits.length === 0 ? 0 : Math.min(100, Math.round((enemyCur / Math.max(1, this.waveEnemyInitialHp)) * 100));
+    const boss = this.enemyUnits.find((e) => e.isBoss) || null;
+    return { allyPct, enemyPct, boss };
+  }
+
+  _spawnRunningDust(dt) {
+    this.dustTimer += dt;
+    if (this.dustTimer < 0.14) return;
+    this.dustTimer = 0;
+    const pool = this.allyUnits.concat(this.enemyUnits);
+    for (let i = 0; i < pool.length; i++) {
+      const u = pool[i];
+      if (u.animState === 'move' && this.dusts.length < 40 && this.rng() < 0.35) {
+        this.dusts.push({
+          x: u.x + (u.side === 'ally' ? -6 : 6),
+          y: u.y + (u.isBoss ? 18 : 11),
+          r: u.isBoss ? 6.5 : 4.2,
+          life: 0.42,
+          maxLife: 0.42
+        });
+      }
+    }
   }
 
   /**
@@ -359,6 +399,7 @@ class AutoBattleEngine {
 
     this.battleTime += dt;
     this.energy = Math.min(100, this.energy + dt * 7.5);
+    this._spawnRunningDust(dt);
 
     // Boss 技能预警倒计时
     if (this.bossWarning) {
@@ -672,9 +713,16 @@ class AutoBattleEngine {
     }
     for (let i = this.damageTexts.length - 1; i >= 0; i--) {
       const d = this.damageTexts[i];
-      d.y -= 24 * dt;
+      d.y -= 26 * dt;
       d.life -= dt;
       if (d.life <= 0) this.damageTexts.splice(i, 1);
+    }
+    for (let i = this.dusts.length - 1; i >= 0; i--) {
+      const du = this.dusts[i];
+      du.r += 7 * dt;
+      du.y -= 6 * dt;
+      du.life -= dt;
+      if (du.life <= 0) this.dusts.splice(i, 1);
     }
   }
 

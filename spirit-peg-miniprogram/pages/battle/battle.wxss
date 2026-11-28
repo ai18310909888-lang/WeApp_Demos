@@ -2,14 +2,17 @@
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #08131d;
+  background: #1d1210;
   overflow: hidden;
 }
 
 .battle-hud {
-  padding: 12rpx 22rpx;
-  background: rgba(13, 27, 42, 0.96);
-  border-bottom: 1rpx solid rgba(94, 234, 212, 0.18);
+  margin: 10rpx 14rpx 4rpx;
+  padding: 10rpx 18rpx;
+  border-radius: 18rpx;
+  background: linear-gradient(180deg, #b83b2a 0%, #8f291c 100%);
+  border: 4rpx solid #120806;
+  box-shadow: 0 4rpx 0 #0e0604;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -18,13 +21,14 @@
 .hud-left {
   display: flex;
   flex-direction: column;
-  gap: 4rpx;
+  gap: 2rpx;
 }
 
 .hud-title {
   font-size: 28rpx;
-  font-weight: 700;
-  color: #f7fafc;
+  font-weight: 900;
+  color: #fffbeb;
+  text-shadow: 0 2rpx 0 #2d0a06;
 }
 
 .hud-tags {
@@ -33,43 +37,45 @@
 }
 
 .hud-chip {
-  font-size: 20rpx;
+  font-size: 19rpx;
   padding: 2rpx 12rpx;
   border-radius: 999rpx;
-  background: rgba(56, 178, 172, 0.18);
-  color: #81e6d9;
+  background: rgba(18, 8, 6, 0.42);
+  color: #fde68a;
+  font-weight: 700;
 }
 
 .chip-gold {
-  background: rgba(246, 173, 85, 0.22);
-  color: #fbd38d;
+  background: #f6ad55;
+  color: #1f1204;
 }
 
 .chip-purple {
-  background: rgba(183, 148, 244, 0.22);
-  color: #d6bcfa;
+  background: rgba(128, 90, 213, 0.7);
+  color: #ffffff;
 }
 
 .hud-right {
   display: flex;
   align-items: center;
-  gap: 12rpx;
+  gap: 10rpx;
 }
 
 .timer-pill {
   font-size: 24rpx;
-  font-weight: 700;
-  color: #fbd38d;
+  font-weight: 900;
+  color: #fef08a;
 }
 
 .speed-btn {
   padding: 6rpx 18rpx;
   border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1rpx solid rgba(94, 234, 212, 0.35);
-  color: #81e6d9;
+  background: linear-gradient(180deg, #38b2ac, #237470);
+  border: 3rpx solid #120806;
+  color: #ffffff;
   font-size: 22rpx;
-  font-weight: 700;
+  font-weight: 900;
+  box-shadow: 0 3rpx 0 #0c0604;
 }
 
 .canvas-wrap {
@@ -79,20 +85,21 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 6rpx 10rpx;
+  padding: 4rpx 6rpx;
 }
 
 .game-canvas {
   width: 100%;
   height: 100%;
-  border-radius: 16rpx;
-  overflow: hidden;
 }
 
 .control-dock {
-  background: rgba(11, 23, 36, 0.98);
-  border-top: 2rpx solid rgba(94, 234, 212, 0.2);
-  padding: 14rpx 20rpx calc(16rpx + env(safe-area-inset-bottom));
+  margin: 4rpx 12rpx calc(12rpx + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #3a1f1b 0%, #271411 100%);
+  border: 4rpx solid #120806;
+  border-radius: 20rpx;
+  box-shadow: 0 5rpx 0 #0c0604;
+  padding: 14rpx 16rpx;
   display: flex;
   flex-direction: column;
   gap: 12rpx;
@@ -101,32 +108,33 @@
 .ball-queue-row {
   display: flex;
   align-items: center;
-  gap: 12rpx;
+  gap: 10rpx;
 }
 
 .dock-label {
-  font-size: 22rpx;
-  color: #94a3b8;
+  font-size: 21rpx;
+  color: #d6beb4;
+  font-weight: 700;
   white-space: nowrap;
 }
 
 .ball-dots {
   display: flex;
   flex-wrap: wrap;
-  gap: 8rpx;
+  gap: 6rpx;
 }
 
 .ball-dot {
-  width: 38rpx;
-  height: 38rpx;
+  width: 36rpx;
+  height: 36rpx;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20rpx;
-  font-weight: 700;
+  font-size: 19rpx;
+  font-weight: 900;
   color: #071921;
-  border: 2rpx solid rgba(255, 255, 255, 0.6);
+  border: 3rpx solid #120806;
 }
 
 .captain-pick-row {
@@ -136,50 +144,54 @@
 
 .cap-mini {
   flex: 1;
-  padding: 10rpx 12rpx;
-  border-radius: 12rpx;
-  background: rgba(255, 255, 255, 0.05);
-  border: 2rpx solid rgba(148, 163, 184, 0.2);
+  padding: 8rpx;
+  border-radius: 14rpx;
+  background: #22120f;
+  border: 3rpx solid #4f2f28;
   display: flex;
   flex-direction: column;
-  gap: 2rpx;
+  align-items: center;
+  gap: 4rpx;
 }
 
 .cap-mini.selected {
-  background: rgba(56, 178, 172, 0.18);
-  border-color: #5eead4;
+  background: #3d241b;
+  border-color: #f6ad55;
+  box-shadow: 0 0 12rpx rgba(246, 173, 85, 0.45);
+}
+
+.cap-mini-img {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 12rpx;
+  border: 3rpx solid #120806;
 }
 
 .cap-mini-name {
-  font-size: 22rpx;
-  font-weight: 700;
-  color: #f7fafc;
-}
-
-.cap-mini-desc {
-  font-size: 18rpx;
-  color: #94a3b8;
+  font-size: 21rpx;
+  font-weight: 800;
+  color: #fffbeb;
 }
 
 .pins-and-drop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14rpx;
+  gap: 12rpx;
 }
 
 .hand-pins {
   display: flex;
-  gap: 12rpx;
+  gap: 10rpx;
   flex: 1;
 }
 
 .pin-slot {
   flex: 1;
-  padding: 8rpx 6rpx;
-  border-radius: 14rpx;
-  background: rgba(255, 255, 255, 0.04);
-  border: 2rpx solid rgba(148, 163, 184, 0.2);
+  padding: 8rpx 4rpx;
+  border-radius: 16rpx;
+  background: #231310;
+  border: 3rpx solid #4f2f28;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -187,35 +199,42 @@
 }
 
 .pin-slot.selected {
-  border-color: #5eead4;
-  background: rgba(56, 178, 172, 0.18);
+  border-color: #f6ad55;
+  background: #42261c;
 }
 
 .pin-slot.placed {
-  opacity: 0.55;
+  opacity: 0.5;
 }
 
 .pin-circle {
-  width: 52rpx;
-  height: 52rpx;
+  width: 56rpx;
+  height: 56rpx;
   border-radius: 50%;
-  border: 3rpx solid;
+  border: 4rpx solid;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 24rpx;
-  font-weight: 800;
-  background: rgba(0, 0, 0, 0.35);
+  font-size: 26rpx;
+  font-weight: 900;
+  background: #140b08;
+  box-shadow: inset 0 0 0 3rpx rgba(255, 255, 255, 0.8);
 }
 
 .pin-name {
-  font-size: 20rpx;
-  color: #e2e8f0;
+  font-size: 19rpx;
+  font-weight: 700;
+  color: #f7efe1;
 }
 
 .drop-btn {
-  min-width: 196rpx;
-  padding: 14rpx 20rpx;
+  min-width: 192rpx;
+  padding: 14rpx 18rpx;
+  background: linear-gradient(180deg, #e0533c 0%, #ad2e1d 100%) !important;
+  color: #fffbeb !important;
+  border: 4rpx solid #120806 !important;
+  border-radius: 18rpx !important;
+  box-shadow: 0 5rpx 0 #0e0604 !important;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -223,12 +242,13 @@
 
 .drop-main {
   font-size: 30rpx;
-  font-weight: 800;
+  font-weight: 900;
+  text-shadow: 0 2rpx 0 #2d0a06;
 }
 
 .drop-sub {
   font-size: 20rpx;
-  opacity: 0.8;
+  color: #fde68a;
 }
 
 .combat-tip {

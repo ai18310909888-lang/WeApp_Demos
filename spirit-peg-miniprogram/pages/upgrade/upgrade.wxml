@@ -106,7 +106,9 @@
   <view class="list-wrap" wx:if="{{activeTab === 'captains'}}">
     <view wx:for="{{captains}}" wx:key="id" class="cap-card card {{item.isSelected ? 'cap-active' : ''}}">
       <view class="cap-top">
-        <view class="cap-avatar" style="border-color: {{item.color}}; color: {{item.color}};">{{item.avatarText}}</view>
+        <view class="cap-avatar" style="border-color: {{item.color}};">
+          <image class="cap-avatar-img" src="/assets/ui/cap_{{item.id}}.jpg" mode="aspectFill"></image>
+        </view>
         <view class="cap-info">
           <view class="item-head">
             <text class="item-name">{{item.name}}</text>

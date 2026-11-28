@@ -9,12 +9,12 @@ const { PLAYER_UNITS } = require('../data/units');
 const { SPECIAL_PINS, getPinStats } = require('../data/pins');
 
 const LOGICAL_WIDTH = 360;
-const LOGICAL_HEIGHT = 540;
-const BOARD_TOP = 204;
-const BOARD_BOTTOM = 532;
-const BOARD_LEFT = 14;
-const BOARD_RIGHT = 346;
-const CUP_TOP = 486;
+const LOGICAL_HEIGHT = 560;
+const BOARD_TOP = 224;
+const BOARD_BOTTOM = 536;
+const BOARD_LEFT = 16;
+const BOARD_RIGHT = 344;
+const CUP_TOP = 492;
 const CUP_COUNT = 7;
 
 const FIXED_DT = 1 / 60;
@@ -51,6 +51,8 @@ class PegBoardPhysics {
     this.isDropping = false;
     this.dropFinished = false;
     this.dropIndex = 0;
+    this.totalBallsCount = 0;
+    this.droppedBallsCount = 0;
     this.vortexPos = null;
 
     this._initBoard();
@@ -59,22 +61,21 @@ class PegBoardPhysics {
   _initBoard() {
     this.pegs = [];
     const rows = 7;
-    const startY = BOARD_TOP + 42;
-    const endY = CUP_TOP - 28;
+    const startY = BOARD_TOP + 62;
+    const endY = CUP_TOP - 24;
     const rowSpacing = (endY - startY) / (rows - 1);
-    const colSpacing = 41;
+    const colSpacing = 40;
     const centerX = LOGICAL_WIDTH / 2;
 
     let idCounter = 0;
     for (let r = 0; r < rows; r++) {
-      // 交错布局：偶数行 5/7 颗，奇数行 6/8 颗，形成标准金字塔扩散到满宽
+      // 交错布局：从 3 颗扩散到满宽
       const cols = Math.min(8, 3 + r);
       const totalW = (cols - 1) * colSpacing;
       const startX = centerX - totalW / 2;
       for (let c = 0; c < cols; c++) {
         const x = startX + c * colSpacing;
         const y = startY + r * rowSpacing;
-        // 顶行最中间那一颗固定为镇盘钉，不可替换
         const isLocked = r === 0 && c === Math.floor(cols / 2);
         this.pegs.push({
           index: idCounter++,
@@ -209,6 +210,8 @@ class PegBoardPhysics {
   startDrop(ballUnitIds, roundSeed) {
     this.rng = createPRNG(roundSeed || this.seed);
     this.ballQueue = (ballUnitIds || []).slice();
+    this.totalBallsCount = this.ballQueue.length;
+    this.droppedBallsCount = 0;
     this.balls = [];
     this.isDropping = true;
     this.dropFinished = false;
@@ -219,6 +222,7 @@ class PegBoardPhysics {
   _spawnNextBall() {
     if (this.ballQueue.length === 0) return;
     const unitId = this.ballQueue.shift();
+    this.droppedBallsCount += 1;
     const unitCfg = PLAYER_UNITS[unitId] || PLAYER_UNITS.sword;
     const jitter = (this.rng() - 0.5) * 14;
     const vx = (this.rng() - 0.5) * 28;
@@ -229,9 +233,9 @@ class PegBoardPhysics {
       accent: unitCfg.accent,
       label: unitCfg.shortName,
       x: LOGICAL_WIDTH / 2 + jitter,
-      y: BOARD_TOP + 12,
+      y: BOARD_TOP + 34,
       vx,
-      vy: 30,
+      vy: 34,
       radius: BALL_RADIUS,
       atkMul: 1.0,
       hpMul: 1.0,

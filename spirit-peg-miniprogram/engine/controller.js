@@ -388,11 +388,14 @@ class GameController {
   }
 
   render(ctx, canvasWidth, canvasHeight) {
+    const roundBalls = this.stageData.balls.concat(this.extraBallsNextRound);
     this.renderer.render(ctx, canvasWidth, canvasHeight, {
       physics: this.physics,
       battle: this.battle,
       phase: this.phase,
-      selectedHandSlotIndex: this.selectedHandSlotIndex
+      selectedHandSlotIndex: this.selectedHandSlotIndex,
+      timeLeft: Math.max(0, Math.ceil(MAX_BATTLE_TIME - this.battle.battleTime)),
+      roundBallTotal: roundBalls.length
     });
   }
 

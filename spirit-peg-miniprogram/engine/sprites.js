@@ -1,7 +1,5 @@
 /**
- * 跨平台角色精灵图资源管理器
- * - 微信小程序端：通过 canvas.createImage() 加载 /assets/sprites/<id>.png
- * - 网页/H5 端：优先读取内联 DataURL（__EMBEDDED_SPRITES__），或通过 new Image() 加载
+ * 跨平台角色精灵图与场景 UI 资产管理器
  */
 
 const SPRITE_IDS = [
@@ -17,12 +15,17 @@ const SPRITE_IDS = [
   'boss_abyss'
 ];
 
+const UI_ASSETS = {
+  arena_bg: 'arena_bg.jpg',
+  board_header: 'board_header.png'
+};
+
 const cache = {};
 let initialized = false;
 
-function registerSource(id, src, createImageFn) {
+function registerSource(key, src, createImageFn) {
   if (!src) return;
-  if (cache[id] && cache[id].src === src) return;
+  if (cache[key] && cache[key].src === src) return;
 
   const img = createImageFn();
   if (!img) return;
@@ -34,47 +37,62 @@ function registerSource(id, src, createImageFn) {
     entry.ready = false;
   };
   img.src = src;
-  cache[id] = entry;
+  cache[key] = entry;
 }
 
-/**
- * 微信小程序 Canvas 2D 环境预加载本地精灵图
- */
-function preloadForCanvas(canvas, basePath = '/assets/sprites') {
+function preloadForCanvas(canvas, spriteBase = '/assets/sprites', uiBase = '/assets/ui') {
   if (!canvas || typeof canvas.createImage !== 'function') return;
   initialized = true;
   SPRITE_IDS.forEach((id) => {
-    registerSource(id, `${basePath}/${id}.png`, () => canvas.createImage());
+    registerSource(id, `${spriteBase}/${id}.png`, () => canvas.createImage());
+  });
+  Object.keys(UI_ASSETS).forEach((key) => {
+    registerSource(`ui:${key}`, `${uiBase}/${UI_ASSETS[key]}`, () => canvas.createImage());
   });
 }
 
-/**
- * 浏览器环境加载内联或远程精灵图
- */
-function preloadForBrowser(embeddedMap) {
+function preloadForBrowser(embeddedSprites, embeddedUi) {
   if (typeof Image === 'undefined') return;
   initialized = true;
-  const map = embeddedMap || (typeof window !== 'undefined' && window.__EMBEDDED_SPRITES__) || null;
+  const sMap = embeddedSprites || (typeof window !== 'undefined' && window.__EMBEDDED_SPRITES__) || null;
+  const uMap = embeddedUi || (typeof window !== 'undefined' && window.__EMBEDDED_UI__) || null;
   SPRITE_IDS.forEach((id) => {
-    const src = map && map[id] ? map[id] : null;
-    if (src) {
-      registerSource(id, src, () => new Image());
+    if (sMap && sMap[id]) {
+      registerSource(id, sMap[id], () => new Image());
+    }
+  });
+  Object.keys(UI_ASSETS).forEach((key) => {
+    if (uMap && uMap[key]) {
+      registerSource(`ui:${key}`, uMap[key], () => new Image());
     }
   });
 }
 
-function getSprite(id) {
-  if (!initialized && typeof window !== 'undefined' && window.__EMBEDDED_SPRITES__) {
-    preloadForBrowser(window.__EMBEDDED_SPRITES__);
+function _ensureBrowserInit() {
+  if (!initialized && typeof window !== 'undefined' && (window.__EMBEDDED_SPRITES__ || window.__EMBEDDED_UI__)) {
+    preloadForBrowser(window.__EMBEDDED_SPRITES__, window.__EMBEDDED_UI__);
   }
+}
+
+function getSprite(id) {
+  _ensureBrowserInit();
   const entry = cache[id];
+  if (entry && entry.ready) return entry.img;
+  return null;
+}
+
+function getUiAsset(key) {
+  _ensureBrowserInit();
+  const entry = cache[`ui:${key}`];
   if (entry && entry.ready) return entry.img;
   return null;
 }
 
 module.exports = {
   SPRITE_IDS,
+  UI_ASSETS,
   preloadForCanvas,
   preloadForBrowser,
-  getSprite
+  getSprite,
+  getUiAsset
 };

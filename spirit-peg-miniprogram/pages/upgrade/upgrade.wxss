@@ -294,17 +294,18 @@
 }
 
 .cap-avatar {
-  width: 84rpx;
-  height: 84rpx;
-  border-radius: 20rpx;
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 18rpx;
   border: 3rpx solid;
-  background: rgba(8, 18, 28, 0.78);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 38rpx;
-  font-weight: 800;
+  background: #140b08;
+  overflow: hidden;
   flex-shrink: 0;
+}
+
+.cap-avatar-img {
+  width: 100%;
+  height: 100%;
 }
 
 .cap-info {
