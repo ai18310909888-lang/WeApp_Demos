@@ -345,10 +345,12 @@ class GameController {
       this.accumulator -= FIXED_DT;
     }
 
-    this.uiSyncTimer += realDt;
-    if (this.uiSyncTimer >= 0.12) {
-      this.uiSyncTimer = 0;
-      this._emitUI();
+    if (this.phase === 'DROPPING' || this.phase === 'FIGHTING') {
+      this.uiSyncTimer += realDt;
+      if (this.uiSyncTimer >= 0.12) {
+        this.uiSyncTimer = 0;
+        this._emitUI();
+      }
     }
   }
 

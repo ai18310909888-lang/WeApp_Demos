@@ -31,6 +31,8 @@ class AutoBattleEngine {
     this.dyingUnits = [];
     this.projectiles = [];
     this.slashArcs = [];
+    this.afterimages = [];
+    this.hitSparks = [];
     this.effects = [];
     this.dustPuffs = [];
     this.damageTexts = [];
@@ -450,7 +452,7 @@ class AutoBattleEngine {
     }
 
     if (tier >= 3) {
-      this._spawnDamageText(72, GROUND_TOP + 28, `★ ${base.name} 金冠降世！`, '#fbd38d', true);
+      this._spawnDamageText(150, GROUND_TOP + 28, `★ ${base.name} 金冠降世！`, '#fbd38d', true);
     }
 
     this._syncAllyPeakHp();
@@ -608,35 +610,92 @@ class AutoBattleEngine {
   _updateUnitPhysicsAndAnim(units, dt) {
     for (let i = 0; i < units.length; i++) {
       const u = units[i];
-      if (u.hitFlash > 0) u.hitFlash = Math.max(0, u.hitFlash - dt * 4.5);
+      if (u.hitFlash > 0) u.hitFlash = Math.max(0, u.hitFlash - dt * 4.2);
+      if (u.hitSquash > 0) u.hitSquash = Math.max(0, u.hitSquash - dt * 5.5);
       if (u.stunTimer > 0) u.stunTimer = Math.max(0, u.stunTimer - dt);
 
-      // 攻击三段式动画进度推进
+      // 重击微顿帧（Hit-Stop）：极短 40ms 停顿极大增强拳拳到肉的打击感
+      if (u.hitFreeze > 0) {
+        u.hitFreeze = Math.max(0, u.hitFreeze - dt);
+        continue;
+      }
+
+      // 攻击三段式动画（蓄力压低 → 0.36 命中爆发突刺+残影 → 弹性回位）
       if (u.attackAnim > 0) {
-        u.attackAnim += dt / (u.attackAnimDur || 0.42);
-        if (u.attackAnim < 0.38) {
-          u.lungeOffset = -(u.attackAnim / 0.38) * 5; // 蓄力微后拉
-        } else if (u.attackAnim < 0.65) {
-          const t = (u.attackAnim - 0.38) / 0.27;
-          u.lungeOffset = -5 + Math.sin(t * Math.PI) * 16; // 爆发突刺前劈！
-        } else {
-          u.lungeOffset *= Math.max(0, 1 - dt * 14);
+        const prevAnim = u.attackAnim;
+        const dur = u.attackAnimDur || 0.44;
+        u.attackAnim += dt / dur;
+        const isRanged = u.range >= 90;
+
+        // 越过 0.36 爆发帧：动作与伤害/特效 100% 同步触发！
+        if (prevAnim < 0.36 && u.attackAnim >= 0.36 && u.pendingAttack) {
+          const pa = u.pendingAttack;
+          u.pendingAttack = null;
+          if (pa.type === 'base') {
+            this.baseHp = Math.max(0, this.baseHp - pa.dmg);
+            this.screenShake = Math.max(this.screenShake, 0.16);
+            this._spawnSparks(ARENA_LEFT + 18, u.y - 16, '#fc8181', 7, -1);
+            this._spawnDamageText(ARENA_LEFT + 28, u.y - 18, `护阵 -${pa.dmg}`, '#fc8181', false);
+          } else {
+            this._executeAttackHit(u, pa.target, pa.enemies);
+          }
         }
+
+        if (isRanged) {
+          if (u.attackAnim < 0.36) {
+            const t = u.attackAnim / 0.36;
+            u.lungeOffset = -t * 5;
+            u.lungeY = t * 5; // 施法/拉弓微微浮起聚气
+          } else if (u.attackAnim < 0.65) {
+            const t = (u.attackAnim - 0.36) / 0.29;
+            u.lungeOffset = -5 - Math.sin(t * Math.PI) * 6; // 发射后坐力微退
+            u.lungeY = (1 - t) * 5;
+          } else {
+            u.lungeOffset *= Math.max(0, 1 - dt * 14);
+            u.lungeY = 0;
+          }
+        } else {
+          // 近战：大跨度蓄力后撤 → 疾风前冲突刺 + 运动残影 → 丝滑弹回
+          const dashDist = u.isBoss ? 34 : 28;
+          if (u.attackAnim < 0.34) {
+            const t = u.attackAnim / 0.34;
+            u.lungeOffset = -t * 9;
+            u.lungeY = 0;
+          } else if (u.attackAnim < 0.62) {
+            const t = (u.attackAnim - 0.34) / 0.28;
+            const burst = Math.sin(t * Math.PI);
+            u.lungeOffset = -9 + burst * (dashDist + 9);
+            u.lungeY = burst * (u.isBoss ? 12 : 9); // 扑击小腾空！
+            // 疾风突刺留下 2-3 道运动残影
+            if ((prevAnim < 0.39 && u.attackAnim >= 0.39) || (prevAnim < 0.48 && u.attackAnim >= 0.48)) {
+              const dir = u.side === 'ally' ? 1 : -1;
+              this._spawnAfterimage(u, u.x + dir * u.lungeOffset, u.y - u.lungeY, dir * 0.22);
+            }
+          } else {
+            const t = (u.attackAnim - 0.62) / 0.38;
+            u.lungeOffset *= Math.max(0, 1 - t * 0.45);
+            u.lungeY = 0;
+          }
+        }
+
         if (u.attackAnim >= 1) {
           u.attackAnim = 0;
           u.lungeOffset = 0;
+          u.lungeY = 0;
+          u.pendingAttack = null;
         }
       } else {
         u.lungeOffset *= Math.max(0, 1 - dt * 14);
+        u.lungeY = 0;
       }
 
       // 受击击退滑行 + 抛飞翻滚物理
       if (Math.abs(u.knockbackVx) > 2) {
         u.x += u.knockbackVx * dt;
         u.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, u.x));
-        u.knockbackVx *= Math.pow(0.06, dt);
-        if (Math.abs(u.knockbackVx) > 55 && this.rng() < dt * 14) {
-          this._spawnDust(u.x, u.y + 8, 1, 0.75);
+        u.knockbackVx *= Math.pow(0.05, dt);
+        if (Math.abs(u.knockbackVx) > 50 && this.rng() < dt * 15) {
+          this._spawnDust(u.x, u.y + 8, 1, 0.78);
         }
       } else {
         u.knockbackVx = 0;
@@ -644,32 +703,34 @@ class AutoBattleEngine {
 
       if (u.knockbackZ > 0 || u.knockbackVz > 0) {
         u.knockbackZ += u.knockbackVz * dt;
-        u.knockbackVz -= 520 * dt;
+        u.knockbackVz -= 560 * dt;
         u.tumbleAngle += u.tumbleSpin * dt;
         if (u.knockbackZ <= 0) {
           u.knockbackZ = 0;
           u.knockbackVz = 0;
           u.tumbleAngle = 0;
           u.tumbleSpin = 0;
-          this._spawnDust(u.x, u.y + 10, 2, 1.0);
+          u.hitSquash = 0.65; // 落地弹性压扁一下
+          this._spawnDust(u.x, u.y + 10, 2, 1.05);
         }
       } else {
         u.tumbleAngle *= Math.max(0, 1 - dt * 10);
       }
 
-      // Boss 二阶段狂暴检测（噬灵魔君血量 <= 50%）
+      // Boss 二阶段狂暴检测
       if (u.isBoss && u.hasEnragePhase && !u.enraged && u.hp <= u.maxHp * 0.52) {
         u.enraged = true;
         u.atk = Math.round(u.atk * 1.28);
         u.speed *= 1.18;
         u.attackInterval *= 0.85;
-        this.screenShake = 0.4;
+        this.screenShake = 0.42;
+        this._spawnSparks(u.x, u.y - 26, '#d6bcfa', 14, 0);
         this.effects.push({
           type: 'shockwave',
           x: u.x,
           y: u.y,
           radius: 14,
-          maxRadius: 150,
+          maxRadius: 160,
           color: '#b794f4',
           life: 0.55,
           maxLife: 0.55
@@ -683,14 +744,13 @@ class AutoBattleEngine {
     for (let i = 0; i < units.length; i++) {
       const u = units[i];
       if (u.hp <= 0) continue;
-      if (u.stunTimer > 0 || u.knockbackZ > 2) {
+      if (u.stunTimer > 0 || u.knockbackZ > 2 || u.hitFreeze > 0) {
         u.animState = 'hit';
         continue;
       }
 
       if (u.attackTimer > 0) u.attackTimer -= dt;
 
-      // 寻找最近敌人
       let target = null;
       let bestDist = Infinity;
       for (let j = 0; j < enemies.length; j++) {
@@ -705,18 +765,23 @@ class AutoBattleEngine {
 
       if (target) {
         const effectiveRange = u.range + target.radius * 0.85;
-        const holdRange = u.animState === 'attack' ? effectiveRange + 12 : effectiveRange;
+        const holdRange = u.animState === 'attack' ? effectiveRange + 14 : effectiveRange;
 
         if (bestDist <= holdRange) {
           u.animState = 'attack';
-          if (u.attackTimer <= 0) {
+          if (u.attackTimer <= 0 && u.attackAnim <= 0) {
             u.attackTimer = u.attackInterval;
             u.attackAnim = 0.01;
-            this._performAttack(u, target, enemies);
+            u.pendingAttack = { type: 'unit', target, enemies };
           }
         } else {
           u.animState = 'walk';
-          u.walkPhase += dt * (u.speed * 0.17);
+          const prevSin = Math.sin(u.walkPhase);
+          u.walkPhase += dt * (u.speed * 0.19);
+          // 奔跑落地瞬间冒出极淡的轻尘，消除机械滑冰感
+          if (prevSin < 0 && Math.sin(u.walkPhase) >= 0 && this.rng() < 0.45) {
+            this._spawnDust(u.x - forwardDir * 6, u.y + 10, 1, 0.52);
+          }
           const dx = target.x - u.x;
           const dy = target.y - u.y;
           const len = Math.hypot(dx, dy) || 1;
@@ -724,20 +789,16 @@ class AutoBattleEngine {
           u.y += (dy / len) * u.speed * 0.72 * dt;
         }
       } else if (u.side === 'enemy') {
-        // 无我方拦截时，敌军推进攻击山门护阵
         if (u.x <= ARENA_LEFT + 18) {
           u.animState = 'attack';
-          if (u.attackTimer <= 0) {
+          if (u.attackTimer <= 0 && u.attackAnim <= 0) {
             u.attackTimer = u.attackInterval;
             u.attackAnim = 0.01;
-            const baseDmg = Math.round(u.atk * 1.55);
-            this.baseHp = Math.max(0, this.baseHp - baseDmg);
-            this.screenShake = Math.max(this.screenShake, 0.15);
-            this._spawnDamageText(ARENA_LEFT + 28, u.y - 18, `护阵 -${baseDmg}`, '#fc8181', false);
+            u.pendingAttack = { type: 'base', dmg: Math.round(u.atk * 1.55) };
           }
         } else {
           u.animState = 'walk';
-          u.walkPhase += dt * (u.speed * 0.17);
+          u.walkPhase += dt * (u.speed * 0.19);
           u.x += forwardDir * u.speed * dt;
         }
       } else {
@@ -750,25 +811,44 @@ class AutoBattleEngine {
     }
   }
 
-  _performAttack(attacker, target, enemyList) {
+  _executeAttackHit(attacker, target, enemyList) {
+    // 若蓄力期间原目标阵亡，自动切换给最近存活目标，避免空挥
+    if (!target || target.hp <= 0) {
+      target = enemyList.find((e) => e.hp > 0);
+      if (!target) return;
+    }
+
     const isRanged = attacker.range >= 90;
-    const isCatapult = attacker.visualType === 'catapult';
-    const isCrit = this.rng() < (attacker.tier >= 3 ? 0.34 : 0.16);
+    const isThunder = attacker.id === 'thunder';
+    const isCrit = this.rng() < (attacker.tier >= 3 ? 0.34 : 0.18);
     const dmg = Math.round(attacker.atk * (isCrit ? 1.55 : 1.0));
     const dir = attacker.side === 'ally' ? 1 : -1;
 
     if (isRanged) {
       let projKind = 'arrow';
-      if (isCatapult) projKind = 'boulder';
+      if (isThunder) projKind = 'thunder_orb';
       else if (attacker.visualType === 'boss_prophet' || attacker.visualType === 'ice_knight') projKind = 'frost';
       else if (attacker.visualType === 'venom_mage' || attacker.visualType === 'boss_venom') projKind = 'venom';
+      else if (attacker.visualType === 'enemy_archer') projKind = 'fox_fire';
       else if (attacker.visualType === 'dark_mage' || attacker.visualType === 'flame_mage' || attacker.visualType === 'boss_abyss') projKind = 'orb';
 
-      const sx = attacker.x + dir * (16 * attacker.scale);
-      const sy = attacker.y - (isCatapult ? 24 : 18) * attacker.scale;
+      const sx = attacker.x + dir * (20 * attacker.scale);
+      const sy = attacker.y - 24 * attacker.scale;
       const dist = Math.hypot(target.x - sx, target.y - sy);
-      const speed = projKind === 'boulder' ? 235 : 330;
-      const flightTime = Math.max(0.18, Math.min(0.85, dist / speed));
+      const speed = projKind === 'thunder_orb' ? 255 : 350;
+      const flightTime = Math.max(0.16, Math.min(0.82, dist / speed));
+
+      // 发射口灵力闪光环
+      this.effects.push({
+        type: 'muzzle',
+        x: sx,
+        y: sy,
+        radius: 6,
+        maxRadius: 20,
+        color: projKind === 'thunder_orb' ? '#d6bcfa' : (projKind === 'frost' ? '#90cdf4' : (projKind === 'fox_fire' ? '#f6ad55' : '#81e6d9')),
+        life: 0.18,
+        maxLife: 0.18
+      });
 
       this.projectiles.push({
         kind: projKind,
@@ -778,40 +858,72 @@ class AutoBattleEngine {
         startX: sx,
         startY: sy,
         targetX: target.x,
-        targetY: target.y - 10,
+        targetY: target.y - 16,
         targetRef: target,
         t: 0,
         duration: flightTime,
-        arcHeight: projKind === 'boulder' ? 68 : (projKind === 'arrow' ? 26 : 16),
+        arcHeight: projKind === 'thunder_orb' ? 62 : (projKind === 'arrow' ? 24 : 18),
         dmg,
         isCrit,
         splashRadius: attacker.splashRadius,
         color: attacker.color,
-        spin: 0
+        spin: 0,
+        trail: []
       });
     } else {
-      // 近战挥砍刀光弧线演出！
+      // 按职业区分华丽近战特效：剑气月牙 / 妖狼三道血爪 / 傀儡与熊王裂地重锤
+      let slashType = 'sword';
+      let slashColor = isCrit ? '#fef08a' : '#81e6d9';
+      if (attacker.id === 'wolf' || attacker.id === 'boss_wolf_chief') {
+        slashType = 'claw';
+        slashColor = '#fc8181';
+      } else if (attacker.id === 'golem' || attacker.id === 'boss_bear' || attacker.id === 'boss_rock_lord' || attacker.id === 'rock') {
+        slashType = 'heavy';
+        slashColor = attacker.side === 'ally' ? '#f6ad55' : '#fc8181';
+      } else if (attacker.id === 'captain' || attacker.id === 'elixir') {
+        slashType = 'sword';
+        slashColor = '#fef08a';
+      }
+
+      const hitX = target.x - dir * 8;
+      const hitY = target.y - 20 * Math.min(1.3, target.scale);
       this.slashArcs.push({
-        x: attacker.x + dir * (18 * attacker.scale),
-        y: attacker.y - 16 * attacker.scale,
-        radius: (22 + (attacker.splashRadius > 0 ? 10 : 0)) * Math.min(1.4, attacker.scale),
+        slashType,
+        x: hitX,
+        y: hitY,
+        radius: (26 + (attacker.splashRadius > 0 ? 10 : 0)) * Math.min(1.45, attacker.scale),
         dir,
-        color: isCrit ? '#fef08a' : (attacker.side === 'ally' ? '#e6fffa' : '#fed7d7'),
-        life: 0.22,
-        maxLife: 0.22
+        color: slashColor,
+        life: 0.26,
+        maxLife: 0.26
       });
 
-      const kbVx = dir * (isCrit || attacker.isBoss || attacker.scale >= 1.2 ? 95 : 46);
-      const kbVz = isCrit || attacker.isBoss ? 105 : 35;
+      if (slashType === 'heavy') {
+        this.effects.push({
+          type: 'shockwave',
+          x: target.x,
+          y: target.y + 8,
+          radius: 8,
+          maxRadius: Math.max(38, attacker.splashRadius || 44),
+          color: slashColor,
+          life: 0.28,
+          maxLife: 0.28
+        });
+        this._spawnDust(target.x, target.y + 10, 3, 1.15);
+        if (isCrit || attacker.isBoss) this.screenShake = Math.max(this.screenShake, 0.14);
+      }
+
+      const kbVx = dir * (isCrit || attacker.isBoss || slashType === 'heavy' ? 105 : 54);
+      const kbVz = isCrit || attacker.isBoss ? 115 : (slashType === 'heavy' ? 60 : 28);
 
       if (attacker.splashRadius > 0) {
         enemyList.forEach((e) => {
           if (e.hp > 0 && Math.hypot(e.x - target.x, e.y - target.y) <= attacker.splashRadius) {
-            this._dealDamage(e, dmg, isCrit ? '#fef08a' : '#ffffff', isCrit, kbVx, kbVz);
+            this._dealDamage(e, dmg, slashColor, isCrit, kbVx, kbVz);
           }
         });
       } else {
-        this._dealDamage(target, dmg, isCrit ? '#fef08a' : '#ffffff', isCrit, kbVx, kbVz);
+        this._dealDamage(target, dmg, slashColor, isCrit, kbVx, kbVz);
       }
 
       if (attacker.side === 'ally') {
@@ -824,19 +936,32 @@ class AutoBattleEngine {
     if (!target || target.hp <= 0) return;
     target.hp -= dmg;
     target.hitFlash = 1.0;
+    target.hitSquash = isCrit ? 1.0 : 0.72;
+    if (isCrit || Math.abs(kbVx) >= 85) {
+      target.hitFreeze = 0.04; // 40ms 打击顿帧！
+    }
 
-    // 非 Boss 吃重击时明显后退甚至小腾空；Boss 霸体抗击退
+    // 扇形爆出高速命中火花
+    const sparkDir = kbVx >= 0 ? 1 : -1;
+    this._spawnSparks(
+      target.x,
+      target.y - 22 * Math.min(1.4, target.scale),
+      isCrit ? '#fef08a' : (color || '#ffffff'),
+      isCrit ? 9 : 5,
+      sparkDir
+    );
+
     const kbResist = target.isBoss ? 0.22 : (target.scale >= 1.2 ? 0.55 : 1.0);
     if (kbVx) target.knockbackVx += kbVx * kbResist;
-    if (kbVz && kbVz * kbResist > 30) {
+    if (kbVz && kbVz * kbResist > 25) {
       target.knockbackVz = Math.max(target.knockbackVz, kbVz * kbResist);
       if (isCrit && !target.isBoss) {
-        target.tumbleSpin = (kbVx >= 0 ? 1 : -1) * 7.5;
+        target.tumbleSpin = (kbVx >= 0 ? 1 : -1) * 8.2;
       }
     }
 
     if (isCrit) {
-      this._spawnDust(target.x, target.y + 8, 2, 1.0);
+      this._spawnDust(target.x, target.y + 8, 2, 1.05);
     }
 
     if (target.side === 'enemy') {
@@ -848,7 +973,7 @@ class AutoBattleEngine {
       : (isCrit ? '#feb2b2' : '#fed7d7');
     this._spawnDamageText(
       target.x + (this.rng() - 0.5) * 14,
-      target.y - 28 * target.scale,
+      target.y - 34 * Math.min(1.5, target.scale),
       `${dmg}`,
       txtColor,
       isCrit
@@ -859,12 +984,16 @@ class AutoBattleEngine {
     for (let i = this.projectiles.length - 1; i >= 0; i--) {
       const p = this.projectiles[i];
       p.t += dt / p.duration;
-      p.spin += dt * 10;
+      p.spin += dt * 12;
 
-      // 稍微追踪移动中的目标
-      if (p.targetRef && p.targetRef.hp > 0 && p.kind !== 'boulder') {
+      if (p.trail) {
+        p.trail.push({ x: p.x, y: p.y });
+        if (p.trail.length > 6) p.trail.shift();
+      }
+
+      if (p.targetRef && p.targetRef.hp > 0 && p.kind !== 'thunder_orb') {
         p.targetX = p.targetRef.x;
-        p.targetY = p.targetRef.y - 10;
+        p.targetY = p.targetRef.y - 16;
       }
 
       const progress = Math.min(1, p.t);
@@ -881,27 +1010,38 @@ class AutoBattleEngine {
         if (p.splashRadius > 0) {
           list.forEach((e) => {
             if (e.hp > 0 && Math.hypot(e.x - p.targetX, e.y - p.targetY) <= p.splashRadius) {
-              this._dealDamage(e, p.dmg, p.color, p.isCrit, dir * 80, p.kind === 'boulder' ? 115 : 45);
+              this._dealDamage(e, p.dmg, p.color, p.isCrit, dir * 82, p.kind === 'thunder_orb' ? 115 : 48);
             }
           });
+          // 紫霄雷球砸地：天降九霄落雷柱！
+          if (p.kind === 'thunder_orb') {
+            this.effects.push({
+              type: 'lightning',
+              x: p.targetX,
+              y: p.targetY + 14,
+              color: '#d6bcfa',
+              life: 0.34,
+              maxLife: 0.34
+            });
+            this.screenShake = Math.max(this.screenShake, 0.14);
+          }
           this.effects.push({
             type: 'shockwave',
             x: p.targetX,
-            y: p.targetY + 8,
+            y: p.targetY + 12,
             radius: 10,
             maxRadius: p.splashRadius,
-            color: p.kind === 'boulder' ? '#b794f4' : p.color,
+            color: p.kind === 'thunder_orb' ? '#b794f4' : (p.kind === 'frost' ? '#90cdf4' : p.color),
             life: 0.34,
             maxLife: 0.34
           });
-          this._spawnDust(p.targetX, p.targetY + 10, 4, 1.25);
-          if (p.kind === 'boulder') this.screenShake = Math.max(this.screenShake, 0.14);
+          this._spawnSparks(p.targetX, p.targetY + 4, p.kind === 'thunder_orb' ? '#e9d8fd' : p.color, 10, 0);
+          this._spawnDust(p.targetX, p.targetY + 12, 4, 1.2);
         } else if (p.targetRef && p.targetRef.hp > 0) {
-          this._dealDamage(p.targetRef, p.dmg, p.color, p.isCrit, dir * 32, 0);
+          this._dealDamage(p.targetRef, p.dmg, p.color, p.isCrit, dir * 36, 0);
         } else {
-          // 目标提前死掉则打最近存活敌人
-          const fallback = list.find((e) => e.hp > 0 && Math.hypot(e.x - p.targetX, e.y - p.targetY) <= 45);
-          if (fallback) this._dealDamage(fallback, p.dmg, p.color, p.isCrit, dir * 32, 0);
+          const fallback = list.find((e) => e.hp > 0 && Math.hypot(e.x - p.targetX, e.y - p.targetY) <= 48);
+          if (fallback) this._dealDamage(fallback, p.dmg, p.color, p.isCrit, dir * 36, 0);
         }
         this.projectiles.splice(i, 1);
       }
@@ -1012,16 +1152,52 @@ class AutoBattleEngine {
 
   _pushDyingUnit(unit, flyDir) {
     this._spawnDust(unit.x, unit.y + 8, unit.isBoss ? 6 : 3, unit.isBoss ? 1.6 : 1.15);
+    this._spawnSparks(unit.x, unit.y - 18, unit.side === 'ally' ? '#81e6d9' : '#feb2b2', unit.isBoss ? 16 : 8, flyDir);
     this.dyingUnits.push({
       ...unit,
-      vx: flyDir * (unit.isBoss ? 65 : 135),
-      vz: unit.isBoss ? 90 : 155,
+      vx: flyDir * (unit.isBoss ? 72 : 148),
+      vz: unit.isBoss ? 95 : 165,
       z: 2,
       tumbleAngle: 0,
-      tumbleSpin: flyDir * (unit.isBoss ? 4.2 : 9.5),
+      tumbleSpin: flyDir * (unit.isBoss ? 4.5 : 10.0),
       life: 0.65,
       maxLife: 0.65
     });
+  }
+
+  _spawnAfterimage(unit, x, y, tilt) {
+    if (this.afterimages.length > 26) this.afterimages.shift();
+    this.afterimages.push({
+      id: unit.id,
+      side: unit.side,
+      isBoss: unit.isBoss,
+      scale: unit.scale || 1.0,
+      x,
+      y,
+      tilt,
+      life: 0.19,
+      maxLife: 0.19
+    });
+  }
+
+  _spawnSparks(x, y, color, count = 6, dirBias = 0) {
+    for (let i = 0; i < count; i++) {
+      if (this.hitSparks.length > 72) this.hitSparks.shift();
+      const baseAngle = dirBias === 0
+        ? this.rng() * Math.PI * 2
+        : (dirBias > 0 ? 0 : Math.PI) + (this.rng() - 0.5) * 1.9;
+      const spd = 85 + this.rng() * 145;
+      this.hitSparks.push({
+        x,
+        y,
+        vx: Math.cos(baseAngle) * spd,
+        vy: Math.sin(baseAngle) * spd - 35,
+        color,
+        len: 4 + this.rng() * 5,
+        life: 0.22 + this.rng() * 0.2,
+        maxLife: 0.42
+      });
+    }
   }
 
   _spawnDust(x, y, count = 2, sizeMul = 1.0) {
@@ -1068,6 +1244,21 @@ class AutoBattleEngine {
       if (d.life <= 0) this.dyingUnits.splice(i, 1);
     }
 
+    for (let i = this.afterimages.length - 1; i >= 0; i--) {
+      this.afterimages[i].life -= dt;
+      if (this.afterimages[i].life <= 0) this.afterimages.splice(i, 1);
+    }
+
+    for (let i = this.hitSparks.length - 1; i >= 0; i--) {
+      const sp = this.hitSparks[i];
+      sp.x += sp.vx * dt;
+      sp.y += sp.vy * dt;
+      sp.vx *= Math.pow(0.25, dt);
+      sp.vy += 280 * dt;
+      sp.life -= dt;
+      if (sp.life <= 0) this.hitSparks.splice(i, 1);
+    }
+
     for (let i = this.slashArcs.length - 1; i >= 0; i--) {
       this.slashArcs[i].life -= dt;
       if (this.slashArcs[i].life <= 0) this.slashArcs.splice(i, 1);
@@ -1076,7 +1267,7 @@ class AutoBattleEngine {
     for (let i = this.effects.length - 1; i >= 0; i--) {
       const ef = this.effects[i];
       ef.life -= dt;
-      if (ef.type === 'shockwave') {
+      if (ef.type === 'shockwave' || ef.type === 'muzzle') {
         const progress = 1 - ef.life / ef.maxLife;
         ef.radius = ef.maxRadius * progress;
       }

@@ -285,10 +285,13 @@ class GameRenderer {
     // 落地圆烟尘（底层偏柔）
     this._drawDustPuffs(ctx, battle.dustPuffs);
 
-    // 冲击波与落雷特效（地面层）
+    // 地面冲击波与施法光圈
     this._drawArenaEffects(ctx, battle.effects);
 
-    // 全部单位 + 阵亡翻滚残影按 Y 轴景深排序（保证前后遮挡丝滑有层次感！）
+    // 疾风突刺运动残影（在角色本体下方一层）
+    this._drawAfterimages(ctx, battle.afterimages || []);
+
+    // 全部单位 + 阵亡翻滚残影按 Y 轴景深排序
     const renderList = battle.allyUnits
       .concat(battle.enemyUnits)
       .concat(battle.dyingUnits.map((d) => ({ ...d, _dying: true })))
@@ -298,16 +301,19 @@ class GameRenderer {
       this._drawCharacter(ctx, renderList[i]);
     }
 
-    // 近战挥砍弧形刀光
+    // 近战挥砍弧形剑气 / 妖爪撕裂 / 重锤气浪
     this._drawSlashArcs(ctx, battle.slashArcs);
 
-    // 抛物线弹道（羽箭、雷火巨石、冰锥、毒雾、魔焰）
+    // 抛物线发光弹道与拖尾
     this._drawProjectiles(ctx, battle.projectiles);
+
+    // 命中高速火花飞溅粒子
+    this._drawHitSparks(ctx, battle.hitSparks || []);
 
     // 粗描边大号伤害数字
     this._drawDamageTexts(ctx, battle.damageTexts);
 
-    // 顶部演武场战况 HUD（我方血条 + 倒计时 + Boss 大红血条 + 敌方血条）
+    // 顶部演武场战况 HUD
     this._drawArenaHUD(ctx, battle, phase, timeLeft);
   }
 
@@ -422,73 +428,114 @@ class GameRenderer {
     const spriteImg = spriteStore.getSprite(spriteId);
 
     if (spriteImg) {
-      // 大尺寸高清 2.5D 建模：在宽敞石板演武场上纤毫毕现，体型随兵种/精英/Boss 明显分层
       const baseSize = u.isBoss ? 62 : 58;
       const drawSize = Math.round(baseSize * Math.min(1.9, scale));
       const footY = u.y + 10;
-      const shScale = Math.max(0.42, 1 - zHeight / 130);
+      const totalZ = zHeight + (u.lungeY || 0);
+      const shScale = Math.max(0.4, 1 - totalZ / 130);
 
       ctx.save();
       ctx.globalAlpha = alpha;
 
-      // 1. 落地柔和椭圆阴影
+      // 1. 落地柔和椭圆阴影（随扑击小腾空与击飞高度实时缩放）
       ctx.beginPath();
-      ctx.ellipse(u.x + lungeX * 0.4, footY, drawSize * 0.30 * shScale, drawSize * 0.10 * shScale, 0, 0, Math.PI * 2);
+      ctx.ellipse(u.x + lungeX * 0.65, footY, drawSize * 0.30 * shScale, drawSize * 0.10 * shScale, 0, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(15, 12, 10, ${0.42 * shScale})`;
       ctx.fill();
 
-      // 2. 护法长老青光环 / 金冠巨擘金环 / Boss 专属旋转光阵
+      // 2. 护法长老青光环 / 金冠巨擘金环 / Boss 专属旋转光阵（动态转动虚线环！）
       if (!isDying && (u.isCaptain || u.tier >= 3 || u.isBoss)) {
         ctx.save();
-        ctx.strokeStyle = u.isBoss
+        const ringColor = u.isBoss
           ? (u.enraged ? '#d6bcfa' : '#fc8181')
           : (u.isCaptain ? '#5eead4' : '#f6ad55');
-        ctx.lineWidth = u.isBoss ? 2.8 : 2.3;
+        ctx.strokeStyle = ringColor;
+        ctx.lineWidth = u.isBoss ? 2.6 : 2.1;
         ctx.beginPath();
-        ctx.ellipse(u.x + lungeX * 0.4, footY, drawSize * 0.38, drawSize * 0.13, 0, 0, Math.PI * 2);
+        ctx.ellipse(u.x + lungeX * 0.55, footY, drawSize * 0.38, drawSize * 0.13, 0, 0, Math.PI * 2);
         ctx.stroke();
+        if (u.isBoss || u.isCaptain) {
+          ctx.setLineDash([6, 5]);
+          ctx.lineDashOffset = -this.time * 28;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.ellipse(u.x + lungeX * 0.55, footY, drawSize * 0.45, drawSize * 0.16, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
         if (u.isBoss) {
-          ctx.fillStyle = u.enraged ? 'rgba(183, 148, 244, 0.18)' : 'rgba(229, 62, 62, 0.15)';
+          ctx.fillStyle = u.enraged ? 'rgba(183, 148, 244, 0.18)' : 'rgba(229, 62, 62, 0.14)';
           ctx.fill();
         }
         ctx.restore();
       }
 
-      // 3. 2.5D 高清角色三段式弹性打斗形变（蓄力后压 → 猛冲前倾拉伸 → 落地回弹 + 击飞翻滚）
+      // 3. 2.5D 高清角色丝滑弹性形变（跳步跑动 + 三段式蓄力/突刺 + 受击弹性挤压）
       let atkTilt = 0;
+      const walkBounce = isWalking ? Math.abs(Math.sin(u.walkPhase)) : 0;
       let stretchY = isWalking
-        ? 1 + Math.sin(u.walkPhase * 2) * 0.045
-        : 1 + Math.sin(this.time * 3.8 + u.uid) * 0.025;
+        ? 0.94 + walkBounce * 0.13
+        : 1 + Math.sin(this.time * 3.8 + u.uid) * 0.032;
+
       if (u.attackAnim > 0) {
-        if (u.attackAnim < 0.36) {
-          const t = u.attackAnim / 0.36;
-          atkTilt = -0.16 * facing * t; // 蓄力后仰
-          stretchY = 1 - 0.08 * t;       // 蓄力压低压缩
-        } else if (u.attackAnim < 0.65) {
-          const t = (u.attackAnim - 0.36) / 0.29;
+        if (u.attackAnim < 0.34) {
+          const t = u.attackAnim / 0.34;
+          atkTilt = -0.22 * facing * t; // 明显蓄力后仰
+          stretchY = 1 - 0.14 * t;       // 明显压低蓄势
+        } else if (u.attackAnim < 0.64) {
+          const t = (u.attackAnim - 0.34) / 0.30;
           const burst = Math.sin(t * Math.PI);
-          atkTilt = 0.26 * facing * burst; // 爆发猛劈前倾！
-          stretchY = 1 + 0.10 * burst;     // 爆发拉伸
+          atkTilt = (u.range >= 90 ? -0.14 : 0.32) * facing * burst; // 近战前冲狠劈 / 远程后坐力
+          stretchY = 1 + 0.15 * burst;
         }
       }
-      const squashX = 1 / stretchY;
-      const runTilt = isWalking ? (0.06 * facing + Math.sin(u.walkPhase) * 0.055) : 0;
 
-      ctx.translate(u.x + lungeX, footY - zHeight - bob);
+      // 受击弹性压扁 + 后仰震颤
+      let hitTilt = 0;
+      if (u.hitSquash > 0.02 && !isDying) {
+        const sq = u.hitSquash;
+        stretchY *= (1 - 0.22 * sq);
+        hitTilt = -0.20 * facing * sq;
+      }
+
+      const squashX = 1 / Math.max(0.76, stretchY);
+      const runTilt = isWalking ? (0.09 * facing + Math.sin(u.walkPhase) * 0.075) : 0;
+      const runHop = isWalking ? walkBounce * 6.5 : bob;
+
+      ctx.translate(u.x + lungeX, footY - totalZ - runHop);
       if (u.tumbleAngle) {
         ctx.rotate(u.tumbleAngle);
       } else {
-        ctx.rotate(runTilt + atkTilt);
+        ctx.rotate(runTilt + atkTilt + hitTilt);
       }
       ctx.scale(squashX, stretchY);
 
       ctx.drawImage(spriteImg, -drawSize / 2, -drawSize + 4, drawSize, drawSize);
 
+      // 蓄力起手聚气光珠（让玩家一眼看出角色正在蓄力出招！）
+      if (u.attackAnim > 0.04 && u.attackAnim < 0.35 && !isDying) {
+        const charge = u.attackAnim / 0.35;
+        const glowR = (3.5 + charge * 6.5) * (u.isBoss ? 1.35 : 1);
+        const gx = facing * drawSize * 0.26;
+        const gy = -drawSize * 0.54;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const cg = ctx.createRadialGradient(gx, gy, 1, gx, gy, glowR * 1.8);
+        cg.addColorStop(0, '#ffffff');
+        cg.addColorStop(0.45, u.side === 'ally' ? '#81e6d9' : '#fc8181');
+        cg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = cg;
+        ctx.beginPath();
+        ctx.arc(gx, gy, glowR * 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
       // 受击轮廓高光（只提亮角色本体不透明像素，绝对不出现白方块！）
       if (u.hitFlash > 0.22 && !isDying) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = Math.min(0.65, u.hitFlash * 0.72);
+        ctx.globalAlpha = Math.min(0.68, u.hitFlash * 0.76);
         ctx.drawImage(spriteImg, -drawSize / 2, -drawSize + 4, drawSize, drawSize);
         ctx.restore();
       }
@@ -985,27 +1032,124 @@ class GameRenderer {
     ctx.fill();
   }
 
+  _drawAfterimages(ctx, list) {
+    for (let i = 0; i < list.length; i++) {
+      const g = list[i];
+      const img = spriteStore.getSprite(resolveSpriteId(g));
+      if (!img) continue;
+      const alpha = Math.max(0, (g.life / g.maxLife) * 0.42);
+      const baseSize = g.isBoss ? 62 : 58;
+      const drawSize = Math.round(baseSize * Math.min(1.9, g.scale));
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(g.x, g.y + 10);
+      ctx.rotate(g.tilt || 0);
+      ctx.drawImage(img, -drawSize / 2, -drawSize + 4, drawSize, drawSize);
+      ctx.restore();
+    }
+  }
+
+  _drawHitSparks(ctx, sparks) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (let i = 0; i < sparks.length; i++) {
+      const sp = sparks[i];
+      const alpha = Math.max(0, sp.life / sp.maxLife);
+      const spd = Math.hypot(sp.vx, sp.vy) || 1;
+      const tx = sp.x - (sp.vx / spd) * sp.len;
+      const ty = sp.y - (sp.vy / spd) * sp.len;
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = '#18100c';
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(sp.x, sp.y);
+      ctx.stroke();
+
+      ctx.strokeStyle = sp.color || '#fef08a';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(sp.x, sp.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   _drawSlashArcs(ctx, arcs) {
     for (let i = 0; i < arcs.length; i++) {
       const a = arcs[i];
+      const progress = 1 - a.life / a.maxLife;
       const alpha = Math.max(0, a.life / a.maxLife);
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.translate(a.x, a.y);
       ctx.scale(a.dir, 1);
 
-      ctx.beginPath();
-      ctx.arc(0, 0, a.radius, -Math.PI * 0.48, Math.PI * 0.42);
-      ctx.strokeStyle = '#17110e';
-      ctx.lineWidth = 7;
-      ctx.lineCap = 'round';
-      ctx.stroke();
+      if (a.slashType === 'claw') {
+        // 妖狼三道猩红平行爪痕撕裂
+        ctx.rotate(-0.45);
+        for (let k = -1; k <= 1; k++) {
+          const ox = k * 7;
+          const len = a.radius * (0.9 + progress * 0.35);
+          ctx.strokeStyle = '#1a0808';
+          ctx.lineWidth = 5.2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(ox - len * 0.5, -len * 0.45);
+          ctx.quadraticCurveTo(ox + 5, 0, ox + len * 0.45, len * 0.5);
+          ctx.stroke();
 
-      ctx.beginPath();
-      ctx.arc(0, 0, a.radius, -Math.PI * 0.46, Math.PI * 0.4);
-      ctx.strokeStyle = a.color;
-      ctx.lineWidth = 3.6;
-      ctx.stroke();
+          ctx.strokeStyle = a.color;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(ox - len * 0.5, -len * 0.45);
+          ctx.quadraticCurveTo(ox + 5, 0, ox + len * 0.45, len * 0.5);
+          ctx.stroke();
+        }
+      } else if (a.slashType === 'heavy') {
+        // 重锤/玄甲傀儡：霸气厚重双层气浪猛砸弧
+        const r = a.radius * (0.85 + progress * 0.35);
+        ctx.beginPath();
+        ctx.arc(-4, 0, r, -Math.PI * 0.55, Math.PI * 0.48);
+        ctx.strokeStyle = '#1c0e08';
+        ctx.lineWidth = 11;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(-4, 0, r, -Math.PI * 0.52, Math.PI * 0.45);
+        ctx.strokeStyle = a.color;
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(-4, 0, r - 3, -Math.PI * 0.36, Math.PI * 0.3);
+        ctx.strokeStyle = '#fffbeb';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+      } else {
+        // 青云剑修/护法：凌厉双层交叉月牙剑气
+        const r = a.radius * (0.88 + progress * 0.28);
+        ctx.beginPath();
+        ctx.arc(-4, 0, r, -Math.PI * 0.52, Math.PI * 0.46);
+        ctx.strokeStyle = '#0d191a';
+        ctx.lineWidth = 8.5;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(-4, 0, r, -Math.PI * 0.50, Math.PI * 0.44);
+        ctx.strokeStyle = a.color;
+        ctx.lineWidth = 4.6;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(-4, 0, r + 3, -Math.PI * 0.34, Math.PI * 0.28);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+      }
       ctx.restore();
     }
   }
@@ -1013,40 +1157,81 @@ class GameRenderer {
   _drawProjectiles(ctx, projectiles) {
     for (let i = 0; i < projectiles.length; i++) {
       const p = projectiles[i];
+
+      // 发光动态拖尾光带
+      if (p.trail && p.trail.length > 1) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        for (let t = 1; t < p.trail.length; t++) {
+          const ratio = t / p.trail.length;
+          ctx.globalAlpha = ratio * 0.55;
+          ctx.strokeStyle = p.kind === 'thunder_orb' ? '#d6bcfa' : (p.kind === 'frost' ? '#90cdf4' : (p.kind === 'fox_fire' ? '#f6ad55' : '#fef08a'));
+          ctx.lineWidth = (p.kind === 'thunder_orb' ? 7 : 3.5) * ratio;
+          ctx.beginPath();
+          ctx.moveTo(p.trail[t - 1].x, p.trail[t - 1].y);
+          ctx.lineTo(p.trail[t].x, p.trail[t].y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
       ctx.save();
       ctx.translate(p.x, p.y);
       if (p.kind === 'arrow') {
         ctx.rotate(p.angle || 0);
         ctx.strokeStyle = '#17110e';
-        ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(10, 0); ctx.stroke();
+        ctx.lineWidth = 4.5;
+        ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(10, 0); ctx.stroke();
         ctx.strokeStyle = '#fef08a';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(10, 0); ctx.stroke();
-        // 箭头
-        ctx.fillStyle = '#e2e8f0';
-        ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(6, -3.5); ctx.lineTo(6, 3.5); ctx.closePath(); ctx.fill();
-      } else if (p.kind === 'boulder') {
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(10, 0); ctx.stroke();
+        // 发光灵羽箭尾与锋利箭头
+        ctx.fillStyle = '#81e6d9';
+        ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-16, -4); ctx.lineTo(-8, 0); ctx.lineTo(-16, 4); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.moveTo(13, 0); ctx.lineTo(6, -4); ctx.lineTo(6, 4); ctx.closePath(); ctx.fill();
+      } else if (p.kind === 'thunder_orb') {
         ctx.rotate(p.spin || 0);
+        // 紫霄雷球 + 外圈跳动电弧
         ctx.beginPath();
-        ctx.arc(0, 0, 8.5, 0, Math.PI * 2);
+        ctx.arc(0, 0, 10, 0, Math.PI * 2);
         ctx.fillStyle = '#9f7aea';
         ctx.fill();
-        ctx.strokeStyle = '#17110e';
+        ctx.strokeStyle = '#1d0d36';
         ctx.lineWidth = 2.4;
         ctx.stroke();
         ctx.beginPath();
-        ctx.arc(-2.5, -2.5, 2.8, 0, Math.PI * 2);
+        ctx.arc(0, 0, 5.2, 0, Math.PI * 2);
         ctx.fillStyle = '#faf5ff';
         ctx.fill();
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 1.6;
+        for (let k = 0; k < 3; k++) {
+          ctx.rotate((Math.PI * 2) / 3);
+          ctx.beginPath(); ctx.moveTo(7, -3); ctx.lineTo(12, 0); ctx.lineTo(8, 4); ctx.stroke();
+        }
+      } else if (p.kind === 'frost') {
+        ctx.rotate(p.angle || 0);
+        ctx.fillStyle = '#90cdf4';
+        ctx.strokeStyle = '#142640';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(11, 0); ctx.lineTo(0, -5); ctx.lineTo(-9, 0); ctx.lineTo(0, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
       } else {
         ctx.beginPath();
-        ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
-        ctx.fillStyle = p.kind === 'frost' ? '#90cdf4' : (p.kind === 'venom' ? '#68d391' : '#fc8181');
+        ctx.arc(0, 0, 6.2, 0, Math.PI * 2);
+        ctx.fillStyle = p.kind === 'venom' ? '#68d391' : (p.kind === 'fox_fire' ? '#f6ad55' : '#fc8181');
         ctx.fill();
         ctx.strokeStyle = '#17110e';
         ctx.lineWidth = 2;
         ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(-1.5, -1.5, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#fffbeb';
+        ctx.fill();
       }
       ctx.restore();
     }
@@ -1055,7 +1240,7 @@ class GameRenderer {
   _drawDustPuffs(ctx, puffs) {
     for (let i = 0; i < puffs.length; i++) {
       const d = puffs[i];
-      const alpha = Math.max(0, (d.life / d.maxLife) * 0.58);
+      const alpha = Math.max(0, (d.life / d.maxLife) * 0.56);
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.beginPath();
@@ -1076,19 +1261,33 @@ class GameRenderer {
         ctx.beginPath();
         ctx.ellipse(ef.x, ef.y, ef.radius, ef.radius * 0.5, 0, 0, Math.PI * 2);
         ctx.strokeStyle = ef.color || '#fbd38d';
-        ctx.lineWidth = 3.2;
+        ctx.lineWidth = 3.4;
+        ctx.stroke();
+      } else if (ef.type === 'muzzle') {
+        ctx.beginPath();
+        ctx.arc(ef.x, ef.y, ef.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = ef.color || '#fef08a';
+        ctx.lineWidth = 2.6;
         ctx.stroke();
       } else if (ef.type === 'lightning') {
-        ctx.strokeStyle = '#17110e';
-        ctx.lineWidth = 6;
+        // 主干 + 分叉九霄紫金落雷柱
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#1b0d30';
+        ctx.lineWidth = 8;
         ctx.beginPath();
-        ctx.moveTo(ef.x - 6, GROUND_TOP - 20);
-        ctx.lineTo(ef.x + 8, ef.y - 34);
-        ctx.lineTo(ef.x - 5, ef.y - 16);
-        ctx.lineTo(ef.x + 2, ef.y);
+        ctx.moveTo(ef.x - 8, GROUND_TOP - 28);
+        ctx.lineTo(ef.x + 10, ef.y - 52);
+        ctx.lineTo(ef.x - 7, ef.y - 26);
+        ctx.lineTo(ef.x + 3, ef.y);
         ctx.stroke();
+
         ctx.strokeStyle = ef.color || '#d6bcfa';
-        ctx.lineWidth = 2.8;
+        ctx.lineWidth = 4.2;
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.8;
         ctx.stroke();
       }
       ctx.restore();

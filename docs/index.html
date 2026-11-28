@@ -3337,6 +3337,8 @@ class AutoBattleEngine {
     this.dyingUnits = [];
     this.projectiles = [];
     this.slashArcs = [];
+    this.afterimages = [];
+    this.hitSparks = [];
     this.effects = [];
     this.dustPuffs = [];
     this.damageTexts = [];
@@ -3736,7 +3738,7 @@ class AutoBattleEngine {
     }
 
     if (tier >= 3) {
-      this._spawnDamageText(72, GROUND_TOP + 28, `★ ${base.name} 金冠降世！`, '#fbd38d', true);
+      this._spawnDamageText(150, GROUND_TOP + 28, `★ ${base.name} 金冠降世！`, '#fbd38d', true);
     }
 
     this._syncAllyPeakHp();
@@ -3882,33 +3884,86 @@ class AutoBattleEngine {
   _updateUnitPhysicsAndAnim(units, dt) {
     for (let i = 0; i < units.length; i++) {
       const u = units[i];
-      if (u.hitFlash > 0) u.hitFlash = Math.max(0, u.hitFlash - dt * 4.5);
+      if (u.hitFlash > 0) u.hitFlash = Math.max(0, u.hitFlash - dt * 4.2);
+      if (u.hitSquash > 0) u.hitSquash = Math.max(0, u.hitSquash - dt * 5.5);
       if (u.stunTimer > 0) u.stunTimer = Math.max(0, u.stunTimer - dt);
 
+      if (u.hitFreeze > 0) {
+        u.hitFreeze = Math.max(0, u.hitFreeze - dt);
+        continue;
+      }
+
       if (u.attackAnim > 0) {
-        u.attackAnim += dt / (u.attackAnimDur || 0.42);
-        if (u.attackAnim < 0.38) {
-          u.lungeOffset = -(u.attackAnim / 0.38) * 5; // 蓄力微后拉
-        } else if (u.attackAnim < 0.65) {
-          const t = (u.attackAnim - 0.38) / 0.27;
-          u.lungeOffset = -5 + Math.sin(t * Math.PI) * 16; // 爆发突刺前劈！
-        } else {
-          u.lungeOffset *= Math.max(0, 1 - dt * 14);
+        const prevAnim = u.attackAnim;
+        const dur = u.attackAnimDur || 0.44;
+        u.attackAnim += dt / dur;
+        const isRanged = u.range >= 90;
+
+        if (prevAnim < 0.36 && u.attackAnim >= 0.36 && u.pendingAttack) {
+          const pa = u.pendingAttack;
+          u.pendingAttack = null;
+          if (pa.type === 'base') {
+            this.baseHp = Math.max(0, this.baseHp - pa.dmg);
+            this.screenShake = Math.max(this.screenShake, 0.16);
+            this._spawnSparks(ARENA_LEFT + 18, u.y - 16, '#fc8181', 7, -1);
+            this._spawnDamageText(ARENA_LEFT + 28, u.y - 18, `护阵 -${pa.dmg}`, '#fc8181', false);
+          } else {
+            this._executeAttackHit(u, pa.target, pa.enemies);
+          }
         }
+
+        if (isRanged) {
+          if (u.attackAnim < 0.36) {
+            const t = u.attackAnim / 0.36;
+            u.lungeOffset = -t * 5;
+            u.lungeY = t * 5; // 施法/拉弓微微浮起聚气
+          } else if (u.attackAnim < 0.65) {
+            const t = (u.attackAnim - 0.36) / 0.29;
+            u.lungeOffset = -5 - Math.sin(t * Math.PI) * 6; // 发射后坐力微退
+            u.lungeY = (1 - t) * 5;
+          } else {
+            u.lungeOffset *= Math.max(0, 1 - dt * 14);
+            u.lungeY = 0;
+          }
+        } else {
+          const dashDist = u.isBoss ? 34 : 28;
+          if (u.attackAnim < 0.34) {
+            const t = u.attackAnim / 0.34;
+            u.lungeOffset = -t * 9;
+            u.lungeY = 0;
+          } else if (u.attackAnim < 0.62) {
+            const t = (u.attackAnim - 0.34) / 0.28;
+            const burst = Math.sin(t * Math.PI);
+            u.lungeOffset = -9 + burst * (dashDist + 9);
+            u.lungeY = burst * (u.isBoss ? 12 : 9); // 扑击小腾空！
+            if ((prevAnim < 0.39 && u.attackAnim >= 0.39) || (prevAnim < 0.48 && u.attackAnim >= 0.48)) {
+              const dir = u.side === 'ally' ? 1 : -1;
+              this._spawnAfterimage(u, u.x + dir * u.lungeOffset, u.y - u.lungeY, dir * 0.22);
+            }
+          } else {
+            const t = (u.attackAnim - 0.62) / 0.38;
+            u.lungeOffset *= Math.max(0, 1 - t * 0.45);
+            u.lungeY = 0;
+          }
+        }
+
         if (u.attackAnim >= 1) {
           u.attackAnim = 0;
           u.lungeOffset = 0;
+          u.lungeY = 0;
+          u.pendingAttack = null;
         }
       } else {
         u.lungeOffset *= Math.max(0, 1 - dt * 14);
+        u.lungeY = 0;
       }
 
       if (Math.abs(u.knockbackVx) > 2) {
         u.x += u.knockbackVx * dt;
         u.x = Math.max(ARENA_LEFT, Math.min(ARENA_RIGHT, u.x));
-        u.knockbackVx *= Math.pow(0.06, dt);
-        if (Math.abs(u.knockbackVx) > 55 && this.rng() < dt * 14) {
-          this._spawnDust(u.x, u.y + 8, 1, 0.75);
+        u.knockbackVx *= Math.pow(0.05, dt);
+        if (Math.abs(u.knockbackVx) > 50 && this.rng() < dt * 15) {
+          this._spawnDust(u.x, u.y + 8, 1, 0.78);
         }
       } else {
         u.knockbackVx = 0;
@@ -3916,14 +3971,15 @@ class AutoBattleEngine {
 
       if (u.knockbackZ > 0 || u.knockbackVz > 0) {
         u.knockbackZ += u.knockbackVz * dt;
-        u.knockbackVz -= 520 * dt;
+        u.knockbackVz -= 560 * dt;
         u.tumbleAngle += u.tumbleSpin * dt;
         if (u.knockbackZ <= 0) {
           u.knockbackZ = 0;
           u.knockbackVz = 0;
           u.tumbleAngle = 0;
           u.tumbleSpin = 0;
-          this._spawnDust(u.x, u.y + 10, 2, 1.0);
+          u.hitSquash = 0.65; // 落地弹性压扁一下
+          this._spawnDust(u.x, u.y + 10, 2, 1.05);
         }
       } else {
         u.tumbleAngle *= Math.max(0, 1 - dt * 10);
@@ -3934,13 +3990,14 @@ class AutoBattleEngine {
         u.atk = Math.round(u.atk * 1.28);
         u.speed *= 1.18;
         u.attackInterval *= 0.85;
-        this.screenShake = 0.4;
+        this.screenShake = 0.42;
+        this._spawnSparks(u.x, u.y - 26, '#d6bcfa', 14, 0);
         this.effects.push({
           type: 'shockwave',
           x: u.x,
           y: u.y,
           radius: 14,
-          maxRadius: 150,
+          maxRadius: 160,
           color: '#b794f4',
           life: 0.55,
           maxLife: 0.55
@@ -3954,7 +4011,7 @@ class AutoBattleEngine {
     for (let i = 0; i < units.length; i++) {
       const u = units[i];
       if (u.hp <= 0) continue;
-      if (u.stunTimer > 0 || u.knockbackZ > 2) {
+      if (u.stunTimer > 0 || u.knockbackZ > 2 || u.hitFreeze > 0) {
         u.animState = 'hit';
         continue;
       }
@@ -3975,18 +4032,22 @@ class AutoBattleEngine {
 
       if (target) {
         const effectiveRange = u.range + target.radius * 0.85;
-        const holdRange = u.animState === 'attack' ? effectiveRange + 12 : effectiveRange;
+        const holdRange = u.animState === 'attack' ? effectiveRange + 14 : effectiveRange;
 
         if (bestDist <= holdRange) {
           u.animState = 'attack';
-          if (u.attackTimer <= 0) {
+          if (u.attackTimer <= 0 && u.attackAnim <= 0) {
             u.attackTimer = u.attackInterval;
             u.attackAnim = 0.01;
-            this._performAttack(u, target, enemies);
+            u.pendingAttack = { type: 'unit', target, enemies };
           }
         } else {
           u.animState = 'walk';
-          u.walkPhase += dt * (u.speed * 0.17);
+          const prevSin = Math.sin(u.walkPhase);
+          u.walkPhase += dt * (u.speed * 0.19);
+          if (prevSin < 0 && Math.sin(u.walkPhase) >= 0 && this.rng() < 0.45) {
+            this._spawnDust(u.x - forwardDir * 6, u.y + 10, 1, 0.52);
+          }
           const dx = target.x - u.x;
           const dy = target.y - u.y;
           const len = Math.hypot(dx, dy) || 1;
@@ -3996,17 +4057,14 @@ class AutoBattleEngine {
       } else if (u.side === 'enemy') {
         if (u.x <= ARENA_LEFT + 18) {
           u.animState = 'attack';
-          if (u.attackTimer <= 0) {
+          if (u.attackTimer <= 0 && u.attackAnim <= 0) {
             u.attackTimer = u.attackInterval;
             u.attackAnim = 0.01;
-            const baseDmg = Math.round(u.atk * 1.55);
-            this.baseHp = Math.max(0, this.baseHp - baseDmg);
-            this.screenShake = Math.max(this.screenShake, 0.15);
-            this._spawnDamageText(ARENA_LEFT + 28, u.y - 18, `护阵 -${baseDmg}`, '#fc8181', false);
+            u.pendingAttack = { type: 'base', dmg: Math.round(u.atk * 1.55) };
           }
         } else {
           u.animState = 'walk';
-          u.walkPhase += dt * (u.speed * 0.17);
+          u.walkPhase += dt * (u.speed * 0.19);
           u.x += forwardDir * u.speed * dt;
         }
       } else {
@@ -4019,25 +4077,42 @@ class AutoBattleEngine {
     }
   }
 
-  _performAttack(attacker, target, enemyList) {
+  _executeAttackHit(attacker, target, enemyList) {
+    if (!target || target.hp <= 0) {
+      target = enemyList.find((e) => e.hp > 0);
+      if (!target) return;
+    }
+
     const isRanged = attacker.range >= 90;
-    const isCatapult = attacker.visualType === 'catapult';
-    const isCrit = this.rng() < (attacker.tier >= 3 ? 0.34 : 0.16);
+    const isThunder = attacker.id === 'thunder';
+    const isCrit = this.rng() < (attacker.tier >= 3 ? 0.34 : 0.18);
     const dmg = Math.round(attacker.atk * (isCrit ? 1.55 : 1.0));
     const dir = attacker.side === 'ally' ? 1 : -1;
 
     if (isRanged) {
       let projKind = 'arrow';
-      if (isCatapult) projKind = 'boulder';
+      if (isThunder) projKind = 'thunder_orb';
       else if (attacker.visualType === 'boss_prophet' || attacker.visualType === 'ice_knight') projKind = 'frost';
       else if (attacker.visualType === 'venom_mage' || attacker.visualType === 'boss_venom') projKind = 'venom';
+      else if (attacker.visualType === 'enemy_archer') projKind = 'fox_fire';
       else if (attacker.visualType === 'dark_mage' || attacker.visualType === 'flame_mage' || attacker.visualType === 'boss_abyss') projKind = 'orb';
 
-      const sx = attacker.x + dir * (16 * attacker.scale);
-      const sy = attacker.y - (isCatapult ? 24 : 18) * attacker.scale;
+      const sx = attacker.x + dir * (20 * attacker.scale);
+      const sy = attacker.y - 24 * attacker.scale;
       const dist = Math.hypot(target.x - sx, target.y - sy);
-      const speed = projKind === 'boulder' ? 235 : 330;
-      const flightTime = Math.max(0.18, Math.min(0.85, dist / speed));
+      const speed = projKind === 'thunder_orb' ? 255 : 350;
+      const flightTime = Math.max(0.16, Math.min(0.82, dist / speed));
+
+      this.effects.push({
+        type: 'muzzle',
+        x: sx,
+        y: sy,
+        radius: 6,
+        maxRadius: 20,
+        color: projKind === 'thunder_orb' ? '#d6bcfa' : (projKind === 'frost' ? '#90cdf4' : (projKind === 'fox_fire' ? '#f6ad55' : '#81e6d9')),
+        life: 0.18,
+        maxLife: 0.18
+      });
 
       this.projectiles.push({
         kind: projKind,
@@ -4047,39 +4122,71 @@ class AutoBattleEngine {
         startX: sx,
         startY: sy,
         targetX: target.x,
-        targetY: target.y - 10,
+        targetY: target.y - 16,
         targetRef: target,
         t: 0,
         duration: flightTime,
-        arcHeight: projKind === 'boulder' ? 68 : (projKind === 'arrow' ? 26 : 16),
+        arcHeight: projKind === 'thunder_orb' ? 62 : (projKind === 'arrow' ? 24 : 18),
         dmg,
         isCrit,
         splashRadius: attacker.splashRadius,
         color: attacker.color,
-        spin: 0
+        spin: 0,
+        trail: []
       });
     } else {
+      let slashType = 'sword';
+      let slashColor = isCrit ? '#fef08a' : '#81e6d9';
+      if (attacker.id === 'wolf' || attacker.id === 'boss_wolf_chief') {
+        slashType = 'claw';
+        slashColor = '#fc8181';
+      } else if (attacker.id === 'golem' || attacker.id === 'boss_bear' || attacker.id === 'boss_rock_lord' || attacker.id === 'rock') {
+        slashType = 'heavy';
+        slashColor = attacker.side === 'ally' ? '#f6ad55' : '#fc8181';
+      } else if (attacker.id === 'captain' || attacker.id === 'elixir') {
+        slashType = 'sword';
+        slashColor = '#fef08a';
+      }
+
+      const hitX = target.x - dir * 8;
+      const hitY = target.y - 20 * Math.min(1.3, target.scale);
       this.slashArcs.push({
-        x: attacker.x + dir * (18 * attacker.scale),
-        y: attacker.y - 16 * attacker.scale,
-        radius: (22 + (attacker.splashRadius > 0 ? 10 : 0)) * Math.min(1.4, attacker.scale),
+        slashType,
+        x: hitX,
+        y: hitY,
+        radius: (26 + (attacker.splashRadius > 0 ? 10 : 0)) * Math.min(1.45, attacker.scale),
         dir,
-        color: isCrit ? '#fef08a' : (attacker.side === 'ally' ? '#e6fffa' : '#fed7d7'),
-        life: 0.22,
-        maxLife: 0.22
+        color: slashColor,
+        life: 0.26,
+        maxLife: 0.26
       });
 
-      const kbVx = dir * (isCrit || attacker.isBoss || attacker.scale >= 1.2 ? 95 : 46);
-      const kbVz = isCrit || attacker.isBoss ? 105 : 35;
+      if (slashType === 'heavy') {
+        this.effects.push({
+          type: 'shockwave',
+          x: target.x,
+          y: target.y + 8,
+          radius: 8,
+          maxRadius: Math.max(38, attacker.splashRadius || 44),
+          color: slashColor,
+          life: 0.28,
+          maxLife: 0.28
+        });
+        this._spawnDust(target.x, target.y + 10, 3, 1.15);
+        if (isCrit || attacker.isBoss) this.screenShake = Math.max(this.screenShake, 0.14);
+      }
+
+      const kbVx = dir * (isCrit || attacker.isBoss || slashType === 'heavy' ? 105 : 54);
+      const kbVz = isCrit || attacker.isBoss ? 115 : (slashType === 'heavy' ? 60 : 28);
 
       if (attacker.splashRadius > 0) {
         enemyList.forEach((e) => {
           if (e.hp > 0 && Math.hypot(e.x - target.x, e.y - target.y) <= attacker.splashRadius) {
-            this._dealDamage(e, dmg, isCrit ? '#fef08a' : '#ffffff', isCrit, kbVx, kbVz);
+            this._dealDamage(e, dmg, slashColor, isCrit, kbVx, kbVz);
           }
         });
       } else {
-        this._dealDamage(target, dmg, isCrit ? '#fef08a' : '#ffffff', isCrit, kbVx, kbVz);
+        this._dealDamage(target, dmg, slashColor, isCrit, kbVx, kbVz);
       }
 
       if (attacker.side === 'ally') {
@@ -4092,18 +4199,31 @@ class AutoBattleEngine {
     if (!target || target.hp <= 0) return;
     target.hp -= dmg;
     target.hitFlash = 1.0;
+    target.hitSquash = isCrit ? 1.0 : 0.72;
+    if (isCrit || Math.abs(kbVx) >= 85) {
+      target.hitFreeze = 0.04; // 40ms 打击顿帧！
+    }
+
+    const sparkDir = kbVx >= 0 ? 1 : -1;
+    this._spawnSparks(
+      target.x,
+      target.y - 22 * Math.min(1.4, target.scale),
+      isCrit ? '#fef08a' : (color || '#ffffff'),
+      isCrit ? 9 : 5,
+      sparkDir
+    );
 
     const kbResist = target.isBoss ? 0.22 : (target.scale >= 1.2 ? 0.55 : 1.0);
     if (kbVx) target.knockbackVx += kbVx * kbResist;
-    if (kbVz && kbVz * kbResist > 30) {
+    if (kbVz && kbVz * kbResist > 25) {
       target.knockbackVz = Math.max(target.knockbackVz, kbVz * kbResist);
       if (isCrit && !target.isBoss) {
-        target.tumbleSpin = (kbVx >= 0 ? 1 : -1) * 7.5;
+        target.tumbleSpin = (kbVx >= 0 ? 1 : -1) * 8.2;
       }
     }
 
     if (isCrit) {
-      this._spawnDust(target.x, target.y + 8, 2, 1.0);
+      this._spawnDust(target.x, target.y + 8, 2, 1.05);
     }
 
     if (target.side === 'enemy') {
@@ -4115,7 +4235,7 @@ class AutoBattleEngine {
       : (isCrit ? '#feb2b2' : '#fed7d7');
     this._spawnDamageText(
       target.x + (this.rng() - 0.5) * 14,
-      target.y - 28 * target.scale,
+      target.y - 34 * Math.min(1.5, target.scale),
       `${dmg}`,
       txtColor,
       isCrit
@@ -4126,11 +4246,16 @@ class AutoBattleEngine {
     for (let i = this.projectiles.length - 1; i >= 0; i--) {
       const p = this.projectiles[i];
       p.t += dt / p.duration;
-      p.spin += dt * 10;
+      p.spin += dt * 12;
 
-      if (p.targetRef && p.targetRef.hp > 0 && p.kind !== 'boulder') {
+      if (p.trail) {
+        p.trail.push({ x: p.x, y: p.y });
+        if (p.trail.length > 6) p.trail.shift();
+      }
+
+      if (p.targetRef && p.targetRef.hp > 0 && p.kind !== 'thunder_orb') {
         p.targetX = p.targetRef.x;
-        p.targetY = p.targetRef.y - 10;
+        p.targetY = p.targetRef.y - 16;
       }
 
       const progress = Math.min(1, p.t);
@@ -4147,26 +4272,37 @@ class AutoBattleEngine {
         if (p.splashRadius > 0) {
           list.forEach((e) => {
             if (e.hp > 0 && Math.hypot(e.x - p.targetX, e.y - p.targetY) <= p.splashRadius) {
-              this._dealDamage(e, p.dmg, p.color, p.isCrit, dir * 80, p.kind === 'boulder' ? 115 : 45);
+              this._dealDamage(e, p.dmg, p.color, p.isCrit, dir * 82, p.kind === 'thunder_orb' ? 115 : 48);
             }
           });
+          if (p.kind === 'thunder_orb') {
+            this.effects.push({
+              type: 'lightning',
+              x: p.targetX,
+              y: p.targetY + 14,
+              color: '#d6bcfa',
+              life: 0.34,
+              maxLife: 0.34
+            });
+            this.screenShake = Math.max(this.screenShake, 0.14);
+          }
           this.effects.push({
             type: 'shockwave',
             x: p.targetX,
-            y: p.targetY + 8,
+            y: p.targetY + 12,
             radius: 10,
             maxRadius: p.splashRadius,
-            color: p.kind === 'boulder' ? '#b794f4' : p.color,
+            color: p.kind === 'thunder_orb' ? '#b794f4' : (p.kind === 'frost' ? '#90cdf4' : p.color),
             life: 0.34,
             maxLife: 0.34
           });
-          this._spawnDust(p.targetX, p.targetY + 10, 4, 1.25);
-          if (p.kind === 'boulder') this.screenShake = Math.max(this.screenShake, 0.14);
+          this._spawnSparks(p.targetX, p.targetY + 4, p.kind === 'thunder_orb' ? '#e9d8fd' : p.color, 10, 0);
+          this._spawnDust(p.targetX, p.targetY + 12, 4, 1.2);
         } else if (p.targetRef && p.targetRef.hp > 0) {
-          this._dealDamage(p.targetRef, p.dmg, p.color, p.isCrit, dir * 32, 0);
+          this._dealDamage(p.targetRef, p.dmg, p.color, p.isCrit, dir * 36, 0);
         } else {
-          const fallback = list.find((e) => e.hp > 0 && Math.hypot(e.x - p.targetX, e.y - p.targetY) <= 45);
-          if (fallback) this._dealDamage(fallback, p.dmg, p.color, p.isCrit, dir * 32, 0);
+          const fallback = list.find((e) => e.hp > 0 && Math.hypot(e.x - p.targetX, e.y - p.targetY) <= 48);
+          if (fallback) this._dealDamage(fallback, p.dmg, p.color, p.isCrit, dir * 36, 0);
         }
         this.projectiles.splice(i, 1);
       }
@@ -4276,16 +4412,52 @@ class AutoBattleEngine {
 
   _pushDyingUnit(unit, flyDir) {
     this._spawnDust(unit.x, unit.y + 8, unit.isBoss ? 6 : 3, unit.isBoss ? 1.6 : 1.15);
+    this._spawnSparks(unit.x, unit.y - 18, unit.side === 'ally' ? '#81e6d9' : '#feb2b2', unit.isBoss ? 16 : 8, flyDir);
     this.dyingUnits.push({
       ...unit,
-      vx: flyDir * (unit.isBoss ? 65 : 135),
-      vz: unit.isBoss ? 90 : 155,
+      vx: flyDir * (unit.isBoss ? 72 : 148),
+      vz: unit.isBoss ? 95 : 165,
       z: 2,
       tumbleAngle: 0,
-      tumbleSpin: flyDir * (unit.isBoss ? 4.2 : 9.5),
+      tumbleSpin: flyDir * (unit.isBoss ? 4.5 : 10.0),
       life: 0.65,
       maxLife: 0.65
     });
+  }
+
+  _spawnAfterimage(unit, x, y, tilt) {
+    if (this.afterimages.length > 26) this.afterimages.shift();
+    this.afterimages.push({
+      id: unit.id,
+      side: unit.side,
+      isBoss: unit.isBoss,
+      scale: unit.scale || 1.0,
+      x,
+      y,
+      tilt,
+      life: 0.19,
+      maxLife: 0.19
+    });
+  }
+
+  _spawnSparks(x, y, color, count = 6, dirBias = 0) {
+    for (let i = 0; i < count; i++) {
+      if (this.hitSparks.length > 72) this.hitSparks.shift();
+      const baseAngle = dirBias === 0
+        ? this.rng() * Math.PI * 2
+        : (dirBias > 0 ? 0 : Math.PI) + (this.rng() - 0.5) * 1.9;
+      const spd = 85 + this.rng() * 145;
+      this.hitSparks.push({
+        x,
+        y,
+        vx: Math.cos(baseAngle) * spd,
+        vy: Math.sin(baseAngle) * spd - 35,
+        color,
+        len: 4 + this.rng() * 5,
+        life: 0.22 + this.rng() * 0.2,
+        maxLife: 0.42
+      });
+    }
   }
 
   _spawnDust(x, y, count = 2, sizeMul = 1.0) {
@@ -4332,6 +4504,21 @@ class AutoBattleEngine {
       if (d.life <= 0) this.dyingUnits.splice(i, 1);
     }
 
+    for (let i = this.afterimages.length - 1; i >= 0; i--) {
+      this.afterimages[i].life -= dt;
+      if (this.afterimages[i].life <= 0) this.afterimages.splice(i, 1);
+    }
+
+    for (let i = this.hitSparks.length - 1; i >= 0; i--) {
+      const sp = this.hitSparks[i];
+      sp.x += sp.vx * dt;
+      sp.y += sp.vy * dt;
+      sp.vx *= Math.pow(0.25, dt);
+      sp.vy += 280 * dt;
+      sp.life -= dt;
+      if (sp.life <= 0) this.hitSparks.splice(i, 1);
+    }
+
     for (let i = this.slashArcs.length - 1; i >= 0; i--) {
       this.slashArcs[i].life -= dt;
       if (this.slashArcs[i].life <= 0) this.slashArcs.splice(i, 1);
@@ -4340,7 +4527,7 @@ class AutoBattleEngine {
     for (let i = this.effects.length - 1; i >= 0; i--) {
       const ef = this.effects[i];
       ef.life -= dt;
-      if (ef.type === 'shockwave') {
+      if (ef.type === 'shockwave' || ef.type === 'muzzle') {
         const progress = 1 - ef.life / ef.maxLife;
         ef.radius = ef.maxRadius * progress;
       }
@@ -4672,6 +4859,8 @@ class GameRenderer {
 
     this._drawArenaEffects(ctx, battle.effects);
 
+    this._drawAfterimages(ctx, battle.afterimages || []);
+
     const renderList = battle.allyUnits
       .concat(battle.enemyUnits)
       .concat(battle.dyingUnits.map((d) => ({ ...d, _dying: true })))
@@ -4684,6 +4873,8 @@ class GameRenderer {
     this._drawSlashArcs(ctx, battle.slashArcs);
 
     this._drawProjectiles(ctx, battle.projectiles);
+
+    this._drawHitSparks(ctx, battle.hitSparks || []);
 
     this._drawDamageTexts(ctx, battle.damageTexts);
 
@@ -4796,65 +4987,105 @@ class GameRenderer {
       const baseSize = u.isBoss ? 62 : 58;
       const drawSize = Math.round(baseSize * Math.min(1.9, scale));
       const footY = u.y + 10;
-      const shScale = Math.max(0.42, 1 - zHeight / 130);
+      const totalZ = zHeight + (u.lungeY || 0);
+      const shScale = Math.max(0.4, 1 - totalZ / 130);
 
       ctx.save();
       ctx.globalAlpha = alpha;
 
       ctx.beginPath();
-      ctx.ellipse(u.x + lungeX * 0.4, footY, drawSize * 0.30 * shScale, drawSize * 0.10 * shScale, 0, 0, Math.PI * 2);
+      ctx.ellipse(u.x + lungeX * 0.65, footY, drawSize * 0.30 * shScale, drawSize * 0.10 * shScale, 0, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(15, 12, 10, ${0.42 * shScale})`;
       ctx.fill();
 
       if (!isDying && (u.isCaptain || u.tier >= 3 || u.isBoss)) {
         ctx.save();
-        ctx.strokeStyle = u.isBoss
+        const ringColor = u.isBoss
           ? (u.enraged ? '#d6bcfa' : '#fc8181')
           : (u.isCaptain ? '#5eead4' : '#f6ad55');
-        ctx.lineWidth = u.isBoss ? 2.8 : 2.3;
+        ctx.strokeStyle = ringColor;
+        ctx.lineWidth = u.isBoss ? 2.6 : 2.1;
         ctx.beginPath();
-        ctx.ellipse(u.x + lungeX * 0.4, footY, drawSize * 0.38, drawSize * 0.13, 0, 0, Math.PI * 2);
+        ctx.ellipse(u.x + lungeX * 0.55, footY, drawSize * 0.38, drawSize * 0.13, 0, 0, Math.PI * 2);
         ctx.stroke();
+        if (u.isBoss || u.isCaptain) {
+          ctx.setLineDash([6, 5]);
+          ctx.lineDashOffset = -this.time * 28;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.ellipse(u.x + lungeX * 0.55, footY, drawSize * 0.45, drawSize * 0.16, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
         if (u.isBoss) {
-          ctx.fillStyle = u.enraged ? 'rgba(183, 148, 244, 0.18)' : 'rgba(229, 62, 62, 0.15)';
+          ctx.fillStyle = u.enraged ? 'rgba(183, 148, 244, 0.18)' : 'rgba(229, 62, 62, 0.14)';
           ctx.fill();
         }
         ctx.restore();
       }
 
       let atkTilt = 0;
+      const walkBounce = isWalking ? Math.abs(Math.sin(u.walkPhase)) : 0;
       let stretchY = isWalking
-        ? 1 + Math.sin(u.walkPhase * 2) * 0.045
-        : 1 + Math.sin(this.time * 3.8 + u.uid) * 0.025;
+        ? 0.94 + walkBounce * 0.13
+        : 1 + Math.sin(this.time * 3.8 + u.uid) * 0.032;
+
       if (u.attackAnim > 0) {
-        if (u.attackAnim < 0.36) {
-          const t = u.attackAnim / 0.36;
-          atkTilt = -0.16 * facing * t; // 蓄力后仰
-          stretchY = 1 - 0.08 * t;       // 蓄力压低压缩
-        } else if (u.attackAnim < 0.65) {
-          const t = (u.attackAnim - 0.36) / 0.29;
+        if (u.attackAnim < 0.34) {
+          const t = u.attackAnim / 0.34;
+          atkTilt = -0.22 * facing * t; // 明显蓄力后仰
+          stretchY = 1 - 0.14 * t;       // 明显压低蓄势
+        } else if (u.attackAnim < 0.64) {
+          const t = (u.attackAnim - 0.34) / 0.30;
           const burst = Math.sin(t * Math.PI);
-          atkTilt = 0.26 * facing * burst; // 爆发猛劈前倾！
-          stretchY = 1 + 0.10 * burst;     // 爆发拉伸
+          atkTilt = (u.range >= 90 ? -0.14 : 0.32) * facing * burst; // 近战前冲狠劈 / 远程后坐力
+          stretchY = 1 + 0.15 * burst;
         }
       }
-      const squashX = 1 / stretchY;
-      const runTilt = isWalking ? (0.06 * facing + Math.sin(u.walkPhase) * 0.055) : 0;
 
-      ctx.translate(u.x + lungeX, footY - zHeight - bob);
+      let hitTilt = 0;
+      if (u.hitSquash > 0.02 && !isDying) {
+        const sq = u.hitSquash;
+        stretchY *= (1 - 0.22 * sq);
+        hitTilt = -0.20 * facing * sq;
+      }
+
+      const squashX = 1 / Math.max(0.76, stretchY);
+      const runTilt = isWalking ? (0.09 * facing + Math.sin(u.walkPhase) * 0.075) : 0;
+      const runHop = isWalking ? walkBounce * 6.5 : bob;
+
+      ctx.translate(u.x + lungeX, footY - totalZ - runHop);
       if (u.tumbleAngle) {
         ctx.rotate(u.tumbleAngle);
       } else {
-        ctx.rotate(runTilt + atkTilt);
+        ctx.rotate(runTilt + atkTilt + hitTilt);
       }
       ctx.scale(squashX, stretchY);
 
       ctx.drawImage(spriteImg, -drawSize / 2, -drawSize + 4, drawSize, drawSize);
 
+      if (u.attackAnim > 0.04 && u.attackAnim < 0.35 && !isDying) {
+        const charge = u.attackAnim / 0.35;
+        const glowR = (3.5 + charge * 6.5) * (u.isBoss ? 1.35 : 1);
+        const gx = facing * drawSize * 0.26;
+        const gy = -drawSize * 0.54;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const cg = ctx.createRadialGradient(gx, gy, 1, gx, gy, glowR * 1.8);
+        cg.addColorStop(0, '#ffffff');
+        cg.addColorStop(0.45, u.side === 'ally' ? '#81e6d9' : '#fc8181');
+        cg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = cg;
+        ctx.beginPath();
+        ctx.arc(gx, gy, glowR * 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
       if (u.hitFlash > 0.22 && !isDying) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = Math.min(0.65, u.hitFlash * 0.72);
+        ctx.globalAlpha = Math.min(0.68, u.hitFlash * 0.76);
         ctx.drawImage(spriteImg, -drawSize / 2, -drawSize + 4, drawSize, drawSize);
         ctx.restore();
       }
@@ -5309,27 +5540,121 @@ class GameRenderer {
     ctx.fill();
   }
 
+  _drawAfterimages(ctx, list) {
+    for (let i = 0; i < list.length; i++) {
+      const g = list[i];
+      const img = spriteStore.getSprite(resolveSpriteId(g));
+      if (!img) continue;
+      const alpha = Math.max(0, (g.life / g.maxLife) * 0.42);
+      const baseSize = g.isBoss ? 62 : 58;
+      const drawSize = Math.round(baseSize * Math.min(1.9, g.scale));
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(g.x, g.y + 10);
+      ctx.rotate(g.tilt || 0);
+      ctx.drawImage(img, -drawSize / 2, -drawSize + 4, drawSize, drawSize);
+      ctx.restore();
+    }
+  }
+
+  _drawHitSparks(ctx, sparks) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (let i = 0; i < sparks.length; i++) {
+      const sp = sparks[i];
+      const alpha = Math.max(0, sp.life / sp.maxLife);
+      const spd = Math.hypot(sp.vx, sp.vy) || 1;
+      const tx = sp.x - (sp.vx / spd) * sp.len;
+      const ty = sp.y - (sp.vy / spd) * sp.len;
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = '#18100c';
+      ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(sp.x, sp.y);
+      ctx.stroke();
+
+      ctx.strokeStyle = sp.color || '#fef08a';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(sp.x, sp.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   _drawSlashArcs(ctx, arcs) {
     for (let i = 0; i < arcs.length; i++) {
       const a = arcs[i];
+      const progress = 1 - a.life / a.maxLife;
       const alpha = Math.max(0, a.life / a.maxLife);
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.translate(a.x, a.y);
       ctx.scale(a.dir, 1);
 
-      ctx.beginPath();
-      ctx.arc(0, 0, a.radius, -Math.PI * 0.48, Math.PI * 0.42);
-      ctx.strokeStyle = '#17110e';
-      ctx.lineWidth = 7;
-      ctx.lineCap = 'round';
-      ctx.stroke();
+      if (a.slashType === 'claw') {
+        ctx.rotate(-0.45);
+        for (let k = -1; k <= 1; k++) {
+          const ox = k * 7;
+          const len = a.radius * (0.9 + progress * 0.35);
+          ctx.strokeStyle = '#1a0808';
+          ctx.lineWidth = 5.2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(ox - len * 0.5, -len * 0.45);
+          ctx.quadraticCurveTo(ox + 5, 0, ox + len * 0.45, len * 0.5);
+          ctx.stroke();
 
-      ctx.beginPath();
-      ctx.arc(0, 0, a.radius, -Math.PI * 0.46, Math.PI * 0.4);
-      ctx.strokeStyle = a.color;
-      ctx.lineWidth = 3.6;
-      ctx.stroke();
+          ctx.strokeStyle = a.color;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(ox - len * 0.5, -len * 0.45);
+          ctx.quadraticCurveTo(ox + 5, 0, ox + len * 0.45, len * 0.5);
+          ctx.stroke();
+        }
+      } else if (a.slashType === 'heavy') {
+        const r = a.radius * (0.85 + progress * 0.35);
+        ctx.beginPath();
+        ctx.arc(-4, 0, r, -Math.PI * 0.55, Math.PI * 0.48);
+        ctx.strokeStyle = '#1c0e08';
+        ctx.lineWidth = 11;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(-4, 0, r, -Math.PI * 0.52, Math.PI * 0.45);
+        ctx.strokeStyle = a.color;
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(-4, 0, r - 3, -Math.PI * 0.36, Math.PI * 0.3);
+        ctx.strokeStyle = '#fffbeb';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+      } else {
+        const r = a.radius * (0.88 + progress * 0.28);
+        ctx.beginPath();
+        ctx.arc(-4, 0, r, -Math.PI * 0.52, Math.PI * 0.46);
+        ctx.strokeStyle = '#0d191a';
+        ctx.lineWidth = 8.5;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(-4, 0, r, -Math.PI * 0.50, Math.PI * 0.44);
+        ctx.strokeStyle = a.color;
+        ctx.lineWidth = 4.6;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(-4, 0, r + 3, -Math.PI * 0.34, Math.PI * 0.28);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+      }
       ctx.restore();
     }
   }
@@ -5337,39 +5662,78 @@ class GameRenderer {
   _drawProjectiles(ctx, projectiles) {
     for (let i = 0; i < projectiles.length; i++) {
       const p = projectiles[i];
+
+      if (p.trail && p.trail.length > 1) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        for (let t = 1; t < p.trail.length; t++) {
+          const ratio = t / p.trail.length;
+          ctx.globalAlpha = ratio * 0.55;
+          ctx.strokeStyle = p.kind === 'thunder_orb' ? '#d6bcfa' : (p.kind === 'frost' ? '#90cdf4' : (p.kind === 'fox_fire' ? '#f6ad55' : '#fef08a'));
+          ctx.lineWidth = (p.kind === 'thunder_orb' ? 7 : 3.5) * ratio;
+          ctx.beginPath();
+          ctx.moveTo(p.trail[t - 1].x, p.trail[t - 1].y);
+          ctx.lineTo(p.trail[t].x, p.trail[t].y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
       ctx.save();
       ctx.translate(p.x, p.y);
       if (p.kind === 'arrow') {
         ctx.rotate(p.angle || 0);
         ctx.strokeStyle = '#17110e';
-        ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(10, 0); ctx.stroke();
+        ctx.lineWidth = 4.5;
+        ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(10, 0); ctx.stroke();
         ctx.strokeStyle = '#fef08a';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(10, 0); ctx.stroke();
-        ctx.fillStyle = '#e2e8f0';
-        ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(6, -3.5); ctx.lineTo(6, 3.5); ctx.closePath(); ctx.fill();
-      } else if (p.kind === 'boulder') {
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(10, 0); ctx.stroke();
+        ctx.fillStyle = '#81e6d9';
+        ctx.beginPath(); ctx.moveTo(-12, 0); ctx.lineTo(-16, -4); ctx.lineTo(-8, 0); ctx.lineTo(-16, 4); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.moveTo(13, 0); ctx.lineTo(6, -4); ctx.lineTo(6, 4); ctx.closePath(); ctx.fill();
+      } else if (p.kind === 'thunder_orb') {
         ctx.rotate(p.spin || 0);
         ctx.beginPath();
-        ctx.arc(0, 0, 8.5, 0, Math.PI * 2);
+        ctx.arc(0, 0, 10, 0, Math.PI * 2);
         ctx.fillStyle = '#9f7aea';
         ctx.fill();
-        ctx.strokeStyle = '#17110e';
+        ctx.strokeStyle = '#1d0d36';
         ctx.lineWidth = 2.4;
         ctx.stroke();
         ctx.beginPath();
-        ctx.arc(-2.5, -2.5, 2.8, 0, Math.PI * 2);
+        ctx.arc(0, 0, 5.2, 0, Math.PI * 2);
         ctx.fillStyle = '#faf5ff';
         ctx.fill();
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 1.6;
+        for (let k = 0; k < 3; k++) {
+          ctx.rotate((Math.PI * 2) / 3);
+          ctx.beginPath(); ctx.moveTo(7, -3); ctx.lineTo(12, 0); ctx.lineTo(8, 4); ctx.stroke();
+        }
+      } else if (p.kind === 'frost') {
+        ctx.rotate(p.angle || 0);
+        ctx.fillStyle = '#90cdf4';
+        ctx.strokeStyle = '#142640';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(11, 0); ctx.lineTo(0, -5); ctx.lineTo(-9, 0); ctx.lineTo(0, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
       } else {
         ctx.beginPath();
-        ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
-        ctx.fillStyle = p.kind === 'frost' ? '#90cdf4' : (p.kind === 'venom' ? '#68d391' : '#fc8181');
+        ctx.arc(0, 0, 6.2, 0, Math.PI * 2);
+        ctx.fillStyle = p.kind === 'venom' ? '#68d391' : (p.kind === 'fox_fire' ? '#f6ad55' : '#fc8181');
         ctx.fill();
         ctx.strokeStyle = '#17110e';
         ctx.lineWidth = 2;
         ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(-1.5, -1.5, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#fffbeb';
+        ctx.fill();
       }
       ctx.restore();
     }
@@ -5378,7 +5742,7 @@ class GameRenderer {
   _drawDustPuffs(ctx, puffs) {
     for (let i = 0; i < puffs.length; i++) {
       const d = puffs[i];
-      const alpha = Math.max(0, (d.life / d.maxLife) * 0.58);
+      const alpha = Math.max(0, (d.life / d.maxLife) * 0.56);
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.beginPath();
@@ -5399,19 +5763,32 @@ class GameRenderer {
         ctx.beginPath();
         ctx.ellipse(ef.x, ef.y, ef.radius, ef.radius * 0.5, 0, 0, Math.PI * 2);
         ctx.strokeStyle = ef.color || '#fbd38d';
-        ctx.lineWidth = 3.2;
+        ctx.lineWidth = 3.4;
+        ctx.stroke();
+      } else if (ef.type === 'muzzle') {
+        ctx.beginPath();
+        ctx.arc(ef.x, ef.y, ef.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = ef.color || '#fef08a';
+        ctx.lineWidth = 2.6;
         ctx.stroke();
       } else if (ef.type === 'lightning') {
-        ctx.strokeStyle = '#17110e';
-        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#1b0d30';
+        ctx.lineWidth = 8;
         ctx.beginPath();
-        ctx.moveTo(ef.x - 6, GROUND_TOP - 20);
-        ctx.lineTo(ef.x + 8, ef.y - 34);
-        ctx.lineTo(ef.x - 5, ef.y - 16);
-        ctx.lineTo(ef.x + 2, ef.y);
+        ctx.moveTo(ef.x - 8, GROUND_TOP - 28);
+        ctx.lineTo(ef.x + 10, ef.y - 52);
+        ctx.lineTo(ef.x - 7, ef.y - 26);
+        ctx.lineTo(ef.x + 3, ef.y);
         ctx.stroke();
+
         ctx.strokeStyle = ef.color || '#d6bcfa';
-        ctx.lineWidth = 2.8;
+        ctx.lineWidth = 4.2;
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.8;
         ctx.stroke();
       }
       ctx.restore();
@@ -6162,10 +6539,12 @@ class GameController {
       this.accumulator -= FIXED_DT;
     }
 
-    this.uiSyncTimer += realDt;
-    if (this.uiSyncTimer >= 0.12) {
-      this.uiSyncTimer = 0;
-      this._emitUI();
+    if (this.phase === 'DROPPING' || this.phase === 'FIGHTING') {
+      this.uiSyncTimer += realDt;
+      if (this.uiSyncTimer >= 0.12) {
+        this.uiSyncTimer = 0;
+        this._emitUI();
+      }
     }
   }
 
@@ -6718,6 +7097,7 @@ module.exports = {
         appState.rewardDoubled = false;
         appState.lastSummary = null;
         appState.lastUiPhase = '';
+        appState.lastPrepareSig = '';
 
         viewEl.innerHTML = `
           <div class="battle-bar">
@@ -6816,6 +7196,9 @@ module.exports = {
         appState.lastUiPhase = ui.phase;
 
         if (ui.phase === 'PREPARE') {
+          const prepSig = JSON.stringify([ui.roundText, ui.selectedCaptainId, ui.canClaimAdPin, ui.placedCount, ui.totalPinCount, ui.handPins, ui.ballSummary]);
+          if (appState.lastPrepareSig === prepSig && document.getElementById('btn-drop')) return;
+          appState.lastPrepareSig = prepSig;
           dockEl.innerHTML = `
             <div class="row-between t-xs">
               <div class="row" style="flex-wrap:wrap;gap:4px">
@@ -6865,6 +7248,7 @@ module.exports = {
             };
           }
         } else if (ui.phase === 'DROPPING' || ui.phase === 'FIGHTING') {
+          appState.lastPrepareSig = '';
           let fillEl = document.getElementById('skill-fill-bar');
           if (!fillEl) {
             dockEl.innerHTML = `
