@@ -68,16 +68,17 @@ function computeLayout(canvasW, canvasH) {
     return { isWide: true, boardRect, arenaRect };
   }
 
-  // 竖屏双区：上演武场（44%），下聚灵盘（56%）
-  const arenaMaxH = (canvasH - pad * 2 - gap) * 0.44;
-  const boardMaxH = (canvasH - pad * 2 - gap) * 0.56;
+  // 竖屏双区：上方演武场满宽，下方剩余全部空间给 360×368 宽幅聚灵盘，消除左右大黑边
   const availW = Math.max(120, canvasW - pad * 2);
+  const availH = Math.max(160, canvasH - pad * 2 - gap);
 
+  const arenaMaxH = availH * 0.42;
   const arenaScale = Math.min(availW / ARENA_W, arenaMaxH / ARENA_H);
   const arenaDrawW = ARENA_W * arenaScale;
   const arenaDrawH = ARENA_H * arenaScale;
 
-  const boardScale = Math.min(availW / BOARD_W, boardMaxH / BOARD_H);
+  const boardAvailH = Math.max(120, availH - arenaDrawH);
+  const boardScale = Math.min(availW / BOARD_W, boardAvailH / BOARD_H);
   const boardDrawW = BOARD_W * boardScale;
   const boardDrawH = BOARD_H * boardScale;
 
@@ -453,12 +454,28 @@ class GameRenderer {
       this._drawHumanoidUnit(ctx, u, swing, legSwing);
     }
 
-    // 受击高光白闪
-    if (u.hitFlash > 0.25 && !isDying) {
-      ctx.globalCompositeOperation = 'source-atop';
-      ctx.fillStyle = `rgba(255,255,255,${Math.min(0.65, u.hitFlash * 0.7)})`;
-      ctx.fillRect(-34, -56, 68, 70);
-      ctx.globalCompositeOperation = 'source-over';
+    // 受击漫画撞击星芒（干净利落，绝不遮挡背景产生白框）
+    if (u.hitFlash > 0.35 && !isDying) {
+      const sparkR = (7 + u.hitFlash * 6);
+      ctx.save();
+      ctx.translate(4, -18);
+      ctx.rotate(u.hitFlash * 2.2);
+      ctx.fillStyle = '#fff5f5';
+      ctx.strokeStyle = '#e53e3e';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let k = 0; k < 8; k++) {
+        const ang = (k * Math.PI) / 4;
+        const rad = k % 2 === 0 ? sparkR : sparkR * 0.34;
+        const px = Math.cos(ang) * rad;
+        const py = Math.sin(ang) * rad;
+        if (k === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
     }
 
     ctx.restore();

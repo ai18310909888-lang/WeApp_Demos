@@ -7,21 +7,21 @@ const { createPRNG } = require('./prng');
 const { PLAYER_UNITS } = require('../data/units');
 const { SPECIAL_PINS, getPinStats } = require('../data/pins');
 
-const BOARD_W = 300;
-const BOARD_H = 400;
-const BOARD_TOP = 64;
-const BOARD_BOTTOM = 392;
+const BOARD_W = 360;
+const BOARD_H = 368;
+const BOARD_TOP = 60;
+const BOARD_BOTTOM = 360;
 const BOARD_LEFT = 12;
-const BOARD_RIGHT = 288;
-const CUP_TOP = 346;
+const BOARD_RIGHT = 348;
+const CUP_TOP = 314;
 const CUP_COUNT = 9;
 
 const FIXED_DT = 1 / 60;
 const SUBSTEPS = 2;
 const BASE_GRAVITY = 650;
-const BALL_RADIUS = 6.8;
-const PEG_RADIUS = 5.5;
-const SPECIAL_PEG_RADIUS = 9.5;
+const BALL_RADIUS = 7.2;
+const PEG_RADIUS = 6.0;
+const SPECIAL_PEG_RADIUS = 10.5;
 const MAX_ACTIVE_BALLS = 22;
 const MAX_SPRING_HITS_PER_BALL = 2;
 const BALL_FORCE_GRAVITY_AGE = 5.5;
@@ -72,10 +72,10 @@ class PegBoardPhysics {
   _initBoard() {
     this.pegs = [];
     const rows = 7;
-    const startY = BOARD_TOP + 54;
+    const startY = BOARD_TOP + 50;
     const endY = CUP_TOP - 22;
     const rowSpacing = (endY - startY) / (rows - 1);
-    const colSpacing = 31;
+    const colSpacing = 38;
     const centerX = BOARD_W / 2;
 
     let idCounter = 0;
@@ -123,9 +123,9 @@ class PegBoardPhysics {
     } else if (this.hazard.type === 'vortex') {
       this.vortexPos = {
         x: BOARD_W / 2,
-        y: BOARD_TOP + 158,
-        radius: 15,
-        pullRadius: 60
+        y: BOARD_TOP + 140,
+        radius: 16,
+        pullRadius: 66
       };
     }
   }
