@@ -23,21 +23,30 @@
 .dao-title {
   font-size: 34rpx;
   font-weight: 800;
-  color: #f7fafc;
+  color: #edf7f5;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  letter-spacing: 2rpx;
 }
 
+/* 鎏金玉令按键 */
 .sign-btn {
-  padding: 10rpx 20rpx;
-  border-radius: 999rpx;
-  background: linear-gradient(135deg, #d69e2e, #f6ad55);
-  color: #1f1404;
+  padding: 10rpx 22rpx;
+  border-radius: 8rpx;
+  background: linear-gradient(135deg, #f5e6b8 0%, #d4b16a 54%, #a8823c 100%);
+  color: #132022;
   font-size: 22rpx;
-  font-weight: 700;
+  font-weight: 800;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  letter-spacing: 2rpx;
+  border: 1rpx solid rgba(255, 250, 232, 0.86);
+  box-shadow: 0 4rpx 14rpx rgba(212, 177, 106, 0.30), inset 0 0 0 2rpx rgba(19, 32, 34, 0.20);
 }
 
 .sign-btn.signed {
-  background: rgba(148, 163, 184, 0.2);
-  color: #94a3b8;
+  background: rgba(26, 44, 50, 0.48);
+  color: #7c9b9a;
+  border-color: rgba(154, 218, 210, 0.18);
+  box-shadow: none;
 }
 
 .resource-row {
@@ -47,9 +56,9 @@
 
 .res-pill {
   flex: 1;
-  background: rgba(8, 18, 28, 0.7);
-  border: 1rpx solid rgba(94, 234, 212, 0.16);
-  border-radius: 14rpx;
+  background: rgba(8, 22, 28, 0.72);
+  border: 1rpx solid rgba(154, 218, 210, 0.22);
+  border-radius: 10rpx;
   padding: 12rpx 16rpx;
   display: flex;
   flex-direction: column;
@@ -57,18 +66,19 @@
 
 .res-label {
   font-size: 20rpx;
-  color: #94a3b8;
+  color: #8eb0ac;
   margin-bottom: 4rpx;
 }
 
 .res-val {
   font-size: 28rpx;
   font-weight: 700;
+  color: #edf7f5;
 }
 
 .daily-banner {
   padding: 24rpx;
-  margin-bottom: 26rpx;
+  margin-bottom: 24rpx;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -82,20 +92,23 @@
 
 .daily-badge {
   font-size: 20rpx;
-  color: #fbd38d;
+  color: #f2dc9b;
   font-weight: 700;
-  letter-spacing: 1rpx;
+  letter-spacing: 2rpx;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
 }
 
 .daily-title {
   font-size: 32rpx;
   font-weight: 800;
-  color: #fffaf0;
+  color: #edf7f5;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  letter-spacing: 1rpx;
 }
 
 .daily-sub {
   font-size: 22rpx;
-  color: #cbd5e0;
+  color: #9ebcb8;
 }
 
 .daily-right {
@@ -107,7 +120,7 @@
 
 .daily-score-label {
   font-size: 20rpx;
-  color: #cbd5e0;
+  color: #9ebcb8;
 }
 
 .daily-score {
@@ -115,13 +128,18 @@
   font-weight: 800;
 }
 
+/* 朱砂道印按键 */
 .daily-go {
   font-size: 22rpx;
-  font-weight: 700;
-  color: #1f1404;
-  background: #fbd38d;
-  padding: 6rpx 16rpx;
-  border-radius: 999rpx;
+  font-weight: 800;
+  color: #fdf4e7;
+  background: linear-gradient(135deg, #b8423a 0%, #7a2224 100%);
+  padding: 8rpx 18rpx;
+  border-radius: 8rpx;
+  border: 1rpx solid rgba(242, 220, 155, 0.68);
+  box-shadow: 0 4rpx 14rpx rgba(140, 38, 36, 0.34), inset 0 0 0 2rpx rgba(255, 236, 198, 0.16);
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  letter-spacing: 2rpx;
 }
 
 .section-head {
@@ -131,7 +149,9 @@
 .section-title {
   font-size: 30rpx;
   font-weight: 700;
-  color: #e2e8f0;
+  color: #f2dc9b;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  letter-spacing: 2rpx;
 }
 
 .chapter-tabs {
@@ -140,21 +160,25 @@
   margin-bottom: 16rpx;
 }
 
+/* 玉简签牌切换 */
 .chapter-tab {
   flex: 1;
   text-align: center;
   padding: 14rpx 0;
-  border-radius: 14rpx;
-  background: rgba(19, 36, 54, 0.7);
-  border: 2rpx solid rgba(148, 163, 184, 0.18);
-  color: #94a3b8;
-  font-weight: 600;
+  border-radius: 8rpx;
+  background: rgba(12, 28, 34, 0.78);
+  border: 1rpx solid rgba(154, 218, 210, 0.24);
+  color: #92b2ae;
+  font-weight: 700;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  letter-spacing: 2rpx;
 }
 
 .chapter-tab.active {
-  background: rgba(56, 178, 172, 0.22);
-  border-color: #5eead4;
-  color: #81e6d9;
+  background: linear-gradient(135deg, rgba(56, 138, 132, 0.32) 0%, rgba(212, 177, 106, 0.18) 100%);
+  border-color: rgba(226, 198, 134, 0.72);
+  color: #f5e6b8;
+  box-shadow: 0 4rpx 14rpx rgba(64, 168, 158, 0.24), inset 0 0 0 2rpx rgba(245, 230, 184, 0.14);
 }
 
 .chapter-desc {
@@ -168,7 +192,9 @@
 .chapter-name {
   font-size: 28rpx;
   font-weight: 700;
-  color: #f7fafc;
+  color: #edf7f5;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  letter-spacing: 1rpx;
 }
 
 .chapter-sub, .chapter-boss-tip {
@@ -189,12 +215,12 @@
 }
 
 .boss-card {
-  border-color: rgba(252, 129, 129, 0.5);
-  background: linear-gradient(135deg, rgba(56, 22, 34, 0.9), rgba(19, 36, 54, 0.92));
+  border-color: rgba(214, 108, 98, 0.56);
+  background: linear-gradient(145deg, rgba(58, 22, 28, 0.80) 0%, rgba(14, 26, 34, 0.92) 100%);
 }
 
 .stage-card.locked {
-  opacity: 0.52;
+  opacity: 0.50;
 }
 
 .stage-main {
@@ -211,14 +237,16 @@
 
 .stage-num {
   font-size: 24rpx;
-  color: #81e6d9;
+  color: #8ee4d5;
   font-weight: 700;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
 }
 
 .stage-name {
   font-size: 30rpx;
   font-weight: 700;
-  color: #f7fafc;
+  color: #edf7f5;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
 }
 
 .stage-meta {
@@ -229,7 +257,7 @@
 }
 
 .hazard-text {
-  color: #d6bcfa;
+  color: #b7d7e8;
 }
 
 .stage-action {
@@ -246,25 +274,39 @@
 
 .star {
   font-size: 24rpx;
-  color: #4a5568;
+  color: #3a555a;
 }
 
 .star.lit {
-  color: #fbd38d;
+  color: #f2dc9b;
 }
 
+/* 青玉符牌出战按键 */
 .play-chip {
-  padding: 8rpx 22rpx;
-  border-radius: 999rpx;
-  background: #38b2ac;
-  color: #071921;
+  padding: 10rpx 24rpx;
+  border-radius: 8rpx;
+  background: linear-gradient(135deg, rgba(64, 168, 158, 0.92) 0%, rgba(28, 98, 98, 0.96) 100%);
+  color: #effcf9;
   font-size: 22rpx;
-  font-weight: 700;
+  font-weight: 800;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  letter-spacing: 2rpx;
+  border: 1rpx solid rgba(176, 240, 230, 0.72);
+  box-shadow: 0 4rpx 14rpx rgba(48, 156, 148, 0.28), inset 0 0 0 2rpx rgba(226, 252, 246, 0.16);
+}
+
+.boss-card .play-chip:not(.locked-chip) {
+  background: linear-gradient(135deg, #b8423a 0%, #7a2224 100%);
+  color: #fdf4e7;
+  border-color: rgba(242, 220, 155, 0.68);
+  box-shadow: 0 4rpx 14rpx rgba(140, 38, 36, 0.34), inset 0 0 0 2rpx rgba(255, 236, 198, 0.16);
 }
 
 .locked-chip {
-  background: rgba(113, 128, 150, 0.35);
-  color: #a0aec0;
+  background: rgba(26, 44, 50, 0.50);
+  color: #7c9b9a;
+  border-color: rgba(154, 218, 210, 0.16);
+  box-shadow: none;
 }
 
 .mode-grid {
@@ -280,8 +322,8 @@
   gap: 6rpx;
 }
 .mode-active {
-  border-color: #f6ad55 !important;
-  box-shadow: 0 0 14rpx rgba(246, 173, 85, 0.4);
+  border-color: rgba(226, 198, 134, 0.78) !important;
+  box-shadow: 0 0 16rpx rgba(142, 228, 213, 0.26);
 }
 .mode-head {
   display: flex;
@@ -291,27 +333,33 @@
 .mode-title {
   font-size: 26rpx;
   font-weight: 900;
-  color: #fffbeb;
+  color: #edf7f5;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  letter-spacing: 1rpx;
 }
 .mode-tag {
   font-size: 18rpx;
-  font-weight: 800;
+  font-weight: 700;
   padding: 2rpx 10rpx;
-  border-radius: 999rpx;
-  background: rgba(246, 173, 85, 0.25);
-  color: #fde68a;
+  border-radius: 6rpx;
+  background: rgba(217, 179, 108, 0.18);
+  border: 1rpx solid rgba(226, 198, 134, 0.42);
+  color: #f2dc9b;
 }
 .mode-tag.jade {
-  background: rgba(56, 178, 172, 0.25);
-  color: #81e6d9;
+  background: rgba(79, 185, 171, 0.18);
+  border-color: rgba(142, 228, 213, 0.42);
+  color: #9be8da;
 }
 .mode-sub {
   font-size: 20rpx;
-  color: #cbb4a6;
+  color: #9ebcb8;
 }
 .mode-go {
   font-size: 21rpx;
   font-weight: 800;
-  color: #f6ad55;
+  color: #f2dc9b;
   margin-top: 2rpx;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  letter-spacing: 1rpx;
 }

@@ -1,8 +1,12 @@
-/* 全局样式：云海赤金仙宫 · 仙风道骨横版美学（告别粗黑描边卡通风） */
+/* 全局样式：苍黛青岚 · 仙风道骨横版美学（青墨云海 + 素玉简 + 道门符令） */
 
 page {
-  background: linear-gradient(160deg, #120b18 0%, #231424 48%, #341b22 100%);
-  color: #fff6e5;
+  background:
+    radial-gradient(ellipse at 50% -8%, rgba(164, 224, 214, 0.20) 0%, rgba(72, 152, 146, 0.08) 42%, transparent 70%),
+    radial-gradient(ellipse at 14% 92%, rgba(122, 206, 198, 0.14) 0%, transparent 56%),
+    radial-gradient(ellipse at 88% 18%, rgba(226, 201, 142, 0.10) 0%, transparent 54%),
+    linear-gradient(162deg, #071318 0%, #0d2026 44%, #132c31 78%, #0b1b21 100%);
+  color: #edf7f5;
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   font-size: 24rpx;
   box-sizing: border-box;
@@ -25,99 +29,104 @@ view, text, scroll-view, button {
   padding: 12px calc(18px + env(safe-area-inset-right)) 66px calc(18px + env(safe-area-inset-left));
 }
 
-/* 暖金琉璃玉简卡片（1px 鎏金细丝边 + 柔和仙气内光） */
+/* 苍青琉璃玉简卡片（细青玉边 + 月白内光） */
 .card {
-  background: linear-gradient(165deg, rgba(46, 24, 34, 0.82) 0%, rgba(24, 14, 24, 0.88) 100%);
-  border: 1px solid rgba(246, 206, 120, 0.32);
-  border-radius: 14px;
-  box-shadow: 0 8px 24px rgba(10, 4, 12, 0.45), inset 0 1px 0 rgba(255, 242, 204, 0.16);
+  background: linear-gradient(165deg, rgba(16, 37, 44, 0.82) 0%, rgba(9, 22, 28, 0.90) 100%);
+  border: 1px solid rgba(154, 218, 210, 0.28);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(3, 10, 14, 0.48), inset 0 1px 0 rgba(226, 248, 244, 0.14);
 }
 
 .card-gold {
-  background: linear-gradient(145deg, rgba(96, 48, 28, 0.86) 0%, rgba(42, 20, 24, 0.92) 100%);
-  border: 1px solid rgba(254, 226, 146, 0.62);
-  border-radius: 14px;
-  box-shadow: 0 8px 24px rgba(45, 16, 8, 0.42), inset 0 1px 0 rgba(255, 246, 210, 0.25);
+  background: linear-gradient(148deg, rgba(22, 49, 52, 0.88) 0%, rgba(12, 28, 34, 0.92) 64%, rgba(36, 38, 30, 0.88) 100%);
+  border: 1px solid rgba(226, 198, 134, 0.56);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(4, 14, 18, 0.48), inset 0 1px 0 rgba(246, 236, 204, 0.22);
 }
 
 .tag {
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 10px;
   font-weight: 700;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  letter-spacing: 0.5px;
 }
 
 .tag-jade {
-  background: rgba(56, 178, 172, 0.18);
-  color: #9ae6d4;
-  border: 1px solid rgba(129, 230, 217, 0.45);
+  background: rgba(79, 185, 171, 0.16);
+  color: #9be8da;
+  border: 1px solid rgba(142, 228, 213, 0.44);
 }
 
 .tag-gold {
-  background: rgba(246, 173, 85, 0.18);
-  color: #fde68a;
-  border: 1px solid rgba(254, 226, 146, 0.5);
+  background: rgba(217, 179, 108, 0.16);
+  color: #f2dc9b;
+  border: 1px solid rgba(226, 198, 134, 0.50);
 }
 
 .tag-crimson {
-  background: rgba(229, 62, 62, 0.2);
-  color: #fed7d7;
-  border: 1px solid rgba(252, 129, 129, 0.48);
+  background: rgba(184, 66, 58, 0.22);
+  color: #f6c2b8;
+  border: 1px solid rgba(214, 108, 98, 0.52);
 }
 
 .tag-purple {
-  background: rgba(159, 122, 234, 0.2);
-  color: #e9d8fd;
-  border: 1px solid rgba(214, 188, 250, 0.45);
+  background: rgba(128, 148, 214, 0.18);
+  color: #d6e0fb;
+  border: 1px solid rgba(168, 186, 238, 0.44);
 }
 
-/* 仙门飘逸按键：鎏金仙令 / 暖玉碧令 / 云纱玉片 */
+/* 道门玉牌符令按键：青玉符牌 / 鎏金玉令 / 素墨云简（双线内框 + 衬线道骨） */
 .btn-primary {
-  background: linear-gradient(135deg, #2d8f85 0%, #1d6460 100%);
-  color: #f0fff4;
+  background: linear-gradient(135deg, rgba(64, 168, 158, 0.92) 0%, rgba(28, 98, 98, 0.96) 100%);
+  color: #effcf9;
   font-weight: 700;
-  border-radius: 999px;
+  border-radius: 6px;
   padding: 8px 16px;
   text-align: center;
-  border: 1px solid rgba(154, 230, 212, 0.65);
-  box-shadow: 0 4px 16px rgba(45, 143, 133, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  font-family: "Songti SC", "STSong", serif;
-  letter-spacing: 1px;
+  border: 1px solid rgba(176, 240, 230, 0.72);
+  box-shadow: 0 4px 16px rgba(48, 156, 148, 0.30), inset 0 0 0 2px rgba(226, 252, 246, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  letter-spacing: 2px;
 }
 
 .btn-gold {
-  background: linear-gradient(135deg, #fde68a 0%, #e09f3e 55%, #b86b24 100%);
-  color: #2b1206;
+  background: linear-gradient(135deg, #f5e6b8 0%, #d4b16a 54%, #a8823c 100%);
+  color: #132022;
   font-weight: 900;
-  border-radius: 999px;
+  border-radius: 6px;
   padding: 8px 18px;
   text-align: center;
-  border: 1px solid rgba(255, 250, 224, 0.85);
-  box-shadow: 0 4px 18px rgba(230, 159, 62, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.65);
-  font-family: "Songti SC", "STSong", serif;
-  letter-spacing: 1.5px;
+  border: 1px solid rgba(255, 250, 232, 0.86);
+  box-shadow: 0 4px 18px rgba(212, 177, 106, 0.34), inset 0 0 0 2px rgba(19, 32, 34, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.62);
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  letter-spacing: 2px;
 }
 
 .btn-ghost {
-  background: rgba(255, 242, 214, 0.08);
-  color: #fde68a;
-  border: 1px solid rgba(246, 206, 120, 0.36);
-  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(24, 54, 62, 0.72) 0%, rgba(12, 30, 36, 0.86) 100%);
+  color: #e4f2ee;
+  border: 1px solid rgba(154, 218, 210, 0.42);
+  border-radius: 6px;
   padding: 7px 14px;
   text-align: center;
   font-weight: 600;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  letter-spacing: 1.5px;
+  box-shadow: inset 0 0 0 2px rgba(226, 248, 244, 0.08);
 }
 
 .btn-disabled {
-  background: rgba(80, 66, 74, 0.32) !important;
-  color: #9e8a8a !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
+  background: rgba(26, 44, 50, 0.45) !important;
+  color: #6e8c8b !important;
+  border-color: rgba(154, 218, 210, 0.14) !important;
   box-shadow: none !important;
 }
 
-/* 底部赤金云纱横版导航栏 */
+/* 底部苍青云纱横版导航栏 */
 .bottom-nav {
   position: fixed;
   left: 0;
@@ -127,8 +136,8 @@ view, text, scroll-view, button {
   display: flex;
   justify-content: center;
   gap: 16px;
-  background: linear-gradient(180deg, rgba(24, 13, 24, 0.88) 0%, rgba(16, 8, 16, 0.96) 100%);
-  border-top: 1px solid rgba(246, 206, 120, 0.35);
+  background: linear-gradient(180deg, rgba(10, 24, 30, 0.88) 0%, rgba(6, 16, 22, 0.96) 100%);
+  border-top: 1px solid rgba(154, 218, 210, 0.30);
   padding: 6px calc(24px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));
   backdrop-filter: blur(12px);
 }
@@ -140,18 +149,20 @@ view, text, scroll-view, button {
   justify-content: center;
   gap: 6px;
   padding: 5px 18px;
-  border-radius: 999px;
-  color: #bba59a;
+  border-radius: 6px;
+  color: #8fafac;
   font-size: 12px;
-  font-family: "Songti SC", "STSong", serif;
-  letter-spacing: 1px;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  letter-spacing: 2px;
+  border: 1px solid transparent;
 }
 
 .nav-item.active {
-  color: #fef3c7;
+  color: #f5e6b8;
   font-weight: 800;
-  background: linear-gradient(135deg, rgba(224, 159, 62, 0.28) 0%, rgba(184, 107, 36, 0.14) 100%);
-  border: 1px solid rgba(253, 224, 146, 0.55);
+  background: linear-gradient(135deg, rgba(56, 138, 132, 0.28) 0%, rgba(212, 177, 106, 0.16) 100%);
+  border: 1px solid rgba(226, 198, 134, 0.56);
+  box-shadow: 0 2px 12px rgba(72, 178, 168, 0.22), inset 0 0 0 1px rgba(245, 230, 184, 0.14);
 }
 
 .nav-icon {
@@ -159,7 +170,7 @@ view, text, scroll-view, button {
   line-height: 1;
 }
 
-.text-gold { color: #fde68a; }
-.text-jade { color: #9ae6d4; }
-.text-crimson { color: #feb2b2; }
-.text-muted { color: #cbb6ab; }
+.text-gold { color: #f2dc9b; }
+.text-jade { color: #8ee4d5; }
+.text-crimson { color: #f2a69c; }
+.text-muted { color: #9ebcb8; }

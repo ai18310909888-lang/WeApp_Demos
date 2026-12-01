@@ -9,10 +9,10 @@
     "pageOrientation": "landscape",
     "navigationStyle": "custom",
     "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#140f0d",
+    "navigationBarBackgroundColor": "#071318",
     "navigationBarTitleText": "聚灵弹阵",
     "navigationBarTextStyle": "white",
-    "backgroundColor": "#140f0d"
+    "backgroundColor": "#071318"
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json"
