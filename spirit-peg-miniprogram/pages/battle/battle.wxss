@@ -1,26 +1,27 @@
 .battle-page {
+  width: 100vw;
   height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background: linear-gradient(160deg, #120b18 0%, #231424 55%, #341b22 100%);
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
-  box-sizing: border-box;
+  background: #120b18;
   overflow: hidden;
   position: relative;
 }
 
 .battle-hud {
-  margin: 4px 8px 2px;
-  padding: 4px 12px;
+  position: fixed;
+  top: 6px;
+  left: max(10px, env(safe-area-inset-left));
+  right: max(10px, env(safe-area-inset-right));
+  z-index: 20;
+  height: 34px;
+  padding: 0 12px;
   border-radius: 999px;
-  background: linear-gradient(90deg, rgba(46, 20, 32, 0.88) 0%, rgba(76, 34, 28, 0.85) 50%, rgba(46, 20, 32, 0.88) 100%);
-  border: 1px solid rgba(253, 224, 146, 0.45);
-  box-shadow: 0 4px 16px rgba(10, 4, 12, 0.45), inset 0 1px 0 rgba(255, 245, 214, 0.2);
+  background: linear-gradient(90deg, rgba(28, 12, 22, 0.66) 0%, rgba(58, 24, 24, 0.62) 50%, rgba(28, 12, 22, 0.66) 100%);
+  border: 1px solid rgba(253, 224, 146, 0.42);
+  box-shadow: 0 4px 16px rgba(10, 4, 12, 0.36), inset 0 1px 0 rgba(255, 245, 214, 0.22);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-shrink: 0;
+  box-sizing: border-box;
 }
 
 .hud-left, .hud-right {
@@ -34,33 +35,33 @@
   font-size: 13px;
   font-weight: 800;
   color: #fef3c7;
-  text-shadow: 0 1px 6px rgba(246, 173, 85, 0.35);
+  text-shadow: 0 1px 6px rgba(246, 173, 85, 0.45);
 }
 
 .hud-chip {
   font-size: 10px;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(255, 244, 214, 0.08);
-  border: 1px solid rgba(246, 206, 120, 0.3);
+  background: rgba(255, 244, 214, 0.1);
+  border: 1px solid rgba(246, 206, 120, 0.32);
   color: #fde68a;
 }
 
 .chip-gold {
-  background: rgba(246, 173, 85, 0.25);
+  background: rgba(246, 173, 85, 0.28);
   color: #fef08a;
 }
 
 .chip-purple {
-  background: rgba(159, 122, 234, 0.25);
+  background: rgba(159, 122, 234, 0.28);
   color: #e9d8fd;
 }
 
 .jade-chip-btn {
   padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(255, 244, 218, 0.09);
-  border: 1px solid rgba(246, 206, 120, 0.4);
+  background: rgba(255, 244, 218, 0.12);
+  border: 1px solid rgba(246, 206, 120, 0.42);
   color: #fef3c7;
   font-size: 11px;
   font-weight: 700;
@@ -70,24 +71,24 @@
   padding: 3px 10px;
   border-radius: 999px;
   background: linear-gradient(135deg, rgba(197, 48, 48, 0.85) 0%, rgba(138, 28, 38, 0.9) 100%);
-  border: 1px solid rgba(254, 226, 146, 0.7);
+  border: 1px solid rgba(254, 226, 146, 0.72);
   color: #fef3c7;
   font-size: 10px;
   font-weight: 800;
 }
 
 .story-banner {
-  position: absolute;
-  top: 40px;
+  position: fixed;
+  top: 46px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 20;
+  z-index: 25;
   max-width: 78%;
   padding: 5px 14px;
   border-radius: 999px;
-  background: rgba(34, 15, 24, 0.9);
-  border: 1px solid rgba(254, 226, 146, 0.55);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  background: rgba(28, 12, 22, 0.84);
+  border: 1px solid rgba(254, 226, 146, 0.58);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
   font-size: 11px;
   color: #fff6e5;
 }
@@ -98,35 +99,39 @@
 }
 
 .canvas-wrap {
-  flex: 1;
-  width: 100%;
-  min-height: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 2px 8px;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  width: 100vw;
+  height: 100vh;
+  padding: 0;
 }
 
 .game-canvas {
   width: 100%;
   height: 100%;
+  display: block;
 }
 
-/* 底部超薄「五行三印起卦台」 */
+/* 底部轻透悬浮「五行三印起卦台」 */
 .divination-dock {
-  margin: 2px 8px calc(5px + env(safe-area-inset-bottom));
-  height: 70px;
-  padding: 6px 12px;
+  position: fixed;
+  left: max(10px, env(safe-area-inset-left));
+  right: max(10px, env(safe-area-inset-right));
+  bottom: max(6px, env(safe-area-inset-bottom));
+  z-index: 20;
+  height: 68px;
+  padding: 5px 14px;
   border-radius: 16px;
-  background: linear-gradient(180deg, rgba(44, 21, 30, 0.92) 0%, rgba(22, 11, 18, 0.96) 100%);
-  border: 1px solid rgba(253, 224, 146, 0.45);
-  box-shadow: 0 -4px 20px rgba(10, 4, 12, 0.5), inset 0 1px 0 rgba(255, 246, 214, 0.18);
+  background: linear-gradient(180deg, rgba(36, 16, 26, 0.74) 0%, rgba(16, 8, 16, 0.88) 100%);
+  border: 1px solid rgba(253, 224, 146, 0.46);
+  box-shadow: 0 -4px 20px rgba(10, 4, 12, 0.42), inset 0 1px 0 rgba(255, 246, 214, 0.22);
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  flex-shrink: 0;
+  gap: 8px;
+  box-sizing: border-box;
 }
 
 .seals-area {

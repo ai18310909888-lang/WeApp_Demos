@@ -390,8 +390,10 @@ class GameController {
     if (this.phase === 'FIGHTING') {
       const ar = layout.arenaRect;
       if (px >= ar.x && px <= ar.x + ar.w && py >= ar.y && py <= ar.y + ar.h) {
-        const ax = (px - ar.x) / ar.scale;
-        const ay = (py - ar.y) / ar.scale;
+        const ax = ((px - ar.x) / Math.max(1, ar.w)) * 640;
+        const groundSpan = (0.42 * ar.h) / 232;
+        const originY = 0.53 * ar.h - 72 * groundSpan;
+        const ay = ((py - ar.y) - originY) / Math.max(0.01, groundSpan);
         if (this.battle.tryDodgeBossWarning(ax, ay)) {
           audioService.playSfx('special_hit');
           this._emitUI();
