@@ -1,14 +1,17 @@
-/**
- * 聚灵弹阵 - 国风修仙全局样式
- * 主题色：深墨青(#0d1b2a) + 古玉青(#38b2ac) + 鎏金(#f6ad55) + 朱砂红(#fc8181)
- */
+/* 全局样式：云海赤金仙宫 · 仙风道骨横版美学（告别粗黑描边卡通风） */
+
 page {
-  background-color: #0d1b2a;
-  color: #edf2f7;
-  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-  font-size: 28rpx;
+  background: linear-gradient(160deg, #120b18 0%, #231424 48%, #341b22 100%);
+  color: #fff6e5;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 24rpx;
   box-sizing: border-box;
   min-height: 100vh;
+}
+
+.serif {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", "KaiTi", Georgia, serif;
+  letter-spacing: 2rpx;
 }
 
 view, text, scroll-view, button {
@@ -17,106 +20,104 @@ view, text, scroll-view, button {
 
 .page-shell {
   min-height: 100vh;
-  background: radial-gradient(circle at 50% 0%, #1b364d 0%, #0d1b2a 60%, #08121c 100%);
-  padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 12px calc(18px + env(safe-area-inset-right)) 66px calc(18px + env(safe-area-inset-left));
 }
 
+/* 暖金琉璃玉简卡片（1px 鎏金细丝边 + 柔和仙气内光） */
 .card {
-  background: rgba(19, 36, 54, 0.9);
-  border: 2rpx solid rgba(94, 234, 212, 0.22);
-  border-radius: 20rpx;
-  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.35);
+  background: linear-gradient(165deg, rgba(46, 24, 34, 0.82) 0%, rgba(24, 14, 24, 0.88) 100%);
+  border: 1px solid rgba(246, 206, 120, 0.32);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(10, 4, 12, 0.45), inset 0 1px 0 rgba(255, 242, 204, 0.16);
 }
 
 .card-gold {
-  background: linear-gradient(135deg, rgba(44, 34, 20, 0.92), rgba(22, 34, 50, 0.94));
-  border: 2rpx solid rgba(246, 173, 85, 0.48);
-  border-radius: 20rpx;
-  box-shadow: 0 8rpx 28rpx rgba(246, 173, 85, 0.14);
+  background: linear-gradient(145deg, rgba(96, 48, 28, 0.86) 0%, rgba(42, 20, 24, 0.92) 100%);
+  border: 1px solid rgba(254, 226, 146, 0.62);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(45, 16, 8, 0.42), inset 0 1px 0 rgba(255, 246, 210, 0.25);
 }
 
 .tag {
   display: inline-flex;
   align-items: center;
-  padding: 4rpx 14rpx;
-  border-radius: 999rpx;
-  font-size: 22rpx;
-  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
 }
 
 .tag-jade {
-  background: rgba(56, 178, 172, 0.2);
-  color: #81e6d9;
-  border: 1rpx solid rgba(129, 230, 217, 0.45);
+  background: rgba(56, 178, 172, 0.18);
+  color: #9ae6d4;
+  border: 1px solid rgba(129, 230, 217, 0.45);
 }
 
 .tag-gold {
-  background: rgba(246, 173, 85, 0.2);
-  color: #fbd38d;
-  border: 1rpx solid rgba(251, 211, 141, 0.45);
+  background: rgba(246, 173, 85, 0.18);
+  color: #fde68a;
+  border: 1px solid rgba(254, 226, 146, 0.5);
 }
 
 .tag-crimson {
-  background: rgba(245, 101, 101, 0.2);
-  color: #feb2b2;
-  border: 1rpx solid rgba(254, 178, 178, 0.45);
+  background: rgba(229, 62, 62, 0.2);
+  color: #fed7d7;
+  border: 1px solid rgba(252, 129, 129, 0.48);
 }
 
 .tag-purple {
-  background: rgba(159, 122, 234, 0.22);
-  color: #d6bcfa;
-  border: 1rpx solid rgba(214, 188, 250, 0.45);
+  background: rgba(159, 122, 234, 0.2);
+  color: #e9d8fd;
+  border: 1px solid rgba(214, 188, 250, 0.45);
 }
 
+/* 仙门飘逸按键：鎏金仙令 / 暖玉碧令 / 云纱玉片 */
 .btn-primary {
-  background: linear-gradient(135deg, #2c9c95 0%, #38b2ac 50%, #4fd1c5 100%);
-  color: #071921;
+  background: linear-gradient(135deg, #2d8f85 0%, #1d6460 100%);
+  color: #f0fff4;
   font-weight: 700;
-  border-radius: 16rpx;
-  border: none;
-  padding: 18rpx 32rpx;
+  border-radius: 999px;
+  padding: 8px 16px;
   text-align: center;
-  box-shadow: 0 6rpx 18rpx rgba(56, 178, 172, 0.35);
-}
-
-.btn-primary:active {
-  opacity: 0.85;
-  transform: scale(0.98);
+  border: 1px solid rgba(154, 230, 212, 0.65);
+  box-shadow: 0 4px 16px rgba(45, 143, 133, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  font-family: "Songti SC", "STSong", serif;
+  letter-spacing: 1px;
 }
 
 .btn-gold {
-  background: linear-gradient(135deg, #d69e2e 0%, #f6ad55 55%, #fbd38d 100%);
-  color: #1f1404;
-  font-weight: 700;
-  border-radius: 16rpx;
-  border: none;
-  padding: 18rpx 32rpx;
+  background: linear-gradient(135deg, #fde68a 0%, #e09f3e 55%, #b86b24 100%);
+  color: #2b1206;
+  font-weight: 900;
+  border-radius: 999px;
+  padding: 8px 18px;
   text-align: center;
-  box-shadow: 0 6rpx 20rpx rgba(246, 173, 85, 0.38);
-}
-
-.btn-gold:active {
-  opacity: 0.85;
-  transform: scale(0.98);
+  border: 1px solid rgba(255, 250, 224, 0.85);
+  box-shadow: 0 4px 18px rgba(230, 159, 62, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  font-family: "Songti SC", "STSong", serif;
+  letter-spacing: 1.5px;
 }
 
 .btn-ghost {
-  background: rgba(255, 255, 255, 0.06);
-  color: #cbd5e0;
-  border: 2rpx solid rgba(203, 213, 224, 0.25);
-  border-radius: 16rpx;
-  padding: 16rpx 28rpx;
+  background: rgba(255, 242, 214, 0.08);
+  color: #fde68a;
+  border: 1px solid rgba(246, 206, 120, 0.36);
+  border-radius: 999px;
+  padding: 7px 14px;
   text-align: center;
   font-weight: 600;
 }
 
 .btn-disabled {
-  background: rgba(113, 128, 150, 0.25) !important;
-  color: #718096 !important;
+  background: rgba(80, 66, 74, 0.32) !important;
+  color: #9e8a8a !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
   box-shadow: none !important;
 }
 
-/* 底部自定义国风导航栏 */
+/* 底部赤金云纱横版导航栏 */
 .bottom-nav {
   position: fixed;
   left: 0;
@@ -124,57 +125,41 @@ view, text, scroll-view, button {
   bottom: 0;
   z-index: 90;
   display: flex;
-  background: rgba(9, 20, 32, 0.96);
-  border-top: 2rpx solid rgba(94, 234, 212, 0.22);
-  padding: 12rpx 24rpx calc(14rpx + env(safe-area-inset-bottom));
+  justify-content: center;
+  gap: 16px;
+  background: linear-gradient(180deg, rgba(24, 13, 24, 0.88) 0%, rgba(16, 8, 16, 0.96) 100%);
+  border-top: 1px solid rgba(246, 206, 120, 0.35);
+  padding: 6px calc(24px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));
   backdrop-filter: blur(12px);
 }
 
 .nav-item {
-  flex: 1;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  padding: 6rpx 0;
-  color: #718096;
-  font-size: 22rpx;
+  gap: 6px;
+  padding: 5px 18px;
+  border-radius: 999px;
+  color: #bba59a;
+  font-size: 12px;
+  font-family: "Songti SC", "STSong", serif;
+  letter-spacing: 1px;
 }
 
 .nav-item.active {
-  color: #5eead4;
-  font-weight: 700;
+  color: #fef3c7;
+  font-weight: 800;
+  background: linear-gradient(135deg, rgba(224, 159, 62, 0.28) 0%, rgba(184, 107, 36, 0.14) 100%);
+  border: 1px solid rgba(253, 224, 146, 0.55);
 }
 
 .nav-icon {
-  font-size: 36rpx;
-  line-height: 1.1;
-  margin-bottom: 4rpx;
+  font-size: 16px;
+  line-height: 1;
 }
 
-.text-gold { color: #fbd38d; }
-.text-jade { color: #81e6d9; }
+.text-gold { color: #fde68a; }
+.text-jade { color: #9ae6d4; }
 .text-crimson { color: #feb2b2; }
-.text-muted { color: #94a3b8; }
-
-/* 横屏全局外围页面适配：避开刘海安全区 + 居中宽幅展示 */
-@media (orientation: landscape) {
-  .page-shell {
-    max-width: 780px;
-    margin: 0 auto;
-    padding: 12px calc(18px + env(safe-area-inset-right)) 64px calc(18px + env(safe-area-inset-left));
-    box-sizing: border-box;
-  }
-  .bottom-nav {
-    padding: 6px calc(24px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));
-  }
-  .nav-icon {
-    font-size: 18px;
-    margin-bottom: 1px;
-  }
-  .nav-item {
-    font-size: 11px;
-    flex-direction: row;
-    gap: 6px;
-  }
-}
+.text-muted { color: #cbb6ab; }

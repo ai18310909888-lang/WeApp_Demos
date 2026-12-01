@@ -1,31 +1,29 @@
 <view class="battle-page">
-  <!-- 顶部精简状态栏（横屏自定义导航 + 阵盘浮层收展） -->
+  <!-- 顶部赤金云纱超薄顶栏 -->
   <view class="battle-hud" wx:if="{{ui}}">
     <view class="hud-left">
-      <view class="speed-btn" bindtap="onBackHome">←</view>
-      <text class="hud-title">{{ui.title}}</text>
-      <view class="hud-tags">
-        <text class="hud-chip">波次 {{ui.roundText}}</text>
-        <text class="hud-chip" wx:if="{{ui.mode === 'practice'}}">演武练习</text>
-        <text class="hud-chip chip-gold" wx:if="{{ui.mode === 'daily'}}">正式排位</text>
-        <text class="hud-chip chip-purple" wx:if="{{ui.challengeInfo}}">挑战好友 {{ui.challengeInfo.friendScore}}分</text>
-      </view>
+      <view class="jade-chip-btn" bindtap="onBackHome">← 返回</view>
+      <text class="hud-title serif">{{ui.title}}</text>
+      <text class="hud-chip">波次 {{ui.roundText}}</text>
+      <text class="hud-chip chip-gold" wx:if="{{ui.mode === 'daily'}}">正式排位</text>
+      <text class="hud-chip chip-purple" wx:if="{{ui.challengeInfo}}">挑战 {{ui.challengeInfo.friendScore}}分</text>
     </view>
     <view class="hud-right">
-      <text class="timer-pill" wx:if="{{ui.phase === 'FIGHTING' || ui.phase === 'DROPPING'}}">{{ui.timeLeft}}s</text>
-      <view class="speed-btn" wx:if="{{ui.phase === 'FIGHTING' || ui.phase === 'DROPPING'}}" bindtap="onToggleBoardOverlay">{{ui.boardOverlayVisible ? '收盘' : '☯阵盘'}}</view>
-      <view class="speed-btn" bindtap="onToggleMute">{{isMuted ? '🔇' : '🔊'}}</view>
-      <view class="speed-btn" bindtap="onToggleSpeed">{{ui.speedMultiplier}}×</view>
+      <view class="ad-talisman-btn" wx:if="{{ui.canClaimAdBuff}}" bindtap="onWatchAdBattleBuff">✦ 仙法+35%</view>
+      <view class="ad-talisman-btn" wx:if="{{ui.canClaimAdTriple}}" bindtap="onWatchAdExtraPin">✦ 天命三连</view>
+      <view class="ad-talisman-btn" wx:if="{{ui.canClaimAdHint}}" bindtap="onWatchAdPuzzleHint">✦ 天机秘籍</view>
+      <view class="jade-chip-btn" bindtap="onToggleMute">{{isMuted ? '🔇' : '🔊'}}</view>
+      <view class="jade-chip-btn" bindtap="onToggleSpeed">{{ui.speedMultiplier}}×</view>
     </view>
   </view>
 
-  <!-- 战前国风剧情气泡（点击即收起，不阻塞操作） -->
+  <!-- 战前仙门剧情云纱气泡 -->
   <view class="story-banner" wx:if="{{ui && ui.storyBanner && ui.phase === 'PREPARE'}}" bindtap="onDismissStory">
-    <text class="story-speaker">【{{ui.storyBanner.speaker}}】</text>
+    <text class="story-speaker serif">【{{ui.storyBanner.speaker}}】</text>
     <text class="story-line">{{ui.storyBanner.line}}</text>
   </view>
 
-  <!-- 核心 Canvas 2D 画布（上方战场 + 下方八卦聚灵盘） -->
+  <!-- 核心 Canvas 2D 画布：100% 全屏横版云海赤金仙宫演武场 -->
   <view class="canvas-wrap">
     <canvas
       type="2d"
@@ -35,85 +33,68 @@
     ></canvas>
   </view>
 
-  <!-- 底部操作台：布阵阶段 -->
-  <view class="control-dock {{ui.availableCaptains.length > 1 ? 'tall-dock' : ''}}" wx:if="{{ui && ui.phase === 'PREPARE'}}">
-    <!-- 灵珠队列预览 + 激励视频战前秘法/增援 -->
-    <view class="ball-queue-row">
-      <text class="dock-label">灵珠</text>
-      <view class="ball-dots">
+  <!-- 底部超薄「五行三印起卦台」：3枚仙印(可锁) + 3枚令符 + 鎏金起卦仙令 + 护法神通 -->
+  <view class="divination-dock" wx:if="{{ui && (ui.phase === 'PREPARE' || ui.phase === 'FIGHTING')}}">
+    <!-- 左侧：三枚五行仙印（点印锁印博三连） -->
+    <view class="seals-area">
+      <view class="seals-row">
         <view
-          wx:for="{{ui.ballSummary}}"
+          wx:for="{{ui.divination.slots}}"
           wx:key="index"
-          class="ball-dot"
-          style="background: {{item.color}};"
-        >{{item.shortName}}</view>
+          class="seal-tile {{item.locked ? 'locked' : ''}} {{ui.divination.spinning ? 'spinning' : ''}}"
+          data-index="{{item.index}}"
+          bindtap="onToggleSlotLock"
+        >
+          <view class="seal-core" style="border-color: {{item.color}}; color: {{item.color}};">
+            {{item.shortName}}
+          </view>
+          <text class="seal-tag">{{item.locked ? '已锁' : '锁印'}}</text>
+        </view>
       </view>
-      <view class="ad-chip-group">
-        <view class="ad-pin-chip" wx:if="{{ui.canClaimAdBuff}}" bindtap="onWatchAdBattleBuff">🎬 攻血+35%</view>
-        <view class="ad-pin-chip" wx:if="{{ui.canClaimAdPin}}" bindtap="onWatchAdExtraPin">🎬 +1聚灵阵</view>
-        <view class="ad-pin-chip" wx:if="{{ui.canClaimAdHint}}" bindtap="onWatchAdPuzzleHint">🎬 阵眼秘籍</view>
-      </view>
+      <text class="seals-meta">锁印 {{ui.divination.lockTokens}} · {{ui.divination.lastResult ? (ui.divination.lastResult.comboLabel + ' ' + ui.divination.lastResult.peakMult + '×') : '三印同源爆金冠'}}</text>
     </view>
 
-    <!-- 每日天劫：护法 3 选 1（带立绘头像） -->
-    <view class="captain-pick-row" wx:if="{{ui.availableCaptains.length > 1}}">
-      <view
-        wx:for="{{ui.availableCaptains}}"
-        wx:key="id"
-        class="cap-mini {{ui.selectedCaptainId === item.id ? 'selected' : ''}}"
-        data-id="{{item.id}}"
-        bindtap="onSelectCaptain"
-      >
-        <image class="cap-mini-img" src="/assets/ui/cap_{{item.id}}.jpg" mode="aspectFill"></image>
-        <text class="cap-mini-name">{{item.name}}</text>
+    <!-- 中间：3 枚仙门令符（点击激活加持本卦）或每日天劫选护法 -->
+    <view class="talismans-area">
+      <view class="cap-pick-mini" wx:if="{{ui.phase === 'PREPARE' && ui.availableCaptains.length > 1}}">
+        <view
+          wx:for="{{ui.availableCaptains}}"
+          wx:key="id"
+          class="cap-chip {{ui.selectedCaptainId === item.id ? 'selected' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="onSelectCaptain"
+        >{{item.name}}</view>
       </view>
-    </view>
-
-    <!-- 手牌符箓 + 开启聚灵按钮 -->
-    <view class="pins-and-drop">
-      <view class="hand-pins">
+      <view class="talisman-row">
         <view
           wx:for="{{ui.handPins}}"
           wx:key="slotIndex"
-          class="pin-slot {{item.selected ? 'selected' : ''}} {{item.placed ? 'placed' : ''}}"
+          class="talisman-slot {{item.active ? 'active' : ''}} {{item.used ? 'used' : ''}}"
           data-index="{{item.slotIndex}}"
           bindtap="onSelectHandPin"
         >
-          <view class="pin-circle" style="border-color: {{item.color}}; color: {{item.color}};">
-            {{item.shortName}}
-          </view>
-          <text class="pin-name">{{item.placed ? '已放' : item.name}}</text>
+          <text class="talisman-char" style="color: {{item.color}};">{{item.shortName}}</text>
+          <text class="talisman-name">{{item.used ? '已耗' : item.name}}</text>
         </view>
       </view>
+    </view>
 
-      <view class="btn-gold drop-btn" bindtap="onStartDrop">
-        <text class="drop-main">开启聚灵</text>
-        <text class="drop-sub">已摆 {{ui.placedCount}}/{{ui.totalPinCount}}</text>
+    <!-- 右侧：鎏金仙令「起卦召兵」 + 护法神通玉珠 -->
+    <view class="cast-area">
+      <view
+        class="cast-seal-btn {{ui.canCast ? 'ready' : 'disabled'}} {{ui.guaranteedTripleCharges > 0 ? 'triple-glow' : ''}}"
+        bindtap="onStartDrop"
+      >
+        <text class="cast-title serif">{{ui.guaranteedTripleCharges > 0 ? '✦ 天命必三连 ✦' : '✦ 起卦召兵 ✦'}}</text>
+        <text class="cast-sub">灵卦 {{ui.divination.charges}}/{{ui.divination.maxCharges}} · 充能 {{ui.divination.chargePct}}%</text>
       </view>
-    </view>
-  </view>
 
-  <!-- 底部操作台：落球与激战阶段（与布阵台等高锁定，零跳动） -->
-  <view class="control-dock combat-dock {{ui.availableCaptains.length > 1 ? 'tall-dock' : ''}}" wx:if="{{ui && (ui.phase === 'DROPPING' || ui.phase === 'FIGHTING')}}">
-    <view class="combat-meta-row">
-      <text class="combat-badge ally">我方精锐 {{ui.allyAliveCount}}/12</text>
-      <text class="combat-badge enemy">敌方存活 {{ui.enemyAliveCount}}</text>
-    </view>
-    <view class="combat-tip" wx:if="{{ui.hasBossWarning}}">
-      ⚠️ 妖王蓄力中！速点战场红色阵圈触发【御风闪避】！
-    </view>
-    <view class="combat-tip muted" wx:else>
-      {{ui.phase === 'DROPPING' ? '前线激战 + 灵珠落盘实时增援中...' : '全军激战中，蓄满灵力点击释放护法神通'}}
-    </view>
-
-    <view
-      class="skill-bar {{ui.skillReady ? 'ready' : ''}}"
-      bindtap="onTriggerSkill"
-    >
-      <view class="skill-fill" style="width: {{ui.energy}}%;"></view>
-      <view class="skill-content">
-        <text class="skill-title">{{ui.captainName}} · {{ui.captainActiveName}}</text>
-        <text class="skill-status">{{ui.skillReady ? '点击释放神通！' : ('蓄能 ' + ui.energy + '%')}}</text>
+      <view
+        class="captain-orb-btn {{ui.skillReady ? 'ready' : ''}}"
+        bindtap="onTriggerSkill"
+      >
+        <text class="orb-title serif">{{ui.captainActiveName}}</text>
+        <text class="orb-pct">{{ui.skillReady ? '释放神通' : (ui.energy + '%')}}</text>
       </view>
     </view>
   </view>

@@ -7,6 +7,7 @@
 const { createPRNG } = require('./prng');
 const { getPlayerUnitStats, ENEMY_UNITS } = require('../data/units');
 const { getCaptainStats } = require('../data/captains');
+const { formatCupMult } = require('./physics');
 
 const ARENA_W = 640;
 const ARENA_H = 340;
@@ -60,6 +61,8 @@ class AutoBattleEngine {
     this.waveEnemyInitialHp = 1;
     this.waveAllyPeakHp = 1;
     this.vanguardSpawned = false;
+    this.skyBeams = [];
+    this.divinationBanner = null;
   }
 
   setTimeLimit(seconds) {
@@ -508,6 +511,157 @@ class AutoBattleEngine {
   }
 
   /**
+   * 五行起卦 · 三印连携召兵（散阵 / 阴阳合璧 / 天命三连金冠仙尊 + 令符天雷轰阵）
+   */
+  summonFromDivination(result) {
+    if (!result || !Array.isArray(result.summons)) return;
+    if (result.peakMult > this.maxCupHit) this.maxCupHit = result.peakMult;
+
+    // 1. 若激活「引雷符」，直接劈落九霄天雷轰炸最前排敌军！
+    if (result.thunderStrikePower > 0 && this.enemyUnits.length > 0) {
+      const targets = this.enemyUnits
+        .filter((e) => e.hp > 0)
+        .sort((a, b) => a.x - b.x)
+        .slice(0, 3);
+      const thunderDmg = Math.round(95 * result.thunderStrikePower * this.perkBuffs.atkMul);
+      targets.forEach((e) => {
+        this.effects.push({
+          type: 'lightning',
+          x: e.x,
+          y: e.y,
+          color: '#fef08a',
+          life: 0.42,
+          maxLife: 0.42
+        });
+        this._dealDamage(e, thunderDmg, '#fbd38d', true, 72, 65);
+      });
+      this.screenShake = Math.max(this.screenShake, 0.22);
+      this._spawnDamageText(ARENA_W * 0.52, GROUND_TOP + 24, '⚡ 引雷符 · 九霄天雷破阵！', '#fef08a', true);
+    }
+
+    // 2. 按三印连携结果天降仙兵
+    let leadName = '';
+    for (let s = 0; s < result.summons.length; s++) {
+      const item = result.summons[s];
+      const unitLevel = this.unitLevels[item.unitId] || 1;
+      const base = getPlayerUnitStats(item.unitId, unitLevel);
+      if (!leadName) leadName = base.name;
+      const capBuff = this.captainStats.effectiveBuffs;
+
+      let roleAtkMul = 1.0;
+      if (base.role === 'melee') roleAtkMul = capBuff.meleeMul;
+      else if (base.role === 'ranged') roleAtkMul = capBuff.rangedMul;
+      else if (base.role === 'splash') roleAtkMul = capBuff.splashMul;
+      else if (base.role === 'elite') roleAtkMul = Math.max(capBuff.meleeMul, capBuff.splashMul);
+
+      const spawnCount = item.count || 1;
+      this.summonedTotal += spawnCount;
+
+      for (let i = 0; i < spawnCount; i++) {
+        // 满员 12 人转为全军赤金灵气灌顶
+        if (this.allyUnits.length >= MAX_ALLIES) {
+          const boost = item.tier >= 3 ? 0.16 : (item.tier >= 2 ? 0.1 : 0.06);
+          this.allyUnits.forEach((u) => {
+            u.atk = Math.round(u.atk * (1 + boost * 0.6));
+            u.maxHp = Math.round(u.maxHp * (1 + boost * 0.45));
+            u.hp = Math.min(u.maxHp, u.hp + Math.round(u.maxHp * 0.28));
+            if (item.shieldRatio > 0) {
+              u.shield = Math.min(Math.round(u.maxHp * 0.6), (u.shield || 0) + Math.round(u.maxHp * item.shieldRatio));
+            }
+          });
+          this._spawnDamageText(175, GROUND_TOP + 26, `✦ 全军仙气灌顶 +${Math.round(boost * 100)}%`, '#fbd38d', true);
+          continue;
+        }
+
+        const isLeadElite = i === 0 && item.tier >= 2;
+        const power = 0.78 * Math.pow(Math.max(0.8, item.mult), 0.44) * (isLeadElite ? 1.15 : 0.92);
+        const unitScale = base.scale * (item.tier >= 3 ? 1.26 : (item.tier >= 2 ? 1.13 : 1.0));
+        const hp = Math.max(45, Math.round(base.hp * item.hpMul * capBuff.hpMul * this.perkBuffs.hpMul * power));
+        const atk = Math.max(10, Math.round(base.atk * item.atkMul * capBuff.atkMul * roleAtkMul * this.perkBuffs.atkMul * power));
+        const speed = base.speed * capBuff.speedMul * this.perkBuffs.speedMul;
+
+        const laneY = GROUND_TOP + 24 + this.rng() * (GROUND_BOTTOM - GROUND_TOP - 48);
+        const startX = ARENA_LEFT + 18 + ((s * 2 + i) % 4) * 20;
+
+        const unit = this._createAllyUnit({
+          id: base.id,
+          name: base.name,
+          shortName: base.shortName,
+          role: base.role,
+          visualType: base.visualType,
+          color: base.color,
+          accent: base.accent,
+          x: startX,
+          y: laneY,
+          hp,
+          atk,
+          range: base.range,
+          speed,
+          attackInterval: base.attackInterval,
+          splashRadius: base.splashRadius + (item.splashBonus ? 28 : 0),
+          radius: Math.round(base.radius * (item.tier >= 3 ? 1.12 : 1.0)),
+          scale: unitScale,
+          tier: isLeadElite ? item.tier : Math.min(2, item.tier),
+          unitLevel,
+          skillName: base.skillName,
+          skillType: base.skillType,
+          maxRage: base.skillRageMax || 3
+        });
+
+        if (item.shieldRatio > 0) {
+          unit.shield = Math.round(unit.maxHp * item.shieldRatio);
+          unit.maxShield = unit.shield;
+        }
+
+        this.allyUnits.push(unit);
+        const beamColor = item.tier >= 3 ? '#f6e05e' : (item.tier >= 2 ? '#fbd38d' : base.color);
+        this.skyBeams.push({
+          x: startX,
+          y: laneY,
+          color: beamColor,
+          isTriple: item.tier >= 3,
+          life: 0.48,
+          maxLife: 0.48
+        });
+        this.effects.push({
+          type: 'shockwave',
+          x: startX,
+          y: laneY + 6,
+          radius: 8,
+          maxRadius: item.tier >= 3 ? 58 : 34,
+          color: beamColor,
+          life: 0.36,
+          maxLife: 0.36
+        });
+      }
+    }
+
+    // 3. 天命三连 / 阴阳合璧全屏仙宫播报
+    if (result.comboType === 'triple') {
+      this.screenShake = Math.max(this.screenShake, 0.32);
+      this.divinationBanner = {
+        title: `★ 天命三连 · ${leadName}仙尊降世 ★`,
+        sub: `三印同源 ${formatCupMult(result.peakMult)} 满怒必杀！`,
+        color: '#fef08a',
+        isTriple: true,
+        life: 1.65,
+        maxLife: 1.65
+      };
+    } else if (result.comboType === 'pair') {
+      this.divinationBanner = {
+        title: `✦ 阴阳合璧 · ${leadName}精锐 ✦`,
+        sub: `双印共鸣 ${formatCupMult(result.peakMult)} 落地满怒`,
+        color: '#fbd38d',
+        isTriple: false,
+        life: 1.05,
+        maxLife: 1.05
+      };
+    }
+
+    this._syncAllyPeakHp();
+  }
+
+  /**
    * 释放护法本命神通
    */
   triggerCaptainSkill() {
@@ -611,6 +765,14 @@ class AutoBattleEngine {
   step(dt, combatActive) {
     if (this.screenShake > 0) {
       this.screenShake = Math.max(0, this.screenShake - dt);
+    }
+    for (let i = this.skyBeams.length - 1; i >= 0; i--) {
+      this.skyBeams[i].life -= dt;
+      if (this.skyBeams[i].life <= 0) this.skyBeams.splice(i, 1);
+    }
+    if (this.divinationBanner) {
+      this.divinationBanner.life -= dt;
+      if (this.divinationBanner.life <= 0) this.divinationBanner = null;
     }
     this._updateVisuals(dt);
 

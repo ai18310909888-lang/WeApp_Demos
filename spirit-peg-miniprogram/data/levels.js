@@ -151,9 +151,9 @@ const LEVELS = [
     id: 3,
     chapter: 1,
     name: '毒蛛幽径 · 限时斩首',
-    missionTag: '42秒斩首',
-    timeLimit: 42,
-    story: { speaker: '青鸾剑仙', line: '万毒妖姬正在林间聚毒！必须在 42 秒内将其速斩，切莫恋战！' },
+    missionTag: '32秒斩首',
+    timeLimit: 32,
+    story: { speaker: '青鸾剑仙', line: '万毒妖姬正在林间聚毒！必须在 32 秒内将其速斩，切莫恋战！' },
     boardId: 'classic',
     rounds: 2,
     balls: ['sword', 'archer', 'golem', 'thunder', 'sword', 'archer'],
@@ -164,7 +164,7 @@ const LEVELS = [
     hazard: null,
     rewardStones: 130,
     rewardShards: 2,
-    enemyScale: 3.5
+    enemyScale: 4.65
   },
   {
     id: 4,
@@ -183,7 +183,7 @@ const LEVELS = [
     hazard: { type: 'wind', strength: 56, label: '山谷妖风' },
     rewardStones: 165,
     rewardShards: 3,
-    enemyScale: 4.1
+    enemyScale: 4.45
   },
   {
     id: 5,

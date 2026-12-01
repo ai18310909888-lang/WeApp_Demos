@@ -148,7 +148,12 @@ Page({
 
   onSelectHandPin(e) {
     const idx = Number(e.currentTarget.dataset.index);
-    if (this._controller) this._controller.selectHandSlot(idx);
+    if (this._controller) this._controller.toggleHandTalisman(idx);
+  },
+
+  onToggleSlotLock(e) {
+    const idx = Number(e.currentTarget.dataset.index);
+    if (this._controller) this._controller.toggleSlotLock(idx);
   },
 
   onSelectCaptain(e) {
@@ -158,7 +163,7 @@ Page({
 
   onStartDrop() {
     if (!this._controller) return;
-    this._controller.startDrop();
+    this._controller.castDivination();
   },
 
   onToggleSpeed() {
