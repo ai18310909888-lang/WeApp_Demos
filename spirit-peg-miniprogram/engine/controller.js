@@ -502,7 +502,11 @@ class GameController {
         } else {
           this._finishGame(true);
         }
-      } else if (res.status === 'defeat' || res.status === 'timeout') {
+      } else if (
+        res.status === 'defeat' ||
+        res.status === 'timeout' ||
+        (this.battle.allyUnits.length === 0 && !this.divination.spinning)
+      ) {
         this._finishGame(false);
       }
       return;

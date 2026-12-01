@@ -284,12 +284,36 @@ async function testNewModesAndLinearDifficulty() {
   console.log(`✓ 线性卡点、无尽镇妖塔（实测连爬 ${towerSum.floorsCleared} 层）与残局破阵闭环全部通过`);
 }
 
+function testImmediateDefeatOnZeroAllies() {
+  let sum = null;
+  const ctrl = new GameController({
+    mode: 'campaign',
+    stageId: 5,
+    profile: storage.resetProfileForTest(),
+    onFinish: (s) => { sum = s; }
+  });
+  ctrl.castDivination();
+  for (let i = 0; i < 40; i++) ctrl.update(1 / 60);
+  assert.strictEqual(ctrl.phase, 'FIGHTING');
+  assert.strictEqual(ctrl.divination.spinning, false);
+
+  // 模拟我方全部阵亡（仙门 0%），即使护阵仍有满血，下一帧也应立刻判负结束
+  ctrl.battle.allyUnits = [];
+  assert.strictEqual(ctrl.battle.getArmyHpStats().allyPct, 0);
+  assert.ok(ctrl.battle.baseHp > 0);
+  ctrl.update(1 / 60);
+  assert.strictEqual(ctrl.phase, 'DEFEAT', '仙门 0% 时必须立刻结束，不得干等护阵掉血');
+  assert.strictEqual(sum && sum.victory, false);
+  console.log('✓ 仙门 0% 即时结束判负验证通过');
+}
+
 async function main() {
   const rootDir = path.resolve(__dirname, '..');
   checkAllJsonFiles(rootDir);
   testStorageAndProgression();
   testShareCodec();
   testDivinationEngineAndCombos();
+  testImmediateDefeatOnZeroAllies();
   testDeterminismAndDifficultyCurve();
   await testRewardedVideoAdFlows();
   await testNewModesAndLinearDifficulty();
