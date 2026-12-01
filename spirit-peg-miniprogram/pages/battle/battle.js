@@ -171,6 +171,15 @@ Page({
     this.setData({ isMuted: muted });
   },
 
+  onToggleBoardOverlay() {
+    if (!this._controller) return;
+    this._controller.toggleBoardOverlay();
+  },
+
+  onBackHome() {
+    wx.navigateBack({ delta: 1 });
+  },
+
   onTriggerSkill() {
     if (!this._controller) return;
     const ok = this._controller.triggerCaptainSkill();

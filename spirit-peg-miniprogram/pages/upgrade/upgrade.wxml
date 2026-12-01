@@ -41,6 +41,7 @@
           <view class="tag tag-jade">{{item.tag}}</view>
         </view>
         <text class="item-desc text-muted">{{item.desc}}</text>
+        <text class="item-desc" style="color:#f6e05e;" wx:if="{{item.skillName}}">✦ 绝技【{{item.skillName}}】{{item.skillDesc}}</text>
         <view class="stat-line">
           <text>气血 <text class="text-jade">{{item.hp}}</text></text>
           <text>攻击 <text class="text-gold">{{item.atk}}</text></text>

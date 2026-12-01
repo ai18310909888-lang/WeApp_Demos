@@ -1,7 +1,8 @@
 <view class="battle-page">
-  <!-- 顶部精简状态栏 -->
+  <!-- 顶部精简状态栏（横屏自定义导航 + 阵盘浮层收展） -->
   <view class="battle-hud" wx:if="{{ui}}">
     <view class="hud-left">
+      <view class="speed-btn" bindtap="onBackHome">←</view>
       <text class="hud-title">{{ui.title}}</text>
       <view class="hud-tags">
         <text class="hud-chip">波次 {{ui.roundText}}</text>
@@ -12,6 +13,7 @@
     </view>
     <view class="hud-right">
       <text class="timer-pill" wx:if="{{ui.phase === 'FIGHTING' || ui.phase === 'DROPPING'}}">{{ui.timeLeft}}s</text>
+      <view class="speed-btn" wx:if="{{ui.phase === 'FIGHTING' || ui.phase === 'DROPPING'}}" bindtap="onToggleBoardOverlay">{{ui.boardOverlayVisible ? '收盘' : '☯阵盘'}}</view>
       <view class="speed-btn" bindtap="onToggleMute">{{isMuted ? '🔇' : '🔊'}}</view>
       <view class="speed-btn" bindtap="onToggleSpeed">{{ui.speedMultiplier}}×</view>
     </view>

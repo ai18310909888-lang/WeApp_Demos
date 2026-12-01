@@ -6,11 +6,13 @@
     "pages/daily/daily"
   ],
   "window": {
+    "pageOrientation": "landscape",
+    "navigationStyle": "custom",
     "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#0d1b2a",
+    "navigationBarBackgroundColor": "#140f0d",
     "navigationBarTitleText": "聚灵弹阵",
     "navigationBarTextStyle": "white",
-    "backgroundColor": "#0d1b2a"
+    "backgroundColor": "#140f0d"
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json"

@@ -8,12 +8,12 @@ const { createPRNG } = require('./prng');
 const { getPlayerUnitStats, ENEMY_UNITS } = require('../data/units');
 const { getCaptainStats } = require('../data/captains');
 
-const ARENA_W = 560;
+const ARENA_W = 640;
 const ARENA_H = 340;
-const GROUND_TOP = 76;
-const GROUND_BOTTOM = 302;
-const ARENA_LEFT = 24;
-const ARENA_RIGHT = 536;
+const GROUND_TOP = 72;
+const GROUND_BOTTOM = 304;
+const ARENA_LEFT = 28;
+const ARENA_RIGHT = 612;
 const MAX_BATTLE_TIME = 65;
 const MAX_ALLIES = 12;
 
@@ -158,7 +158,11 @@ class AutoBattleEngine {
       splashRadius: swordBase.splashRadius,
       radius: swordBase.radius,
       scale: swordBase.scale,
-      tier: 1
+      tier: 1,
+      unitLevel: this.unitLevels.sword || 1,
+      skillName: swordBase.skillName,
+      skillType: swordBase.skillType,
+      maxRage: swordBase.skillRageMax || 3
     }));
 
     this.vanguardSpawned = true;
@@ -166,6 +170,7 @@ class AutoBattleEngine {
   }
 
   _createAllyUnit(opts) {
+    const maxRage = opts.maxRage || 3;
     return {
       uid: ++this.uidCounter,
       side: 'ally',
@@ -180,6 +185,8 @@ class AutoBattleEngine {
       y: opts.y,
       hp: opts.hp,
       maxHp: opts.hp,
+      shield: 0,
+      maxShield: 0,
       atk: opts.atk,
       range: opts.range,
       speed: opts.speed,
@@ -192,6 +199,13 @@ class AutoBattleEngine {
       radius: opts.radius || 15,
       scale: opts.scale || 1.0,
       tier: opts.tier || 1,
+      unitLevel: opts.unitLevel || 1,
+      skillName: opts.skillName || '',
+      skillType: opts.skillType || '',
+      rage: opts.skillType && (opts.tier || 1) >= 2 ? maxRage : 0,
+      maxRage,
+      hasteTimer: 0,
+      skillCastFlash: 0,
       isCaptain: Boolean(opts.isCaptain),
       isBoss: false,
       animState: 'idle',
@@ -394,7 +408,7 @@ class AutoBattleEngine {
       });
       this._spawnDamageText(130, GROUND_TOP + 24, `全军灵气灌顶 +${Math.round(boostRatio * 100)}%`, '#fbd38d', true);
       this._syncAllyPeakHp();
-      return;
+      return [{ x: 160, y: (GROUND_TOP + GROUND_BOTTOM) / 2, color: '#fbd38d', isElite: true }];
     }
 
     const unitLevel = this.unitLevels[ball.unitId] || 1;
@@ -435,6 +449,7 @@ class AutoBattleEngine {
       ? mult * 0.72
       : Math.pow(mult / spawnCount, 0.58);
 
+    const spawnedPositions = [];
     for (let i = 0; i < spawnCount; i++) {
       const isLeadElite = i === 0 && tier >= 2;
       const unitScale = base.scale * (isLeadElite ? scaleMul : Math.min(1.06, scaleMul));
@@ -443,7 +458,7 @@ class AutoBattleEngine {
       const speed = base.speed * capBuff.speedMul * this.perkBuffs.speedMul;
 
       const laneY = GROUND_TOP + 22 + this.rng() * (GROUND_BOTTOM - GROUND_TOP - 44);
-      const startX = ARENA_LEFT + 6 + i * 16;
+      const startX = ARENA_LEFT + 10 + i * 18;
 
       this.allyUnits.push(this._createAllyUnit({
         id: base.id,
@@ -463,10 +478,25 @@ class AutoBattleEngine {
         splashRadius: base.splashRadius + (ball.splashBonus ? 28 : 0),
         radius: Math.round(base.radius * (isLeadElite ? 1.1 : 1.0)),
         scale: unitScale,
-        tier: isLeadElite ? tier : Math.min(1, tier)
+        tier: isLeadElite ? tier : Math.min(1, tier),
+        unitLevel,
+        skillName: base.skillName,
+        skillType: base.skillType,
+        maxRage: base.skillRageMax || 3
       }));
 
+      spawnedPositions.push({ x: startX, y: laneY, color: isLeadElite ? '#fbd38d' : base.color, isElite: isLeadElite });
       this._spawnDust(startX + 6, laneY + 8, 2, 0.9);
+      this.effects.push({
+        type: 'shockwave',
+        x: startX,
+        y: laneY + 6,
+        radius: 6,
+        maxRadius: isLeadElite ? 42 : 26,
+        color: isLeadElite ? '#fbd38d' : base.color,
+        life: 0.32,
+        maxLife: 0.32
+      });
     }
 
     if (tier >= 3) {
@@ -474,6 +504,7 @@ class AutoBattleEngine {
     }
 
     this._syncAllyPeakHp();
+    return spawnedPositions;
   }
 
   /**
@@ -762,12 +793,16 @@ class AutoBattleEngine {
     for (let i = 0; i < units.length; i++) {
       const u = units[i];
       if (u.hp <= 0) continue;
+      if (u.hasteTimer > 0) u.hasteTimer = Math.max(0, u.hasteTimer - dt);
+      if (u.skillCastFlash > 0) u.skillCastFlash = Math.max(0, u.skillCastFlash - dt * 2.8);
+      const hasteMul = u.hasteTimer > 0 ? 1.28 : 1.0;
+
       if (u.stunTimer > 0 || u.knockbackZ > 2 || u.hitFreeze > 0) {
         u.animState = 'hit';
         continue;
       }
 
-      if (u.attackTimer > 0) u.attackTimer -= dt;
+      if (u.attackTimer > 0) u.attackTimer -= dt * hasteMul;
 
       let target = null;
       let bestDist = Infinity;
@@ -795,7 +830,7 @@ class AutoBattleEngine {
         } else {
           u.animState = 'walk';
           const prevSin = Math.sin(u.walkPhase);
-          u.walkPhase += dt * (u.speed * 0.19);
+          u.walkPhase += dt * (u.speed * hasteMul * 0.19);
           // 奔跑落地瞬间冒出极淡的轻尘，消除机械滑冰感
           if (prevSin < 0 && Math.sin(u.walkPhase) >= 0 && this.rng() < 0.45) {
             this._spawnDust(u.x - forwardDir * 6, u.y + 10, 1, 0.52);
@@ -803,8 +838,8 @@ class AutoBattleEngine {
           const dx = target.x - u.x;
           const dy = target.y - u.y;
           const len = Math.hypot(dx, dy) || 1;
-          u.x += (dx / len) * u.speed * dt;
-          u.y += (dy / len) * u.speed * 0.72 * dt;
+          u.x += (dx / len) * u.speed * hasteMul * dt;
+          u.y += (dy / len) * u.speed * hasteMul * 0.72 * dt;
         }
       } else if (u.side === 'enemy') {
         if (u.x <= ARENA_LEFT + 18) {
@@ -834,6 +869,17 @@ class AutoBattleEngine {
     if (!target || target.hp <= 0) {
       target = enemyList.find((e) => e.hp > 0);
       if (!target) return;
+    }
+
+    // 我方兵种满怒自动释放专属主动技能（Lv3 起效果强化 +25%）
+    if (attacker.side === 'ally' && attacker.skillType) {
+      if ((attacker.rage || 0) >= (attacker.maxRage || 3)) {
+        attacker.rage = 0;
+        attacker.skillCastFlash = 1.0;
+        this._executeUnitSkill(attacker, target, enemyList);
+        return;
+      }
+      attacker.rage = Math.min(attacker.maxRage || 3, (attacker.rage || 0) + 1);
     }
 
     const isRanged = attacker.range >= 90;
@@ -950,9 +996,172 @@ class AutoBattleEngine {
     }
   }
 
+  /**
+   * 5 大我方兵种专属满怒主动技能
+   */
+  _executeUnitSkill(attacker, target, enemyList) {
+    const lvMul = (attacker.unitLevel || 1) >= 3 ? 1.25 : 1.0;
+    const type = attacker.skillType;
+    this.energy = Math.min(100, this.energy + 4.5);
+
+    if (type === 'sword_wave') {
+      // 青云剑修：御剑穿心（穿透直线剑气波，洞穿最多 4 敌）
+      const dmg = Math.round(attacker.atk * 1.48 * lvMul);
+      const endX = Math.min(ARENA_RIGHT, attacker.x + 210);
+      this.effects.push({
+        type: 'sword_wave',
+        x: attacker.x + 14,
+        y: attacker.y - 18,
+        endX,
+        color: '#5eead4',
+        life: 0.34,
+        maxLife: 0.34
+      });
+      this._spawnDamageText(attacker.x + 12, attacker.y - 44, '御剑穿心!', '#5eead4', false);
+      const victims = enemyList
+        .filter((e) => e.hp > 0 && e.x >= attacker.x - 10 && e.x <= endX + 16 && Math.abs(e.y - attacker.y) <= 52)
+        .sort((a, b) => a.x - b.x)
+        .slice(0, 4);
+      if (victims.length === 0 && target && target.hp > 0) victims.push(target);
+      victims.forEach((e) => this._dealDamage(e, dmg, '#5eead4', true, 76, 42));
+      this.screenShake = Math.max(this.screenShake, 0.12);
+    } else if (type === 'triple_arrow') {
+      // 灵羽箭修：三星连珠（扇形齐射 3 支光羽穿透箭）
+      const dmg = Math.round(attacker.atk * 0.92 * lvMul);
+      const sx = attacker.x + 20 * attacker.scale;
+      const sy = attacker.y - 24 * attacker.scale;
+      const alive = enemyList.filter((e) => e.hp > 0).sort((a, b) => Math.hypot(a.x - attacker.x, a.y - attacker.y) - Math.hypot(b.x - attacker.x, b.y - attacker.y));
+      this._spawnDamageText(attacker.x, attacker.y - 44, '三星连珠!', '#90cdf4', false);
+      this.effects.push({ type: 'muzzle', x: sx, y: sy, radius: 8, maxRadius: 28, color: '#63b3ed', life: 0.22, maxLife: 0.22 });
+      for (let i = 0; i < 3; i++) {
+        const tRef = alive[i % Math.max(1, alive.length)] || target;
+        if (!tRef) continue;
+        const spreadY = (i - 1) * 14;
+        const dist = Math.hypot(tRef.x - sx, tRef.y - sy);
+        this.projectiles.push({
+          kind: 'arrow',
+          side: 'ally',
+          x: sx,
+          y: sy,
+          startX: sx,
+          startY: sy,
+          targetX: tRef.x,
+          targetY: tRef.y - 16 + spreadY,
+          targetRef: tRef,
+          t: 0,
+          duration: Math.max(0.16, Math.min(0.65, dist / 390)),
+          arcHeight: 20 + i * 8,
+          dmg,
+          isCrit: i === 1,
+          splashRadius: 0,
+          color: '#63b3ed',
+          spin: 0,
+          trail: []
+        });
+      }
+    } else if (type === 'quake_shield') {
+      // 玄甲重傀：震岳金身（重锤震地击退+眩晕，并套 28% 金色护盾）
+      const dmg = Math.round(attacker.atk * 1.32 * lvMul);
+      const shieldAdd = Math.round(attacker.maxHp * 0.28 * lvMul);
+      attacker.shield = Math.min(Math.round(attacker.maxHp * 0.6), (attacker.shield || 0) + shieldAdd);
+      attacker.maxShield = Math.max(attacker.maxShield || 0, attacker.shield);
+      this.effects.push({
+        type: 'shockwave',
+        x: attacker.x + 20,
+        y: attacker.y + 8,
+        radius: 12,
+        maxRadius: 96,
+        color: '#fbd38d',
+        life: 0.38,
+        maxLife: 0.38
+      });
+      this._spawnDamageText(attacker.x, attacker.y - 48, '震岳金身!', '#fbd38d', false);
+      this._spawnDust(attacker.x + 16, attacker.y + 10, 5, 1.3);
+      enemyList.forEach((e) => {
+        if (e.hp > 0 && Math.hypot(e.x - (attacker.x + 22), e.y - attacker.y) <= 95) {
+          this._dealDamage(e, dmg, '#f6ad55', true, 105, 68);
+          e.stunTimer = Math.max(e.stunTimer || 0, e.isBoss ? 0.45 : 0.9);
+        }
+      });
+      this.screenShake = Math.max(this.screenShake, 0.2);
+    } else if (type === 'chain_lightning') {
+      // 紫霄雷修：九霄链雷（紫色闪电链在 3 名敌人间弹射）
+      const dmg = Math.round(attacker.atk * 1.24 * lvMul);
+      const chain = [];
+      const used = new Set();
+      let cur = target;
+      for (let hop = 0; hop < 3 && cur && cur.hp > 0; hop++) {
+        chain.push(cur);
+        used.add(cur.uid);
+        let next = null;
+        let best = 155;
+        for (let i = 0; i < enemyList.length; i++) {
+          const e = enemyList[i];
+          if (e.hp <= 0 || used.has(e.uid)) continue;
+          const d = Math.hypot(e.x - cur.x, e.y - cur.y);
+          if (d < best) { best = d; next = e; }
+        }
+        cur = next;
+      }
+      if (chain.length > 0) {
+        const pts = [{ x: attacker.x + 12, y: attacker.y - 26 }].concat(chain.map((e) => ({ x: e.x, y: e.y - 20 })));
+        this.effects.push({
+          type: 'chain_lightning',
+          points: pts,
+          color: '#d6bcfa',
+          life: 0.34,
+          maxLife: 0.34
+        });
+        this._spawnDamageText(attacker.x, attacker.y - 46, '九霄链雷!', '#d6bcfa', false);
+        chain.forEach((e, idx) => {
+          this._dealDamage(e, Math.round(dmg * (1 - idx * 0.1)), '#d6bcfa', idx === 0, 52, 46);
+        });
+        this.screenShake = Math.max(this.screenShake, 0.16);
+      }
+    } else if (type === 'lotus_heal') {
+      // 金丹真传：青莲护脉（治疗附近友军 + 3s 攻速提升 + 震伤近敌）
+      const healRatio = 0.20 * lvMul;
+      const dmg = Math.round(attacker.atk * 1.18 * lvMul);
+      this.effects.push({
+        type: 'lotus_heal',
+        x: attacker.x,
+        y: attacker.y + 4,
+        radius: 16,
+        maxRadius: 128,
+        color: '#68d391',
+        life: 0.48,
+        maxLife: 0.48
+      });
+      this._spawnDamageText(attacker.x, attacker.y - 48, '青莲护脉!', '#68d391', false);
+      this.allyUnits.forEach((a) => {
+        if (a.hp > 0 && Math.hypot(a.x - attacker.x, a.y - attacker.y) <= 145) {
+          const heal = Math.round(a.maxHp * healRatio);
+          a.hp = Math.min(a.maxHp, a.hp + heal);
+          a.hasteTimer = Math.max(a.hasteTimer || 0, 3.0);
+        }
+      });
+      enemyList.forEach((e) => {
+        if (e.hp > 0 && Math.hypot(e.x - attacker.x, e.y - attacker.y) <= 95) {
+          this._dealDamage(e, dmg, '#fef08a', true, 78, 48);
+        }
+      });
+    }
+  }
+
   _dealDamage(target, dmg, color, isCrit, kbVx = 0, kbVz = 0) {
     if (!target || target.hp <= 0) return;
-    target.hp -= dmg;
+    let remainingDmg = dmg;
+    if (target.shield > 0) {
+      const absorbed = Math.min(target.shield, remainingDmg);
+      target.shield -= absorbed;
+      remainingDmg -= absorbed;
+      this._spawnSparks(target.x, target.y - 22, '#fbd38d', 4, kbVx >= 0 ? 1 : -1);
+      if (remainingDmg <= 0) {
+        this._spawnDamageText(target.x, target.y - 32, '金盾抵挡', '#fbd38d', false);
+        return;
+      }
+    }
+    target.hp -= remainingDmg;
     target.hitFlash = 1.0;
     target.hitSquash = isCrit ? 1.0 : 0.72;
     if (isCrit || Math.abs(kbVx) >= 85) {

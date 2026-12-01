@@ -51,6 +51,12 @@ class GameController {
     this.storyBanner = null;
     this.missionTag = '';
 
+    // 上层半透明聚灵浮层状态（布阵/落珠展开，落完自动退场，全屏看底层激战）
+    this.boardOverlayVisible = true;
+    this.boardOverlayAnim = 1.0;
+    this.boardAutoHideTimer = -1;
+    this.spawnBeams = [];
+
     if (this.mode === 'campaign') {
       const lv = getLevelById(config.stageId || 1);
       const board = getBoardTemplate(lv.boardId);
@@ -171,7 +177,19 @@ class GameController {
       pinLevels,
       onBallEnterCup: (ball, cupIdx, mult) => {
         audioService.playSfx(mult >= 4 ? 'cup_jackpot' : 'cup_normal');
-        this.battle.summonFromBall(ball, mult);
+        const spawned = this.battle.summonFromBall(ball, mult) || [];
+        for (let i = 0; i < spawned.length; i++) {
+          const p = spawned[i];
+          this.spawnBeams.push({
+            cupIdx,
+            targetX: p.x,
+            targetY: p.y - 14,
+            color: p.color || ball.color || '#fbd38d',
+            isElite: Boolean(p.isElite),
+            t: 0,
+            duration: 0.44
+          });
+        }
       },
       onEvent: (ev) => {
         if (ev.type === 'peg_hit') {
@@ -180,6 +198,7 @@ class GameController {
           audioService.playSfx('special_hit');
         } else if (ev.type === 'drop_complete' && this.phase === 'DROPPING') {
           this.phase = 'FIGHTING';
+          this.boardAutoHideTimer = 0.65;
           this._emitUI();
         }
       }
@@ -309,9 +328,23 @@ class GameController {
     this.phase = 'DROPPING';
     this.battle.reviveFromDefeat();
     this.physics.enqueueBalls(['elixir', 'golem', 'thunder']);
+    this.boardOverlayVisible = true;
+    this.boardAutoHideTimer = -1;
     audioService.playSfx('skill');
     this._emitUI();
     return true;
+  }
+
+  toggleBoardOverlay(forceVisible) {
+    if (this.phase === 'PREPARE') {
+      this.boardOverlayVisible = true;
+      this.boardAutoHideTimer = -1;
+      return true;
+    }
+    this.boardOverlayVisible = typeof forceVisible === 'boolean' ? forceVisible : !this.boardOverlayVisible;
+    this.boardAutoHideTimer = -1;
+    this._emitUI();
+    return this.boardOverlayVisible;
   }
 
   triggerCaptainSkill() {
@@ -365,7 +398,19 @@ class GameController {
     }
     const layout = computeLayout(canvasWidth, canvasHeight);
 
+    // 激战/落珠期间：点击左上角八卦聚灵徽章可随时展开/收起浮层
     if (this.phase === 'DROPPING' || this.phase === 'FIGHTING') {
+      const badge = layout.badgeRect;
+      if (badge && px >= badge.x && px <= badge.x + badge.w && py >= badge.y && py <= badge.y + badge.h) {
+        this.toggleBoardOverlay();
+        return;
+      }
+      // 浮层展开时若点击浮层外区域且已处于纯激战期，顺手收起浮层不挡视野
+      const br = layout.boardRect;
+      const insideBoard = this.boardOverlayVisible && px >= br.x && px <= br.x + br.w && py >= br.y && py <= br.y + br.h;
+      if (this.phase === 'FIGHTING' && this.boardOverlayVisible && !insideBoard) {
+        this.toggleBoardOverlay(false);
+      }
       const ar = layout.arenaRect;
       if (px >= ar.x && px <= ar.x + ar.w && py >= ar.y && py <= ar.y + ar.h) {
         const ax = (px - ar.x) / ar.scale;
@@ -395,6 +440,8 @@ class GameController {
     if (this.phase !== 'PREPARE') return false;
     this.storyBanner = null;
     this.phase = 'DROPPING';
+    this.boardOverlayVisible = true;
+    this.boardAutoHideTimer = -1;
     const roundBalls = this.stageData.balls.concat(this.extraBallsNextRound);
     this.extraBallsNextRound = [];
     const roundSeed = this.stageData.seed + this.currentRound * 997;
@@ -454,6 +501,8 @@ class GameController {
       this.battle.prepareNextWave();
       this.battle.spawnEnemyWave(tf.wave, tf.enemyScale);
       this.phase = 'PREPARE';
+      this.boardOverlayVisible = true;
+      this.boardAutoHideTimer = -1;
       this._emitUI();
       return;
     }
@@ -463,6 +512,8 @@ class GameController {
     this.battle.prepareNextWave();
     this.battle.spawnEnemyWave(this.stageData.waves[this.currentRound], this.stageData.enemyScale);
     this.phase = 'PREPARE';
+    this.boardOverlayVisible = true;
+    this.boardAutoHideTimer = -1;
     this._emitUI();
   }
 
@@ -498,6 +549,33 @@ class GameController {
 
   _fixedStep(dt) {
     this.physics.step(dt);
+
+    // 上层聚灵浮层平滑进退场动画 & 落完自动收起
+    if (this.boardAutoHideTimer > 0) {
+      this.boardAutoHideTimer -= dt;
+      if (this.boardAutoHideTimer <= 0) {
+        this.boardAutoHideTimer = -1;
+        if (this.phase === 'FIGHTING') {
+          this.boardOverlayVisible = false;
+          this._emitUI();
+        }
+      }
+    }
+    const targetAnim = this.boardOverlayVisible ? 1 : 0;
+    const animSpd = dt * 6.5;
+    if (this.boardOverlayAnim < targetAnim) {
+      this.boardOverlayAnim = Math.min(1, this.boardOverlayAnim + animSpd);
+    } else if (this.boardOverlayAnim > targetAnim) {
+      this.boardOverlayAnim = Math.max(0, this.boardOverlayAnim - animSpd);
+    }
+
+    // 跨层流光降兵动画推进
+    for (let i = this.spawnBeams.length - 1; i >= 0; i--) {
+      this.spawnBeams[i].t += dt / this.spawnBeams[i].duration;
+      if (this.spawnBeams[i].t >= 1) {
+        this.spawnBeams.splice(i, 1);
+      }
+    }
 
     if (this.phase === 'DROPPING' || this.phase === 'FIGHTING') {
       const res = this.battle.step(dt, true);
@@ -580,6 +658,9 @@ class GameController {
       phase: this.phase,
       selectedHandSlotIndex: this.selectedHandSlotIndex,
       hintPegIndices: this.hintPegIndices,
+      boardOverlayAnim: this.boardOverlayAnim,
+      boardOverlayVisible: this.boardOverlayVisible,
+      spawnBeams: this.spawnBeams,
       timeLeft: Math.max(0, Math.ceil((this.battle.timeLimit || MAX_BATTLE_TIME) - this.battle.battleTime)),
       roundBallTotal: roundBalls.length
     });
@@ -602,6 +683,7 @@ class GameController {
       missionTag: this.missionTag,
       storyBanner: this.storyBanner,
       boardName: this.stageData.boardName,
+      boardOverlayVisible: this.boardOverlayVisible,
       roundText: this.mode === 'tower' ? `第 ${this.towerFloor} 层` : `${this.currentRound + 1}/${this.totalRounds}`,
       speedMultiplier: this.speedMultiplier,
       energy: Math.floor(this.battle.energy),

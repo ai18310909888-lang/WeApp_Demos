@@ -2,44 +2,49 @@
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #1d1210;
+  background: #140f0d;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  box-sizing: border-box;
   overflow: hidden;
 }
 
 .battle-hud {
-  margin: 10rpx 14rpx 4rpx;
-  padding: 10rpx 18rpx;
-  border-radius: 18rpx;
+  margin: 4px 8px 2px;
+  padding: 4px 12px;
+  border-radius: 12px;
   background: linear-gradient(180deg, #b83b2a 0%, #8f291c 100%);
-  border: 4rpx solid #120806;
-  box-shadow: 0 4rpx 0 #0e0604;
+  border: 2px solid #120806;
+  box-shadow: 0 2px 0 #0e0604;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .hud-left {
   display: flex;
-  flex-direction: column;
-  gap: 2rpx;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
 }
 
 .hud-title {
-  font-size: 28rpx;
+  font-size: 13px;
   font-weight: 900;
   color: #fffbeb;
-  text-shadow: 0 2rpx 0 #2d0a06;
+  text-shadow: 0 1px 0 #2d0a06;
 }
 
 .hud-tags {
   display: flex;
-  gap: 8rpx;
+  gap: 6px;
 }
 
 .hud-chip {
-  font-size: 19rpx;
-  padding: 2rpx 12rpx;
-  border-radius: 999rpx;
+  font-size: 10px;
+  padding: 1px 7px;
+  border-radius: 999px;
   background: rgba(18, 8, 6, 0.42);
   color: #fde68a;
   font-weight: 700;
@@ -58,24 +63,24 @@
 .hud-right {
   display: flex;
   align-items: center;
-  gap: 10rpx;
+  gap: 6px;
 }
 
 .timer-pill {
-  font-size: 24rpx;
+  font-size: 12px;
   font-weight: 900;
   color: #fef08a;
 }
 
 .speed-btn {
-  padding: 6rpx 18rpx;
-  border-radius: 999rpx;
+  padding: 3px 10px;
+  border-radius: 999px;
   background: linear-gradient(180deg, #38b2ac, #237470);
-  border: 3rpx solid #120806;
+  border: 1.5px solid #120806;
   color: #ffffff;
-  font-size: 22rpx;
+  font-size: 11px;
   font-weight: 900;
-  box-shadow: 0 3rpx 0 #0c0604;
+  box-shadow: 0 2px 0 #0c0604;
 }
 
 .canvas-wrap {
@@ -85,7 +90,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 4rpx 6rpx;
+  padding: 2px 6px;
 }
 
 .game-canvas {
@@ -94,23 +99,23 @@
 }
 
 .control-dock {
-  margin: 4rpx 12rpx calc(12rpx + env(safe-area-inset-bottom));
-  height: 222rpx;
+  margin: 2px 8px calc(4px + env(safe-area-inset-bottom));
+  height: 68px;
   box-sizing: border-box;
   background: linear-gradient(180deg, #3a1f1b 0%, #271411 100%);
-  border: 4rpx solid #120806;
-  border-radius: 20rpx;
-  box-shadow: 0 5rpx 0 #0c0604;
-  padding: 12rpx 16rpx;
+  border: 2px solid #120806;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 #0c0604;
+  padding: 4px 10px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 8rpx;
+  gap: 3px;
   flex-shrink: 0;
 }
 
 .control-dock.tall-dock {
-  height: 288rpx;
+  height: 92px;
 }
 
 .combat-meta-row {

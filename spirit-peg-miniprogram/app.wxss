@@ -156,3 +156,25 @@ view, text, scroll-view, button {
 .text-jade { color: #81e6d9; }
 .text-crimson { color: #feb2b2; }
 .text-muted { color: #94a3b8; }
+
+/* 横屏全局外围页面适配：避开刘海安全区 + 居中宽幅展示 */
+@media (orientation: landscape) {
+  .page-shell {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 12px calc(18px + env(safe-area-inset-right)) 64px calc(18px + env(safe-area-inset-left));
+    box-sizing: border-box;
+  }
+  .bottom-nav {
+    padding: 6px calc(24px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));
+  }
+  .nav-icon {
+    font-size: 18px;
+    margin-bottom: 1px;
+  }
+  .nav-item {
+    font-size: 11px;
+    flex-direction: row;
+    gap: 6px;
+  }
+}
