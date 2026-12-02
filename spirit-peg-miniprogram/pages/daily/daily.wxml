@@ -1,121 +1,84 @@
-<view class="page-shell daily-page" wx:if="{{daily}}">
-  <!-- 顶部每日天劫主海报卡 -->
-  <view class="daily-hero card-gold">
-    <view class="hero-row">
-      <view class="tag tag-gold">每日天劫 #{{daily.dayNumber}}</view>
-      <text class="date-txt">{{daily.dateKey}}</text>
-    </view>
-    <text class="boss-title">今日妖王：{{daily.bossName}}</text>
-    <view class="twist-box">
-      <text class="twist-name">{{daily.twist.icon}} 天象词条：{{daily.twist.name}}</text>
-      <text class="twist-desc">{{daily.twist.desc}}</text>
+<view class="page-shell daily-shell" wx:if="{{daily}}">
+  <!-- 顶部一体化横版悬浮仙匾 -->
+  <view class="mp-topbar">
+    <view class="mp-top-left">
+      <text class="mp-top-title">每日天劫 #{{daily.dayNumber}}</text>
+      <text class="text-muted date-txt">{{daily.dateKey}}</text>
     </view>
 
-    <!-- 今日灵泉倍率一览 -->
-    <view class="cups-preview">
-      <text class="sub-label">今日阵盘：{{daily.boardName}}</text>
-      <view class="cups-row">
-        <view
-          wx:for="{{daily.cups}}"
-          wx:key="index"
-          class="cup-pill {{item >= 10 ? 'high' : ''}}"
-        >{{item}}×</view>
-      </view>
+    <view class="mp-top-nav">
+      <view class="mp-top-tab" bindtap="onGoHome">⛩ 大殿</view>
+      <view class="mp-top-tab" bindtap="onGoUpgrade">☯ 修炼</view>
+      <view class="mp-top-tab active">⚡ 天劫</view>
+    </view>
+
+    <view class="mp-top-right" wx:if="{{profile}}">
+      <view class="mp-res-chip">💎 <text class="text-gold">{{profile.spiritStones}}</text></view>
+      <view class="mp-res-chip">✦ <text class="text-jade">{{profile.starShards}}</text></view>
     </view>
   </view>
 
-  <!-- 今日固定资源一览（符箓 / 灵珠 / 护法） -->
-  <view class="intel-card card">
-    <view class="intel-section">
-      <text class="intel-label">今日赐予符箓（3枚）</text>
-      <view class="intel-chips">
-        <view wx:for="{{pinCards}}" wx:key="key" class="pin-tag" style="border-color: {{item.color}}; color: {{item.color}};">
-          {{item.shortName}} · {{item.name}}
+  <!-- 下方横版左右双屏问道坛 -->
+  <view class="mp-main-body daily-split">
+    <!-- 左屏：雷云八卦妖王祭坛 -->
+    <view class="daily-altar">
+      <view class="altar-head">
+        <text class="boss-title serif text-gold">{{daily.bossName}}</text>
+        <view class="tag tag-gold">{{daily.boardName}}</view>
+      </view>
+
+      <view class="altar-center">
+        <view class="altar-ring"></view>
+        <image class="altar-boss-img" src="/assets/sprites/{{daily.bossId}}.png" mode="aspectFit" />
+      </view>
+
+      <view class="altar-foot">
+        <view class="twist-row">
+          <text class="twist-name">{{daily.twist.icon}} {{daily.twist.name}}</text>
+          <view class="pin-row">
+            <text wx:for="{{pinCards}}" wx:key="key" class="pin-chip" style="border-color: {{item.color}}; color: {{item.color}};">{{item.shortName}}·{{item.name}}</text>
+          </view>
+        </view>
+        <view class="cups-row">
+          <text wx:for="{{daily.cups}}" wx:key="index" class="cup-pill {{item >= 10 ? 'high' : ''}}">{{item}}×</text>
         </view>
       </view>
     </view>
 
-    <view class="intel-section">
-      <text class="intel-label">今日 8 颗灵珠</text>
-      <view class="ball-row">
-        <view wx:for="{{ballCards}}" wx:key="key" class="ball-mini" style="background: {{item.color}};">
-          {{item.shortName}}
+    <!-- 右屏：渡劫令台 + 今日仙友榜 -->
+    <view class="daily-console card">
+      <view class="score-banner card-gold">
+        <view>
+          <text class="score-label">今日最高积分</text>
+          <text class="score-val text-gold serif">{{record.bestScore || 0}} 分</text>
         </view>
+        <text class="rank-self text-jade" wx:if="{{selfRank > 0}}">当前第 {{selfRank}} 名</text>
       </view>
-    </view>
 
-    <view class="intel-section">
-      <text class="intel-label">护法三选一</text>
-      <view class="cap-list">
-        <view wx:for="{{captainCards}}" wx:key="id" class="cap-chip">
-          <text class="cap-chip-name" style="color: {{item.color}};">{{item.name}}</text>
-          <text class="cap-chip-desc text-muted">{{item.passiveDesc}}</text>
+      <view class="action-bar">
+        <view class="btn-gold action-half {{record.rankedUsed ? 'btn-disabled' : ''}}" bindtap="onStartRanked">
+          {{record.rankedUsed ? '今日已排位' : '✦ 正式渡劫'}}
         </view>
+        <view class="btn-primary action-half" bindtap="onStartPractice">✦ 演武练习</view>
       </view>
-    </view>
-  </view>
 
-  <!-- 操作按钮：先练后打，每日一次正式排位 -->
-  <view class="action-bar">
-    <view class="btn-ghost action-half" bindtap="onStartPractice">
-      <text class="act-main">演武练习</text>
-      <text class="act-sub">无限试摆法</text>
-    </view>
-    <view
-      class="btn-gold action-half {{record.rankedUsed ? 'btn-disabled' : ''}}"
-      bindtap="onStartRanked"
-    >
-      <text class="act-main">{{record.rankedUsed ? '今日已排位' : '正式渡劫'}}</text>
-      <text class="act-sub">{{record.rankedUsed ? ('最高排位分 ' + record.rankedScore) : ('剩余 ' + (record.maxRankedAttempts - record.rankedAttempts) + ' 次 + 灵石奖')}}</text>
-    </view>
-  </view>
+      <view class="ad-extra-rank-btn" wx:if="{{record.rankedUsed && !record.adExtraUsed}}" bindtap="onWatchAdExtraRank">
+        🎬 观秘卷再获 +1 次正式排位
+      </view>
 
-  <view
-    class="ad-extra-rank-btn"
-    wx:if="{{record.rankedUsed && !record.adExtraUsed}}"
-    bindtap="onWatchAdExtraRank"
-  >
-    🎬 观看激励视频 · 解锁额外 +1 次正式渡劫排位（每日限 1 次）
-  </view>
+      <button class="share-banner btn-ghost" open-type="share" wx:if="{{record.bestScore > 0}}">
+        转发 {{record.bestScore}} 分战报给好友挑战 →
+      </button>
 
-  <button class="share-banner btn-primary" open-type="share" wx:if="{{record.bestScore > 0}}">
-    转发我的 {{record.bestScore}} 分战报给微信好友挑战 →
-  </button>
-
-  <!-- 今日仙友排行榜 -->
-  <view class="rank-card card">
-    <view class="rank-head">
-      <text class="rank-title">今日仙友榜</text>
-      <text class="text-jade rank-self" wx:if="{{selfRank > 0}}">当前第 {{selfRank}} 名</text>
-    </view>
-    <view class="rank-list">
-      <view
-        wx:for="{{leaderboard}}"
-        wx:key="index"
-        class="rank-row {{item.isSelf ? 'self-row' : ''}}"
-      >
-        <view class="rank-left">
-          <text class="rank-no {{index < 3 ? 'top3' : ''}}">{{index + 1}}</text>
-          <text class="rank-name">{{item.name}}</text>
+      <scroll-view scroll-y class="rank-scroll">
+        <view wx:for="{{leaderboard}}" wx:key="index" class="rank-row {{item.isSelf ? 'self-row' : ''}}">
+          <view class="rank-left">
+            <text class="rank-no {{index < 3 ? 'top3' : ''}}">{{index + 1}}</text>
+            <text class="rank-name">{{item.name}}</text>
+          </view>
+          <text class="rank-score text-gold">{{item.score}}</text>
         </view>
-        <text class="rank-score text-gold">{{item.score}}</text>
-      </view>
-    </view>
-  </view>
-
-  <!-- 底部导航栏 -->
-  <view class="bottom-nav">
-    <view class="nav-item" bindtap="onGoHome">
-      <text class="nav-icon">⛩️</text>
-      <text>大殿</text>
-    </view>
-    <view class="nav-item" bindtap="onGoUpgrade">
-      <text class="nav-icon">☯️</text>
-      <text>修炼</text>
-    </view>
-    <view class="nav-item active">
-      <text class="nav-icon">⚡</text>
-      <text>天劫</text>
+      </scroll-view>
     </view>
   </view>
 </view>

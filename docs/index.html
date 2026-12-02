@@ -56,18 +56,27 @@
     button { background: transparent; border: none; outline: none; }
     .serif { font-family: var(--serif); letter-spacing: 1.8px; }
 
-    /* 全局真横版宽幅壳子（满屏铺展，无大块左右留白） */
+    /* 全局真横版单屏游戏大厅壳子（100vw × 100dvh 锁屏满铺，绝不出现上下空洞与丑竖版） */
     .game-shell {
       position: relative;
       z-index: 1;
       max-width: none;
-      width: 100%;
-      margin: 0 auto;
-      min-height: 100vh;
-      padding: 10px clamp(12px, 1.8vw, 26px) 66px;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0;
+      padding: 8px clamp(10px, 1.4vw, 20px) 10px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
+      overflow: hidden;
+    }
+    #view-container {
+      flex: 1 1 0%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
     /* 战斗界面 100% 边缘到边缘全屏铺满（0px 黑边！） */
     .game-shell.in-battle {
@@ -101,40 +110,77 @@
       overflow: hidden;
     }
 
-    /* 顶部苍黛青岚琉璃仙匾 */
+    /* 顶部苍黛青岚一体化悬浮仙匾（左：身份与俸禄 · 中：主模式导航 · 右：资源与音效） */
     .g-topbar {
       position: relative;
-      display: flex;
+      flex-shrink: 0;
+      height: 48px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 9px 18px;
+      gap: 10px;
+      padding: 0 14px;
       border-radius: 10px;
-      background: linear-gradient(90deg, rgba(11, 29, 36, 0.88) 0%, rgba(22, 52, 56, 0.84) 50%, rgba(11, 29, 36, 0.88) 100%);
-      border: 1px solid rgba(226, 198, 134, 0.56);
-      box-shadow: 0 8px 26px rgba(3, 10, 14, 0.48), inset 0 1px 0 rgba(235, 250, 246, 0.22), inset 0 0 0 2px rgba(154, 218, 210, 0.08);
+      background: linear-gradient(90deg, rgba(10, 26, 32, 0.90) 0%, rgba(20, 48, 52, 0.86) 50%, rgba(10, 26, 32, 0.90) 100%);
+      border: 1px solid rgba(226, 198, 134, 0.52);
+      box-shadow: 0 8px 24px rgba(3, 10, 14, 0.48), inset 0 1px 0 rgba(235, 250, 246, 0.20), inset 0 0 0 1px rgba(154, 218, 210, 0.08);
       backdrop-filter: blur(12px);
+    }
+    .topbar-left {
+      display: flex; align-items: center; gap: 8px; min-width: 0;
+    }
+    .hdr-avatar {
+      width: 32px; height: 32px; border-radius: 6px;
+      border: 1.5px solid var(--line-gold-hi);
+      object-fit: cover; flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
     }
     .brand-title {
       font-family: var(--serif);
-      font-size: 19px;
+      font-size: 16px;
       font-weight: 900;
-      letter-spacing: 4px;
+      letter-spacing: 2.5px;
       color: #f5ecd2;
-      text-shadow: 0 2px 14px rgba(142, 228, 213, 0.36);
+      text-shadow: 0 2px 12px rgba(142, 228, 213, 0.34);
+      white-space: nowrap;
     }
-    .brand-sub { font-size: 11px; color: #9ed8cf; opacity: 0.90; letter-spacing: 2px; font-family: var(--serif); }
-    .res-group { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .brand-sub { font-size: 11px; color: #9ed8cf; opacity: 0.90; letter-spacing: 1.2px; font-family: var(--serif); white-space: nowrap; }
+    .top-nav-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px;
+      border-radius: 8px;
+      background: rgba(6, 16, 22, 0.62);
+      border: 1px solid rgba(154, 218, 210, 0.22);
+    }
+    .res-group { display: flex; align-items: center; justify-content: flex-end; gap: 7px; flex-shrink: 0; }
     .res-chip {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 4px 12px; border-radius: 6px;
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 6px;
       background: rgba(8, 22, 28, 0.72);
       border: 1px solid var(--line-jade);
       font-size: 12px; font-weight: 700;
       box-shadow: inset 0 1px 0 rgba(226, 248, 244, 0.14);
       transition: border-color 0.2s, background 0.2s;
+      white-space: nowrap;
     }
     .res-chip:hover { border-color: var(--line-gold-hi); background: rgba(20, 48, 54, 0.78); }
+    .portrait-tip {
+      display: none;
+      position: fixed;
+      left: 50%; bottom: 12px; transform: translateX(-50%);
+      z-index: 95;
+      padding: 5px 14px; border-radius: 999px;
+      background: rgba(8, 22, 28, 0.90);
+      border: 1px solid rgba(242, 220, 155, 0.55);
+      color: #f2dc9b; font-size: 11px; font-family: var(--serif); letter-spacing: 1px;
+      pointer-events: none; white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    }
+    @media (orientation: portrait) and (max-width: 720px) {
+      .portrait-tip { display: block; }
+    }
     .c-gold { color: var(--gold-hi); }
     .c-jade { color: var(--jade-hi); }
     .c-red { color: #f2a69c; }
@@ -260,27 +306,241 @@
     .grid-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
     .land-split {
       display: grid;
-      grid-template-columns: clamp(320px, 26vw, 420px) 1fr;
-      gap: 14px;
-      align-items: start;
-      flex: 1 1 auto;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 12px;
+      align-items: stretch;
+      flex: 1 1 0%;
+      min-height: 0;
     }
     .land-upgrade {
       display: grid;
-      grid-template-columns: clamp(200px, 18vw, 260px) 1fr;
-      gap: 14px;
-      align-items: start;
+      grid-template-columns: clamp(164px, 16vw, 216px) 1fr;
+      gap: 12px;
+      align-items: stretch;
+      flex: 1 1 0%;
+      min-height: 0;
     }
     .cards-2col {
       display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+      align-content: start;
+    }
+    .exhibit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+      align-content: start;
+    }
+    .exhibit-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      padding: 12px 12px 10px;
+      border-radius: 10px;
+      background: linear-gradient(170deg, rgba(16, 40, 46, 0.82) 0%, rgba(8, 21, 27, 0.92) 100%);
+      border: 1px solid rgba(154, 218, 210, 0.26);
+      box-shadow: 0 8px 20px rgba(3, 10, 14, 0.42), inset 0 1px 0 rgba(226, 248, 244, 0.14);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .exhibit-card:hover { border-color: rgba(242, 220, 155, 0.58); transform: translateY(-2px); }
+    .exhibit-card.active-card {
+      border-color: rgba(242, 220, 155, 0.78);
+      background: linear-gradient(165deg, rgba(26, 56, 58, 0.88) 0%, rgba(11, 27, 34, 0.94) 100%);
+    }
+    .exhibit-stage {
+      width: 78px; height: 78px; border-radius: 12px;
+      border: 1px solid rgba(154, 218, 210, 0.34);
+      background: radial-gradient(circle at 50% 60%, rgba(64, 168, 158, 0.28), rgba(8, 22, 28, 0.92));
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .exhibit-stage img { width: 68px; height: 68px; object-fit: contain; }
+    .exhibit-stage.cap-stage img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* 横版单屏滚动展厅容器 */
+    .scroll-pane {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .scroll-pane::-webkit-scrollbar { width: 5px; }
+    .scroll-pane::-webkit-scrollbar-thumb { background: rgba(154, 218, 210, 0.26); border-radius: 999px; }
+
+    /* 全幅山河大殿悬浮层 */
+    .realm-map.full-lobby {
+      flex: 1 1 0%;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+    .map-top-overlay {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .map-ch-float {
+      pointer-events: auto;
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 8px;
+      background: rgba(7, 19, 24, 0.78);
+      border: 1px solid rgba(154, 218, 210, 0.30);
+      backdrop-filter: blur(10px);
+    }
+    .map-ch-float .tab-pill {
+      flex: none;
+      padding: 5px 14px;
+      font-size: 12px;
+    }
+    .map-prog-float {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: rgba(7, 19, 24, 0.78);
+      border: 1px solid rgba(226, 198, 134, 0.42);
+      backdrop-filter: blur(10px);
+      font-family: var(--serif);
+      font-size: 12px;
+      color: #f2dc9b;
+    }
+    .map-bottom-bar {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      z-index: 12;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .map-trials-dock {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .trial-pill-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: linear-gradient(160deg, rgba(12, 32, 38, 0.88) 0%, rgba(7, 19, 24, 0.94) 100%);
+      border: 1px solid rgba(154, 218, 210, 0.38);
+      box-shadow: 0 8px 20px rgba(2, 10, 14, 0.58), inset 0 1px 0 rgba(226, 248, 244, 0.16);
+      backdrop-filter: blur(10px);
+      text-align: left;
+      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .trial-pill-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--line-gold-hi);
+      box-shadow: 0 10px 24px rgba(48, 156, 148, 0.28);
+    }
+    .trial-pill-btn.gold-edge { border-color: rgba(242, 220, 155, 0.56); }
+    .trial-pill-btn.red-edge { border-color: rgba(214, 108, 98, 0.56); }
+
+    .map-stage-dock {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, rgba(8, 22, 28, 0.90) 0%, rgba(18, 42, 46, 0.90) 60%, rgba(8, 22, 28, 0.94) 100%);
+      border: 1px solid rgba(226, 198, 134, 0.56);
+      box-shadow: 0 10px 28px rgba(2, 10, 14, 0.65), inset 0 1px 0 rgba(245, 236, 206, 0.18);
+      backdrop-filter: blur(12px);
+      max-width: 52%;
+    }
+
+    /* 每日天劫双屏问道坛 */
+    .daily-altar {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 12px;
+      overflow: hidden;
+      padding: 14px 16px;
+      border: 1px solid rgba(226, 198, 134, 0.50);
+      background:
+        radial-gradient(ellipse 65% 50% at 50% 42%, rgba(79, 185, 171, 0.24) 0%, rgba(184, 66, 58, 0.12) 48%, transparent 74%),
+        linear-gradient(165deg, #091d24 0%, #102a34 52%, #0a1820 100%);
+      box-shadow: inset 0 0 42px rgba(2, 10, 14, 0.70);
+    }
+    .altar-center {
+      position: relative;
+      flex: 1 1 0%;
+      min-height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .altar-ring {
+      position: absolute;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(242, 220, 155, 0.45);
+      box-shadow: 0 0 32px rgba(142, 228, 213, 0.20), inset 0 0 26px rgba(212, 177, 106, 0.16);
+      animation: spinBagua 24s linear infinite;
+      left: 50%; top: 50%;
+    }
+    .altar-boss-img {
+      position: relative;
+      z-index: 2;
+      width: clamp(128px, 24vh, 210px);
+      height: clamp(128px, 24vh, 210px);
+      object-fit: contain;
+      filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.85));
+      animation: floatIdle 3.2s ease-in-out infinite;
+    }
+    .rank-list-box {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+    .rank-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 10px; border-radius: 6px;
+      background: rgba(8, 22, 28, 0.72);
+      border: 1px solid rgba(154, 218, 210, 0.16);
+      font-size: 12px;
+    }
+    .rank-item.self {
+      background: rgba(56, 138, 132, 0.26);
+      border-color: rgba(242, 220, 155, 0.62);
+    }
+    .modal-card.wide-modal {
+      max-width: 820px;
+    }
+    .puzzle-grid {
+      display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-    }
-    @media (min-width: 1440px) {
-      .cards-2col { grid-template-columns: repeat(3, 1fr); }
-    }
-    @media (max-width: 780px) {
-      .land-split, .land-upgrade, .cards-2col { grid-template-columns: 1fr; }
+      text-align: left;
     }
 
     .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -474,24 +734,14 @@
       box-shadow: 0 0 10px rgba(142, 228, 213, 0.26);
     }
 
-    /* 底部苍青云纱道门导航 */
-    .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-      background: linear-gradient(180deg, rgba(10, 24, 30, 0.86) 0%, rgba(6, 16, 22, 0.96) 100%);
-      border-top: 1px solid var(--line-jade);
-      backdrop-filter: blur(12px);
-    }
-    .bottom-nav-inner {
-      max-width: 680px; margin: 0 auto;
-      display: flex; justify-content: center; gap: 14px;
-      padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
-    }
+    /* 顶栏内嵌导航玉牌 */
     .nav-btn {
-      flex: 1; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 6px;
-      padding: 6px 16px; border-radius: 6px;
-      color: var(--muted); font-family: var(--serif); font-size: 13px; font-weight: 800; letter-spacing: 2.5px;
+      display: inline-flex; flex-direction: row; align-items: center; justify-content: center; gap: 5px;
+      padding: 5px 16px; border-radius: 6px;
+      color: var(--muted); font-family: var(--serif); font-size: 13px; font-weight: 800; letter-spacing: 2px;
       border: 1px solid transparent;
       transition: all 0.2s ease;
+      white-space: nowrap;
     }
     .nav-btn:hover:not(.active) {
       color: #dceee9;
@@ -499,9 +749,9 @@
     }
     .nav-btn.active {
       color: #f5e6b8;
-      background: linear-gradient(135deg, rgba(56, 138, 132, 0.30) 0%, rgba(212, 177, 106, 0.16) 100%);
+      background: linear-gradient(135deg, rgba(56, 138, 132, 0.36) 0%, rgba(212, 177, 106, 0.20) 100%);
       border-color: var(--line-gold-hi);
-      box-shadow: 0 2px 14px rgba(64, 168, 158, 0.24), inset 0 0 0 1px rgba(245, 230, 184, 0.16);
+      box-shadow: 0 2px 14px rgba(64, 168, 158, 0.26), inset 0 0 0 1px rgba(245, 230, 184, 0.16);
     }
 
     .toast-bar {
@@ -877,12 +1127,20 @@
       .node-bagua-ring { width: 94px; height: 94px; }
       .map-node.boss-node .node-bagua-ring { width: 116px; height: 116px; }
     }
-    @media (max-width: 780px) {
-      .realm-map { height: 320px; }
+    @media (max-width: 820px) {
+      .g-topbar { height: 42px; padding: 0 8px; gap: 6px; }
+      .brand-sub, .map-prog-float { display: none; }
+      .nav-btn { padding: 4px 10px; font-size: 12px; letter-spacing: 1px; }
+      .res-chip { padding: 3px 7px; font-size: 11px; }
+      .map-ch-float .tab-pill { padding: 4px 9px; font-size: 11px; }
+      .map-bottom-bar { left: 8px; right: 8px; bottom: 8px; gap: 6px; }
+      .trial-pill-btn { padding: 5px 8px; gap: 5px; }
+      .trial-emblem { width: 28px; height: 28px; font-size: 14px; }
+      .map-stage-dock { padding: 6px 10px; gap: 8px; max-width: 56%; }
       .map-node { width: 82px; }
-      .map-node.boss-node { width: 96px; }
+      .map-node.boss-node { width: 98px; }
       .node-stage-wrap { width: 62px; height: 62px; }
-      .map-node.boss-node .node-stage-wrap { width: 76px; height: 76px; }
+      .map-node.boss-node .node-stage-wrap { width: 78px; height: 78px; }
       .node-sprite { width: 52px; height: 52px; }
       .map-node.boss-node .node-sprite { width: 68px; height: 68px; }
       .node-pedestal { width: 54px; height: 20px; }
@@ -893,28 +1151,35 @@
 <body>
   <div id="app" class="game-shell">
     <div id="top-bar" class="g-topbar">
-      <div>
-        <div class="brand-title">聚灵弹阵</div>
-        <div class="brand-sub">五行起卦 · 云海仙宫</div>
+      <div class="topbar-left">
+        <img id="hdr-avatar" class="hdr-avatar" alt="护法" />
+        <div class="col" style="gap:0;min-width:0">
+          <div class="row" style="gap:6px">
+            <span id="hdr-dao" class="brand-title">青云散人</span>
+            <span id="hdr-realm" class="res-chip c-jade" style="padding:1px 7px;font-size:10px">炼气一层</span>
+          </div>
+          <div id="hdr-cap-sub" class="brand-sub">聚灵弹阵 · 五行起卦</div>
+        </div>
+        <button id="hdr-signin" class="g-btn g-btn-gold" style="padding:4px 10px;font-size:11px;margin-left:2px">✦ 俸禄</button>
       </div>
+
+      <nav id="top-nav" class="top-nav-group">
+        <button data-nav="home" class="nav-btn active"><span>⛩</span><span>大殿</span></button>
+        <button data-nav="upgrade" class="nav-btn"><span>☯</span><span>修炼</span></button>
+        <button data-nav="daily" class="nav-btn"><span>⚡</span><span>天劫</span></button>
+      </nav>
+
       <div class="res-group">
+        <span class="res-chip">💎 <span id="hdr-stones" class="c-gold">0</span></span>
+        <span class="res-chip">✦ <span id="hdr-shards" class="c-jade">0</span></span>
         <button id="hdr-mute" class="res-chip" style="cursor:pointer">🔊</button>
-        <span class="res-chip">灵石 <span id="hdr-stones" class="c-gold">0</span></span>
-        <span class="res-chip">星辉 <span id="hdr-shards" class="c-jade">0</span></span>
       </div>
     </div>
 
-    <main id="view-container" class="col flex-1"></main>
-
-    <nav id="bottom-nav" class="bottom-nav">
-      <div class="bottom-nav-inner">
-        <button data-nav="home" class="nav-btn active"><span style="font-size:18px;line-height:1">⛩️</span><span>大殿</span></button>
-        <button data-nav="upgrade" class="nav-btn"><span style="font-size:18px;line-height:1">☯️</span><span>修炼</span></button>
-        <button data-nav="daily" class="nav-btn"><span style="font-size:18px;line-height:1">⚡</span><span>天劫</span></button>
-      </div>
-    </nav>
+    <main id="view-container"></main>
   </div>
 
+  <div class="portrait-tip">✦ 横屏游玩，尽览云海仙宫全幅画卷 ✦</div>
   <div id="toast" class="toast-bar"></div>
   <div id="modal-root" class="modal-mask"><div id="modal-card" class="modal-card"></div></div>
 
@@ -928,13 +1193,16 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1900);
       };
-      window.openModal = function (contentHtml) {
+      window.openModal = function (contentHtml, wide) {
         const root = document.getElementById('modal-root');
-        document.getElementById('modal-card').innerHTML = contentHtml;
+        const card = document.getElementById('modal-card');
+        card.classList.toggle('wide-modal', Boolean(wide));
+        card.innerHTML = contentHtml;
         root.classList.add('open');
       };
       window.closeModal = function () {
         document.getElementById('modal-root').classList.remove('open');
+        document.getElementById('modal-card').classList.remove('wide-modal');
       };
       window.wx = {
         getStorageSync(key) {
@@ -8290,8 +8558,36 @@ module.exports = {
 
       function syncHeader() {
         const p = storage.getProfile();
+        const realm = storage.getRealmInfo(p);
+        const cap = CAPTAINS[p.selectedCaptain] || CAPTAINS.xuanyue;
+        const today = getTodayDateKey();
+        const signedToday = p.lastSignInDate === today;
         document.getElementById('hdr-stones').textContent = p.spiritStones;
         document.getElementById('hdr-shards').textContent = p.starShards;
+        const avEl = document.getElementById('hdr-avatar');
+        if (avEl) avEl.src = window.__EMBEDDED_UI__['cap_' + cap.id] || '';
+        const daoEl = document.getElementById('hdr-dao');
+        if (daoEl) daoEl.textContent = p.daoName;
+        const realmEl = document.getElementById('hdr-realm');
+        if (realmEl) realmEl.textContent = realm.name;
+        const subEl = document.getElementById('hdr-cap-sub');
+        if (subEl) subEl.textContent = `护法 · ${cap.name}`;
+        const signBtn = document.getElementById('hdr-signin');
+        if (signBtn) {
+          signBtn.textContent = signedToday ? '已领俸禄' : '✦ 俸禄';
+          signBtn.className = `g-btn ${signedToday ? 'g-btn-off' : 'g-btn-gold'}`;
+          signBtn.onclick = () => {
+            const res = storage.claimDailySignIn(getTodayDateKey());
+            if (res.ok) {
+              wx.showToast({ title: `领取宗门俸禄 +${res.stones}灵石 +${res.shards}星辉` });
+              syncHeader();
+              if (appState.route === 'home') renderHome();
+              else if (appState.route === 'upgrade') renderUpgrade();
+            } else {
+              wx.showToast({ title: '今日俸禄已领取' });
+            }
+          };
+        }
       }
 
       function syncMuteButtons() {
@@ -8328,8 +8624,8 @@ module.exports = {
         appState.battleParams = params || null;
         const inBattle = route === 'battle';
         appEl.classList.toggle('in-battle', inBattle);
-        topBarEl.style.display = inBattle ? 'none' : 'flex';
-        navEl.style.display = inBattle ? 'none' : 'block';
+        topBarEl.style.display = inBattle ? 'none' : 'grid';
+        if (navEl) navEl.style.display = inBattle ? 'none' : 'block';
         document.querySelectorAll('.nav-btn').forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.nav === route);
         });
@@ -8346,11 +8642,11 @@ module.exports = {
       });
 
       const MAP_NODE_POS = [
-        { x: 11, y: 63, sx: 75, sy: 214 },
-        { x: 30, y: 31, sx: 204, sy: 105 },
-        { x: 50, y: 60, sx: 340, sy: 204 },
-        { x: 69, y: 29, sx: 469, sy: 99 },
-        { x: 88, y: 46, sx: 598, sy: 156 }
+        { x: 12, y: 55, sx: 82, sy: 187 },
+        { x: 30, y: 29, sx: 204, sy: 99 },
+        { x: 50, y: 53, sx: 340, sy: 180 },
+        { x: 69, y: 28, sx: 469, sy: 95 },
+        { x: 87, y: 44, sx: 592, sy: 150 }
       ];
 
       function getStageVisual(st) {
@@ -8455,19 +8751,15 @@ module.exports = {
 
       function renderHome() {
         const p = storage.getProfile();
-        const realm = storage.getRealmInfo(p);
         const cleared = storage.getClearedStageCount(p);
         const today = getTodayDateKey();
         const daily = getDailyChallenge(today);
         const dailyRec = storage.getDailyRecord(p, today);
-        const signedToday = p.lastSignInDate === today;
-        const cap = CAPTAINS[p.selectedCaptain] || CAPTAINS.xuanyue;
         const stages = LEVELS.filter((l) => l.chapter === appState.chapterId);
         const maxUnlocked = p.maxUnlockedStage || 1;
         const clearedPuzzles = p.clearedPuzzles || {};
         const puzzleClearedCount = PUZZLE_STAGES.filter((pz) => clearedPuzzles[String(pz.id)]).length;
 
-        // 默认聚焦当前章节内最新已解锁的关卡（若未手动选中或不在当前章）
         let selectedStage = stages.find((st) => st.id === appState.selectedStageId);
         if (!selectedStage) {
           const unlockedInCh = stages.filter((st) => st.id <= maxUnlocked);
@@ -8477,154 +8769,117 @@ module.exports = {
         const selUnlocked = selectedStage.id <= maxUnlocked;
         const selStars = (p.stageStars && p.stageStars[String(selectedStage.id)]) || 0;
         const selVis = getStageVisual(selectedStage);
-        // 当前章节内“前沿可推进关”索引（显示旋转八卦金轮）
         const frontierStage = stages.find((st) => st.id === maxUnlocked) ||
           stages.filter((st) => st.id <= maxUnlocked).slice(-1)[0];
 
         viewEl.innerHTML = `
-          <div class="land-split">
-            <!-- 左栏：护法境界 + 仙门奇遇三大历练（图腾精简化） -->
-            <div class="col">
-              <div class="g-panel-gold col">
-                <div class="row-between">
-                  <div class="row">
-                    <img src="${window.__EMBEDDED_UI__['cap_' + cap.id]}" class="cap-thumb" />
-                    <div>
-                      <div class="row"><span class="t-md t-bold serif">${p.daoName}</span><span class="res-chip c-jade" style="padding:2px 8px;font-size:10px">${realm.name}</span></div>
-                      <div class="t-xs c-muted">${cap.name} · 破关 ${cleared}/15</div>
-                    </div>
-                  </div>
-                  <button id="btn-signin" class="g-btn ${signedToday ? 'g-btn-off' : 'g-btn-gold'}" style="padding:6px 12px;font-size:11px">
-                    ${signedToday ? '已领俸禄' : '✦ 领俸禄'}
-                  </button>
-                </div>
-              </div>
+          <div class="realm-map full-lobby ch-${appState.chapterId}">
+            ${buildChapterMapSvg(appState.chapterId, stages, maxUnlocked)}
 
-              <div class="g-panel col" style="gap:8px">
-                <div class="t-xs c-gold serif t-bold">✦ 仙门秘境 ✦</div>
-                <div class="row-between stage-card">
-                  <div class="row" style="min-width:0">
-                    <div class="trial-emblem gold">🏯</div>
-                    <div style="min-width:0">
-                      <div class="t-sm t-bold serif c-gold">无尽镇妖塔</div>
-                      <div class="t-xs c-muted">最高 第 ${p.towerBestFloor || 0} 层</div>
-                    </div>
-                  </div>
-                  <button id="btn-tower" class="g-btn g-btn-gold" style="padding:6px 14px;font-size:12px">登塔</button>
-                </div>
-                <div class="row-between stage-card">
-                  <div class="row" style="min-width:0">
-                    <div class="trial-emblem">☯</div>
-                    <div style="min-width:0">
-                      <div class="t-sm t-bold serif c-jade">残局破阵</div>
-                      <div class="t-xs c-muted">已破 ${puzzleClearedCount} / 5 局</div>
-                    </div>
-                  </div>
-                  <button id="btn-puzzles" class="g-btn g-btn-jade" style="padding:6px 14px;font-size:12px">破阵</button>
-                </div>
-                <div class="row-between stage-card">
-                  <div class="row" style="min-width:0">
-                    <div class="trial-emblem red">⚡</div>
-                    <div style="min-width:0">
-                      <div class="t-sm t-bold serif" style="color:#f2dc9b">每日天劫</div>
-                      <div class="t-xs c-muted">${dailyRec.bestScore > 0 ? ('最佳 ' + dailyRec.bestScore + ' 分') : daily.title}</div>
-                    </div>
-                  </div>
-                  <button id="btn-daily-entry" class="g-btn g-btn-red" style="padding:6px 14px;font-size:12px">渡劫</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- 右栏：山河问道 · 仙途云图（可视化形态关卡） -->
-            <div class="g-panel col" style="gap:9px">
-              <div class="tab-strip">
+            <!-- 顶部轻透悬浮：三章玉签 + 破关进度 -->
+            <div class="map-top-overlay">
+              <div class="map-ch-float">
                 ${CHAPTERS.map((c) => `
                   <button data-ch="${c.id}" class="ch-btn tab-pill ${c.id === appState.chapterId ? 'active' : ''}">
                     ${c.name}
                   </button>
                 `).join('')}
               </div>
+              <div class="map-prog-float">
+                <span>✦ 宗门历练</span>
+                <strong class="c-jade">${cleared} / 15</strong>
+              </div>
+            </div>
 
-              <div class="realm-map ch-${appState.chapterId}">
-                ${buildChapterMapSvg(appState.chapterId, stages, maxUnlocked)}
-
-                ${stages.map((st, idx) => {
-                  const pos = MAP_NODE_POS[idx] || MAP_NODE_POS[0];
-                  const unlocked = st.id <= maxUnlocked;
-                  const stars = (p.stageStars && p.stageStars[String(st.id)]) || 0;
-                  const isSel = st.id === selectedStage.id;
-                  const isFrontier = frontierStage && frontierStage.id === st.id && unlocked;
-                  const vis = getStageVisual(st);
-                  return `
-                    <div
-                      data-stage="${st.id}"
-                      class="map-node ${st.isBossStage ? 'boss-node' : ''} ${unlocked ? '' : 'locked'} ${isSel ? 'selected' : ''}"
-                      style="left:${pos.x}%;top:${pos.y}%"
-                      title="第${st.id}关 · ${st.name}"
-                    >
-                      ${isSel ? '<div class="node-pointer">✦</div>' : ''}
-                      <div class="node-stage-wrap">
-                        ${isFrontier ? '<div class="node-bagua-ring"></div>' : ''}
-                        ${isSel ? '<div class="node-select-halo"></div>' : ''}
-                        <div class="node-pedestal"></div>
-                        <img
-                          src="${vis.spriteUrl}"
-                          class="node-sprite"
-                          style="${unlocked && vis.filter ? 'filter:' + vis.filter + ' drop-shadow(0 6px 10px rgba(2,10,14,0.82));' : ''}animation-delay:${(idx * 0.45).toFixed(2)}s"
-                        />
-                        ${unlocked ? vis.crestHtml : '<div class="node-lock-seal">🔒</div>'}
-                      </div>
-                      <div class="node-foot">
-                        <span class="node-num-seal">${st.isBossStage ? ('王·' + st.id) : st.id}</span>
-                        <span class="node-stars">${'★'.repeat(stars)}<span class="dim">${'★'.repeat(3 - stars)}</span></span>
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-
-                <!-- 画卷底部超薄御剑令签条 -->
-                <div class="map-dock">
-                  <div class="row" style="min-width:0;gap:10px">
-                    <div class="dock-mini-avatar">
-                      <img src="${selVis.spriteUrl}" style="${selUnlocked ? '' : 'filter:brightness(0.28) saturate(0.2)'}" />
-                    </div>
-                    <div class="col" style="gap:3px;min-width:0">
-                      <div class="row" style="gap:6px">
-                        <span class="t-sm t-bold serif truncate" style="color:${selectedStage.isBossStage ? '#f2dc9b' : '#edf7f5'}">第${selectedStage.id}关 · ${selectedStage.name}</span>
-                        ${selStars > 0 ? `<span class="t-xs c-gold">${'★'.repeat(selStars)}</span>` : ''}
-                      </div>
-                      <div class="row" style="gap:5px;flex-wrap:wrap">
-                        ${selectedStage.missionTag ? `<span class="dock-chip">${selectedStage.missionTag}</span>` : ''}
-                        <span class="dock-chip gold">💎 ${selectedStage.rewardStones}</span>
-                        <span class="dock-chip">✦ ${selectedStage.rewardShards}</span>
-                        ${selectedStage.hazard ? `<span class="dock-chip">${selectedStage.hazard.label}</span>` : ''}
-                      </div>
-                    </div>
+            <!-- 全幅山河上的 5 座高清妖影八卦阵台 -->
+            ${stages.map((st, idx) => {
+              const pos = MAP_NODE_POS[idx] || MAP_NODE_POS[0];
+              const unlocked = st.id <= maxUnlocked;
+              const stars = (p.stageStars && p.stageStars[String(st.id)]) || 0;
+              const isSel = st.id === selectedStage.id;
+              const isFrontier = frontierStage && frontierStage.id === st.id && unlocked;
+              const vis = getStageVisual(st);
+              return `
+                <div
+                  data-stage="${st.id}"
+                  class="map-node ${st.isBossStage ? 'boss-node' : ''} ${unlocked ? '' : 'locked'} ${isSel ? 'selected' : ''}"
+                  style="left:${pos.x}%;top:${pos.y}%"
+                  title="第${st.id}关 · ${st.name}"
+                >
+                  ${isSel ? '<div class="node-pointer">✦</div>' : ''}
+                  <div class="node-stage-wrap">
+                    ${isFrontier ? '<div class="node-bagua-ring"></div>' : ''}
+                    ${isSel ? '<div class="node-select-halo"></div>' : ''}
+                    <div class="node-pedestal"></div>
+                    <img
+                      src="${vis.spriteUrl}"
+                      class="node-sprite"
+                      style="${unlocked && vis.filter ? 'filter:' + vis.filter + ' drop-shadow(0 6px 10px rgba(2,10,14,0.82));' : ''}animation-delay:${(idx * 0.45).toFixed(2)}s"
+                    />
+                    ${unlocked ? vis.crestHtml : '<div class="node-lock-seal">🔒</div>'}
                   </div>
-                  <button
-                    id="btn-dock-play"
-                    data-stage="${selectedStage.id}"
-                    class="g-btn ${selUnlocked ? (selectedStage.isBossStage ? 'g-btn-red' : 'g-btn-gold') : 'g-btn-off'}"
-                    style="padding:7px 16px;font-size:12px"
-                  >
-                    ${selUnlocked ? (selectedStage.isBossStage ? '镇魔出战' : '御剑出战') : '前置未破'}
-                  </button>
+                  <div class="node-foot">
+                    <span class="node-num-seal">${st.isBossStage ? ('王·' + st.id) : st.id}</span>
+                    <span class="node-stars">${'★'.repeat(stars)}<span class="dim">${'★'.repeat(3 - stars)}</span></span>
+                  </div>
                 </div>
+              `;
+            }).join('')}
+
+            <!-- 底部轻透悬浮带：左下三大秘境玉牌 + 右下御剑出战令签台 -->
+            <div class="map-bottom-bar">
+              <div class="map-trials-dock">
+                <button id="btn-tower" class="trial-pill-btn gold-edge">
+                  <div class="trial-emblem gold">🏯</div>
+                  <div class="col" style="gap:1px">
+                    <span class="t-xs t-bold serif c-gold">镇妖塔</span>
+                    <span class="t-xs c-muted" style="font-size:10px">最高 ${p.towerBestFloor || 0} 层</span>
+                  </div>
+                </button>
+                <button id="btn-puzzles" class="trial-pill-btn">
+                  <div class="trial-emblem">☯</div>
+                  <div class="col" style="gap:1px">
+                    <span class="t-xs t-bold serif c-jade">残局破阵</span>
+                    <span class="t-xs c-muted" style="font-size:10px">已破 ${puzzleClearedCount}/5</span>
+                  </div>
+                </button>
+                <button id="btn-daily-entry" class="trial-pill-btn red-edge">
+                  <div class="trial-emblem red">⚡</div>
+                  <div class="col" style="gap:1px">
+                    <span class="t-xs t-bold serif" style="color:#f2dc9b">每日天劫</span>
+                    <span class="t-xs c-muted" style="font-size:10px">${dailyRec.bestScore > 0 ? (dailyRec.bestScore + '分') : daily.bossName}</span>
+                  </div>
+                </button>
+              </div>
+
+              <div class="map-stage-dock">
+                <div class="dock-mini-avatar">
+                  <img src="${selVis.spriteUrl}" style="${selUnlocked ? '' : 'filter:brightness(0.28) saturate(0.2)'}" />
+                </div>
+                <div class="col" style="gap:3px;min-width:0">
+                  <div class="row" style="gap:6px">
+                    <span class="t-sm t-bold serif truncate" style="color:${selectedStage.isBossStage ? '#f2dc9b' : '#edf7f5'}">第${selectedStage.id}关 · ${selectedStage.name}</span>
+                    ${selStars > 0 ? `<span class="t-xs c-gold">${'★'.repeat(selStars)}</span>` : ''}
+                  </div>
+                  <div class="row" style="gap:5px;flex-wrap:wrap">
+                    ${selectedStage.missionTag ? `<span class="dock-chip">${selectedStage.missionTag}</span>` : ''}
+                    <span class="dock-chip gold">💎 ${selectedStage.rewardStones}</span>
+                    <span class="dock-chip">✦ ${selectedStage.rewardShards}</span>
+                  </div>
+                </div>
+                <button
+                  id="btn-dock-play"
+                  data-stage="${selectedStage.id}"
+                  class="g-btn ${selUnlocked ? (selectedStage.isBossStage ? 'g-btn-red' : 'g-btn-gold') : 'g-btn-off'}"
+                  style="padding:8px 18px;font-size:12.5px"
+                >
+                  ${selUnlocked ? (selectedStage.isBossStage ? '镇魔出战' : '御剑出战') : '前置未破'}
+                </button>
               </div>
             </div>
           </div>
         `;
 
-        document.getElementById('btn-signin').onclick = () => {
-          const res = storage.claimDailySignIn(today);
-          if (res.ok) {
-            wx.showToast({ title: `领取宗门俸禄 +${res.stones}灵石 +${res.shards}星辉` });
-            syncHeader();
-            renderHome();
-          } else {
-            wx.showToast({ title: '今日俸禄已领取' });
-          }
-        };
         document.getElementById('btn-daily-entry').onclick = () => navigate('daily');
         document.getElementById('btn-tower').onclick = () => navigate('battle', { mode: 'tower' });
         document.getElementById('btn-puzzles').onclick = () => showPuzzleListModal();
@@ -8667,24 +8922,26 @@ module.exports = {
         const p = storage.getProfile();
         const clearedMap = p.clearedPuzzles || {};
         window.openModal(`
-          <div class="t-md t-bold serif c-gold">✦ 残局破阵 · 五大绝境 ✦</div>
-          <div class="t-xs c-muted">固定仙印与令符，巧用锁印与天机秘籍破局赢丰厚灵石</div>
-          <div class="col" style="text-align:left;gap:8px">
+          <div class="row-between">
+            <div class="t-md t-bold serif c-gold">✦ 残局破阵 · 五大绝境 ✦</div>
+            <button id="pz-close" class="g-btn g-btn-dark" style="padding:4px 12px;font-size:11px">关闭</button>
+          </div>
+          <div class="puzzle-grid">
             ${PUZZLE_STAGES.map((pz) => {
               const done = Boolean(clearedMap[String(pz.id)]);
               return `
                 <div class="stage-card row-between">
-                  <div class="col" style="gap:2px">
-                    <div class="t-sm t-bold serif">${pz.name} <span class="c-gold">${pz.difficulty}</span> ${done ? '<span class="c-jade">[已破]</span>' : ''}</div>
-                    <div class="t-xs c-muted">${pz.subtitle}</div>
+                  <div class="col" style="gap:3px;min-width:0">
+                    <div class="t-sm t-bold serif truncate">${pz.name} <span class="c-gold">${pz.difficulty}</span> ${done ? '<span class="c-jade">[已破]</span>' : ''}</div>
+                    <div class="t-xs c-muted truncate">${pz.subtitle}</div>
+                    <div class="t-xs c-gold">💎 ${pz.rewardStones} · ✦ ${pz.rewardShards}</div>
                   </div>
-                  <button data-pz="${pz.id}" class="pick-pz-btn g-btn ${done ? 'g-btn-dark' : 'g-btn-gold'}" style="padding:6px 14px;font-size:12px;flex-shrink:0">挑战</button>
+                  <button data-pz="${pz.id}" class="pick-pz-btn g-btn ${done ? 'g-btn-dark' : 'g-btn-gold'}" style="padding:6px 14px;font-size:12px;flex-shrink:0">破局</button>
                 </div>
               `;
             }).join('')}
           </div>
-          <button id="pz-close" class="g-btn g-btn-dark" style="padding:8px 18px">关闭</button>
-        `);
+        `, true);
         document.getElementById('pz-close').onclick = () => window.closeModal();
         document.querySelectorAll('.pick-pz-btn').forEach((b) => {
           b.onclick = () => {
@@ -8701,32 +8958,36 @@ module.exports = {
         let tabHtml = '';
 
         if (appState.upgradeTab === 'units') {
-          tabHtml = `<div class="cards-2col">${PLAYER_UNIT_LIST.map((u) => {
+          tabHtml = `<div class="exhibit-grid">${PLAYER_UNIT_LIST.map((u) => {
             const s = getPlayerUnitStats(u.id, p.unitLevels[u.id] || 1);
             const ok = p.spiritStones >= s.nextCost;
             return `
-              <div class="g-panel row">
-                <div class="unit-thumb"><img src="${window.__EMBEDDED_SPRITES__[s.id]}" alt="${s.name}" /></div>
-                <div class="flex-1 col" style="gap:3px;min-width:0">
-                  <div class="row"><span class="t-sm t-bold serif">${s.name}</span><span class="t-xs t-bold c-gold">Lv.${s.level}</span><span class="t-xs c-muted">${s.tag}</span></div>
-                  <div class="t-xs c-muted">气血 <strong class="c-jade">${s.hp}</strong> · 攻击 <strong class="c-gold">${s.atk}</strong></div>
-                  ${s.skillName ? `<div class="t-xs c-gold" style="opacity:.95">✦ 绝技【${s.skillName}】${s.skillDesc}</div>` : ''}
+              <div class="exhibit-card">
+                <div class="exhibit-stage"><img src="${window.__EMBEDDED_SPRITES__[s.id]}" alt="${s.name}" /></div>
+                <div class="row" style="justify-content:center;gap:6px">
+                  <span class="t-sm t-bold serif">${s.name}</span>
+                  <span class="dock-chip gold">Lv.${s.level}</span>
                 </div>
-                <button data-up-unit="${s.id}" class="up-unit-btn g-btn ${ok ? 'g-btn-jade' : 'g-btn-off'}" style="padding:7px 12px;font-size:11px;flex-shrink:0">修炼 ${s.nextCost}</button>
+                <div class="row" style="justify-content:center;gap:6px">
+                  <span class="dock-chip">血 ${s.hp}</span>
+                  <span class="dock-chip gold">攻 ${s.atk}</span>
+                </div>
+                ${s.skillName ? `<div class="t-xs c-muted truncate" style="max-width:100%" title="${s.skillDesc}">✦ ${s.skillName}</div>` : ''}
+                <button data-up-unit="${s.id}" class="up-unit-btn g-btn ${ok ? 'g-btn-jade' : 'g-btn-off'}" style="width:100%;padding:6px 10px;font-size:12px;margin-top:auto">修炼 · 💎 ${s.nextCost}</button>
               </div>
             `;
           }).join('')}</div>`;
         } else if (appState.upgradeTab === 'pins') {
           tabHtml = `
-            <div class="col">
-              <div class="g-panel-gold row-between">
-                <div class="t-xs t-bold serif c-gold">出战仙门令符（点槽位再点下方装配）</div>
+            <div class="col" style="gap:10px">
+              <div class="g-panel-gold row-between" style="padding:8px 14px">
+                <div class="t-xs t-bold serif c-gold">✦ 出战令符槽位（选槽后点下方装配）</div>
                 <div class="row" style="gap:8px">
                   ${p.equippedPins.map((pid, idx) => {
                     const cfg = SPECIAL_PINS[pid] || SPECIAL_PINS.bomb;
                     const active = appState.activePinSlot === idx;
                     return `
-                      <button data-slot="${idx}" class="slot-btn talisman-btn ${active ? 'active' : ''}" style="min-width:74px">
+                      <button data-slot="${idx}" class="slot-btn talisman-btn ${active ? 'active' : ''}" style="min-width:78px">
                         <span class="t-xs c-gold serif" style="font-size:14px;font-weight:900;color:${cfg.color}">${cfg.shortName}</span>
                         <span class="t-xs">槽${idx + 1} · ${cfg.name}</span>
                       </button>
@@ -8734,7 +8995,7 @@ module.exports = {
                   }).join('')}
                 </div>
               </div>
-              <div class="cards-2col">
+              <div class="exhibit-grid">
                 ${SPECIAL_PIN_LIST.map((pin) => {
                   const unlocked = p.unlockedPins.includes(pin.id);
                   const lv = p.pinLevels[pin.id] || 1;
@@ -8742,15 +9003,16 @@ module.exports = {
                   const cost = unlocked ? s.nextCost : pin.unlockCost;
                   const ok = p.spiritStones >= cost;
                   return `
-                    <div class="g-panel row">
-                      <div class="pin-medal" style="background:${cfgBg(pin.bgColor)};color:${pin.color};flex-shrink:0">${pin.shortName}</div>
-                      <div class="flex-1 col" style="gap:3px;min-width:0">
-                        <div class="row"><span class="t-sm t-bold serif">${pin.name}</span>${unlocked ? `<span class="t-xs c-gold">Lv.${lv}</span>` : ''}<span class="t-xs c-muted">${pin.tag}</span></div>
-                        <div class="t-xs c-muted">${s.effectText}</div>
+                    <div class="exhibit-card">
+                      <div class="pin-medal" style="width:48px;height:48px;font-size:18px;background:${cfgBg(pin.bgColor)};color:${pin.color}">${pin.shortName}</div>
+                      <div class="row" style="justify-content:center;gap:6px">
+                        <span class="t-sm t-bold serif">${pin.name}</span>
+                        ${unlocked ? `<span class="dock-chip gold">Lv.${lv}</span>` : '<span class="dock-chip">未参悟</span>'}
                       </div>
-                      <div class="col" style="gap:4px;flex-shrink:0">
-                        ${unlocked ? `<button data-eq-pin="${pin.id}" class="eq-pin-btn g-btn g-btn-dark" style="padding:4px 10px;font-size:11px">装配</button>` : ''}
-                        <button data-up-pin="${pin.id}" class="up-pin-btn g-btn ${ok ? 'g-btn-gold' : 'g-btn-off'}" style="padding:4px 10px;font-size:11px">${unlocked ? ('精炼 ' + cost) : ('参悟 ' + cost)}</button>
+                      <div class="t-xs c-muted" style="min-height:32px">${s.effectText}</div>
+                      <div class="row" style="width:100%;gap:6px;margin-top:auto">
+                        ${unlocked ? `<button data-eq-pin="${pin.id}" class="eq-pin-btn g-btn g-btn-dark flex-1" style="padding:5px 8px;font-size:11px">装配</button>` : ''}
+                        <button data-up-pin="${pin.id}" class="up-pin-btn g-btn ${ok ? 'g-btn-gold' : 'g-btn-off'} flex-1" style="padding:5px 8px;font-size:11px">${unlocked ? ('精炼 ' + cost) : ('参悟 ' + cost)}</button>
                       </div>
                     </div>
                   `;
@@ -8759,7 +9021,7 @@ module.exports = {
             </div>
           `;
         } else {
-          tabHtml = `<div class="cards-2col">${CAPTAIN_LIST.map((c) => {
+          tabHtml = `<div class="exhibit-grid">${CAPTAIN_LIST.map((c) => {
             const star = p.captainStars[c.id] || 0;
             const unlocked = star > 0;
             const stats = getCaptainStats(c.id, Math.max(1, star));
@@ -8767,15 +9029,17 @@ module.exports = {
             const ok = p.starShards >= cost;
             const isSel = p.selectedCaptain === c.id;
             return `
-              <div class="g-panel row">
-                <img src="${window.__EMBEDDED_UI__['cap_' + c.id]}" class="cap-thumb" />
-                <div class="flex-1 col" style="gap:3px;min-width:0">
-                  <div class="row"><span class="t-sm t-bold serif">${c.name}</span><span class="t-xs c-gold">${unlocked ? ('★'.repeat(star)) : '未解锁'}</span></div>
-                  <div class="t-xs c-jade">神通【${c.activeName}】· ${c.passiveDesc}</div>
+              <div class="exhibit-card ${isSel ? 'active-card' : ''}">
+                <div class="exhibit-stage cap-stage"><img src="${window.__EMBEDDED_UI__['cap_' + c.id]}" alt="${c.name}" /></div>
+                <div class="row" style="justify-content:center;gap:6px">
+                  <span class="t-sm t-bold serif">${c.name}</span>
+                  <span class="t-xs c-gold">${unlocked ? ('★'.repeat(star)) : '未招募'}</span>
                 </div>
-                <div class="col" style="gap:4px;flex-shrink:0">
-                  ${unlocked ? `<button data-sel-cap="${c.id}" class="sel-cap-btn g-btn ${isSel ? 'g-btn-jade' : 'g-btn-dark'}" style="padding:4px 10px;font-size:11px">${isSel ? '出战中' : '出战'}</button>` : ''}
-                  <button data-up-cap="${c.id}" class="up-cap-btn g-btn ${ok ? 'g-btn-gold' : 'g-btn-off'}" style="padding:4px 10px;font-size:11px">${unlocked ? ('升星 ' + cost) : ('招募 ' + cost)}辉</button>
+                <div class="t-xs c-jade truncate" style="max-width:100%">神通 · ${c.activeName}</div>
+                <div class="t-xs c-muted" style="min-height:30px">${c.passiveDesc}</div>
+                <div class="row" style="width:100%;gap:6px;margin-top:auto">
+                  ${unlocked ? `<button data-sel-cap="${c.id}" class="sel-cap-btn g-btn ${isSel ? 'g-btn-jade' : 'g-btn-dark'} flex-1" style="padding:5px 8px;font-size:11px">${isSel ? '出战中' : '出战'}</button>` : ''}
+                  <button data-up-cap="${c.id}" class="up-cap-btn g-btn ${ok ? 'g-btn-gold' : 'g-btn-off'} flex-1" style="padding:5px 8px;font-size:11px">${unlocked ? ('升星 ' + cost) : ('招募 ' + cost)}✦</button>
                 </div>
               </div>
             `;
@@ -8784,20 +9048,22 @@ module.exports = {
 
         viewEl.innerHTML = `
           <div class="land-upgrade">
-            <div class="col">
-              <div class="g-panel col">
-                <div class="t-sm t-bold serif c-gold">✦ 宗门典籍</div>
+            <div class="g-panel col" style="justify-content:space-between;min-height:0">
+              <div class="col" style="gap:8px">
+                <div class="t-xs t-bold serif c-gold t-center">✦ 宗门典籍 ✦</div>
                 <button data-tab="units" class="up-tab tab-pill ${appState.upgradeTab === 'units' ? 'active' : ''}">兵营演武</button>
                 <button data-tab="pins" class="up-tab tab-pill ${appState.upgradeTab === 'pins' ? 'active' : ''}">仙门令符</button>
                 <button data-tab="captains" class="up-tab tab-pill ${appState.upgradeTab === 'captains' ? 'active' : ''}">护法长老</button>
               </div>
-              <button id="btn-ad-supply" class="g-panel-gold col" style="text-align:left;gap:4px">
-                <div class="t-sm t-bold serif c-gold">✦ 仙宫灵石补给</div>
-                <div class="t-xs c-muted">观秘卷免费领 +${storage.AD_SUPPLY_REWARD} 灵石</div>
+              <button id="btn-ad-supply" class="g-panel-gold col" style="text-align:left;gap:4px;padding:10px 12px">
+                <div class="t-xs t-bold serif c-gold">✦ 仙宫灵石补给</div>
+                <div class="t-xs c-muted">观秘卷领 +${storage.AD_SUPPLY_REWARD} 💎</div>
                 <div class="t-xs c-jade">今日剩余 ${supplyLeft}/3</div>
               </button>
             </div>
-            <div>${tabHtml}</div>
+            <div class="g-panel col" style="min-height:0;overflow:hidden">
+              <div class="scroll-pane">${tabHtml}</div>
+            </div>
           </div>
         `;
 
@@ -8826,7 +9092,7 @@ module.exports = {
           b.onclick = () => { const r = storage.unlockOrUpgradePin(b.dataset.upPin); wx.showToast({ title: r.ok ? '令符精炼成功！' : (r.reason || '灵石不足') }); syncHeader(); renderUpgrade(); };
         });
         viewEl.querySelectorAll('.sel-cap-btn').forEach((b) => {
-          b.onclick = () => { storage.selectCaptain(b.dataset.selCap); wx.showToast({ title: '已切换出战护法' }); renderUpgrade(); };
+          b.onclick = () => { storage.selectCaptain(b.dataset.selCap); wx.showToast({ title: '已切换出战护法' }); syncHeader(); renderUpgrade(); };
         });
         viewEl.querySelectorAll('.up-cap-btn').forEach((b) => {
           b.onclick = () => { const r = storage.unlockOrUpgradeCaptain(b.dataset.upCap); wx.showToast({ title: r.ok ? '护法境界提升！' : (r.reason || '星辉不足') }); syncHeader(); renderUpgrade(); };
@@ -8841,31 +9107,80 @@ module.exports = {
         const daily = getDailyChallenge(today);
         const rec = storage.getDailyRecord(p, today);
         const remain = Math.max(0, (rec.maxRankedAttempts || 1) - (rec.rankedAttempts || 0));
+        const bossImg = window.__EMBEDDED_SPRITES__[daily.bossId] || window.__EMBEDDED_SPRITES__.boss_bear;
+        const lb = (daily.mockLeaderboard || []).slice();
+        if (rec.bestScore > 0) {
+          lb.push({ name: `${p.daoName}（我）`, score: rec.bestScore, isSelf: true });
+          lb.sort((a, b) => b.score - a.score);
+        }
 
         viewEl.innerHTML = `
           <div class="land-split">
-            <div class="g-panel-gold col">
-              <div class="t-md t-bold serif c-gold">⚡ ${daily.title}</div>
-              <div class="t-xs c-muted">${daily.dateKey} · 固定仙印池与天象 · 公平竞分</div>
-              <div class="stage-card col" style="gap:4px">
-                <div class="t-xs c-gold">✦ 今日天象：${daily.hazard ? daily.hazard.label : '风和日丽'}</div>
-                <div class="t-xs c-jade">✦ 特殊词缀：${daily.twist ? daily.twist.desc : '无特殊词缀'}</div>
-                <div class="t-xs c-muted">✦ 固定令符：${daily.pins.map((id) => SPECIAL_PINS[id].name).join(' / ')}</div>
+            <!-- 左屏：雷云八卦天劫妖王祭坛 -->
+            <div class="daily-altar">
+              <div class="row-between">
+                <div class="row" style="gap:8px">
+                  <span class="dock-chip gold">每日天劫 #${daily.dayNumber}</span>
+                  <span class="t-md t-bold serif c-gold">${daily.bossName}</span>
+                </div>
+                <span class="t-xs c-muted">${daily.dateKey}</span>
+              </div>
+
+              <div class="altar-center">
+                <div class="altar-ring"></div>
+                <img src="${bossImg}" class="altar-boss-img" alt="${daily.bossName}" />
+              </div>
+
+              <div class="col" style="gap:7px">
+                <div class="stage-card row-between" style="padding:7px 11px">
+                  <div class="col" style="gap:2px;min-width:0">
+                    <span class="t-xs t-bold c-gold">${daily.twist ? (daily.twist.icon + ' ' + daily.twist.name) : '今日天象'}</span>
+                    <span class="t-xs c-muted truncate">${daily.twist ? daily.twist.desc : '风和日丽'}</span>
+                  </div>
+                  <div class="row" style="gap:5px;flex-shrink:0">
+                    ${daily.pins.map((id) => {
+                      const sp = SPECIAL_PINS[id] || SPECIAL_PINS.bomb;
+                      return `<span class="dock-chip" style="border-color:${sp.color};color:${sp.color}">${sp.shortName}·${sp.name}</span>`;
+                    }).join('')}
+                  </div>
+                </div>
+                <div class="row" style="gap:4px">
+                  ${(daily.cups || []).map((c) => `<span class="dock-chip ${c >= 10 ? 'gold' : ''} flex-1" style="justify-content:center">${c}×</span>`).join('')}
+                </div>
               </div>
             </div>
-            <div class="g-panel col" style="justify-content:space-between">
-              <div class="row-between">
+
+            <!-- 右屏：渡劫令台 + 今日仙友榜 -->
+            <div class="g-panel col" style="gap:10px;min-height:0;overflow:hidden">
+              <div class="g-panel-gold row-between" style="padding:10px 14px">
                 <div>
                   <div class="t-xs c-muted">今日最高天劫积分</div>
-                  <div class="t-lg t-bold c-gold serif">${rec.bestScore || 0} 分</div>
+                  <div class="t-lg t-bold c-gold serif" style="font-size:22px">${rec.bestScore || 0} <span class="t-xs">分</span></div>
                 </div>
-                <div class="res-chip">剩余正式次数 <strong class="c-jade">${remain}</strong></div>
+                <span class="res-chip">正式渡劫余次 <strong class="c-jade">${remain}</strong></span>
               </div>
+
               <div class="grid-2">
-                <button id="btn-daily-rank" class="g-btn ${remain > 0 ? 'g-btn-gold' : 'g-btn-off'}" style="padding:12px">✦ 正式渡劫排位</button>
-                <button id="btn-daily-prac" class="g-btn g-btn-jade" style="padding:12px">✦ 演武无限练习</button>
+                <button id="btn-daily-rank" class="g-btn ${remain > 0 ? 'g-btn-gold' : 'g-btn-off'}" style="padding:11px 10px;font-size:13px">✦ 正式渡劫排位</button>
+                <button id="btn-daily-prac" class="g-btn g-btn-jade" style="padding:11px 10px;font-size:13px">✦ 演武无限练习</button>
               </div>
-              ${remain <= 0 && !rec.adExtraGranted ? '<button id="btn-daily-ad" class="g-btn g-btn-red" style="padding:9px">🎬 观秘卷再获 1 次正式排位</button>' : ''}
+              ${remain <= 0 && !rec.adExtraGranted ? '<button id="btn-daily-ad" class="g-btn g-btn-red" style="padding:8px">🎬 观秘卷再获 +1 次正式排位</button>' : ''}
+
+              <div class="row-between">
+                <span class="t-xs t-bold serif c-gold">✦ 今日天劫仙友榜</span>
+                <span class="t-xs c-muted">同卦同阵 · 公平竞分</span>
+              </div>
+              <div class="rank-list-box">
+                ${lb.map((item, idx) => `
+                  <div class="rank-item ${item.isSelf ? 'self' : ''}">
+                    <div class="row" style="gap:10px">
+                      <span class="serif t-bold ${idx < 3 ? 'c-gold' : 'c-muted'}" style="width:20px;text-align:center">${idx + 1}</span>
+                      <span class="${item.isSelf ? 'c-jade t-bold' : ''}">${item.name}</span>
+                    </div>
+                    <span class="c-gold t-bold serif">${item.score}</span>
+                  </div>
+                `).join('')}
+              </div>
             </div>
           </div>
         `;

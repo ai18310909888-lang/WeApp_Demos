@@ -1,163 +1,140 @@
-<view class="page-shell upgrade-page">
-  <!-- 顶部灵石余额 -->
-  <view class="top-bar card" wx:if="{{profile}}">
-    <view class="top-left">
-      <text class="page-title">宗门修炼</text>
-      <text class="text-muted sub-hint">提升弟子修为与符箓卡组，助你攻克高难妖王</text>
+<view class="page-shell upgrade-shell">
+  <!-- 顶部一体化横版悬浮仙匾 -->
+  <view class="mp-topbar" wx:if="{{profile}}">
+    <view class="mp-top-left">
+      <text class="mp-top-title">宗门修炼</text>
+      <text class="text-muted top-sub">演武淬符 · 登仙破境</text>
     </view>
-    <view class="stone-badge">
-      <text class="stone-label">灵石</text>
-      <text class="stone-val text-gold">{{profile.spiritStones}}</text>
+
+    <view class="mp-top-nav">
+      <view class="mp-top-tab" bindtap="onGoHome">⛩ 大殿</view>
+      <view class="mp-top-tab active">☯ 修炼</view>
+      <view class="mp-top-tab" bindtap="onGoDaily">⚡ 天劫</view>
+    </view>
+
+    <view class="mp-top-right">
+      <view class="mp-res-chip">💎 <text class="text-gold">{{profile.spiritStones}}</text></view>
+      <view class="mp-res-chip">✦ <text class="text-jade">{{profile.starShards}}</text></view>
     </view>
   </view>
 
-  <!-- 激励视频灵石补给条 -->
-  <view
-    class="ad-supply-bar {{adSupplyRemaining <= 0 ? 'exhausted' : ''}}"
-    wx:if="{{profile}}"
-    bindtap="onWatchAdStoneSupply"
-  >
-    <text class="ad-supply-txt">🎬 宗门灵石补给：看视频免费领 +{{adSupplyReward}} 灵石</text>
-    <text class="ad-supply-count">今日剩余 {{adSupplyRemaining}}/3</text>
-  </view>
-
-  <!-- 养成 Tab 切换 -->
-  <view class="tabs-row">
-    <view class="tab-btn {{activeTab === 'units' ? 'active' : ''}}" data-tab="units" bindtap="onSwitchTab">兵营演武</view>
-    <view class="tab-btn {{activeTab === 'pins' ? 'active' : ''}}" data-tab="pins" bindtap="onSwitchTab">阵眼符箓</view>
-    <view class="tab-btn {{activeTab === 'captains' ? 'active' : ''}}" data-tab="captains" bindtap="onSwitchTab">护法长老</view>
-  </view>
-
-  <!-- Tab 1: 兵营演武 -->
-  <view class="list-wrap" wx:if="{{activeTab === 'units'}}">
-    <view wx:for="{{units}}" wx:key="id" class="item-card card">
-      <view class="unit-avatar" style="border-color: {{item.ballColor}};">
-        <image class="unit-sprite-img" src="/assets/sprites/{{item.id}}.png" mode="aspectFit"></image>
+  <!-- 下方横版左右分栏演武殿 -->
+  <view class="mp-main-body upgrade-layout">
+    <!-- 左栏：三大典籍切换 + 灵石补给玉帖 -->
+    <view class="upgrade-sidebar card">
+      <view class="side-tabs">
+        <text class="side-head text-gold serif">✦ 宗门典籍 ✦</text>
+        <view class="tab-btn {{activeTab === 'units' ? 'active' : ''}}" data-tab="units" bindtap="onSwitchTab">兵营演武</view>
+        <view class="tab-btn {{activeTab === 'pins' ? 'active' : ''}}" data-tab="pins" bindtap="onSwitchTab">阵眼符箓</view>
+        <view class="tab-btn {{activeTab === 'captains' ? 'active' : ''}}" data-tab="captains" bindtap="onSwitchTab">护法长老</view>
       </view>
-      <view class="item-body">
-        <view class="item-head">
-          <text class="item-name">{{item.name}}</text>
-          <text class="lv-chip">Lv.{{item.level}}</text>
-          <view class="tag tag-jade">{{item.tag}}</view>
-        </view>
-        <text class="item-desc text-muted">{{item.desc}}</text>
-        <text class="item-desc" style="color:#f6e05e;" wx:if="{{item.skillName}}">✦ 绝技【{{item.skillName}}】{{item.skillDesc}}</text>
-        <view class="stat-line">
-          <text>气血 <text class="text-jade">{{item.hp}}</text></text>
-          <text>攻击 <text class="text-gold">{{item.atk}}</text></text>
-        </view>
-      </view>
+
       <view
-        class="upgrade-btn {{item.canAfford ? 'btn-primary' : 'btn-primary btn-disabled'}}"
-        data-id="{{item.id}}"
-        bindtap="onUpgradeUnit"
+        class="ad-supply-card card-gold {{adSupplyRemaining <= 0 ? 'exhausted' : ''}}"
+        wx:if="{{profile}}"
+        bindtap="onWatchAdStoneSupply"
       >
-        <text class="up-txt">修炼</text>
-        <text class="up-cost">{{item.nextCost}} 灵石</text>
-      </view>
-    </view>
-  </view>
-
-  <!-- Tab 2: 阵眼符箓（装配 + 精炼） -->
-  <view class="list-wrap" wx:if="{{activeTab === 'pins'}}">
-    <view class="deck-panel card-gold">
-      <text class="deck-title">主线出战符箓（点选槽位后点击下方符箓装配）</text>
-      <view class="deck-slots">
-        <view
-          wx:for="{{equippedPinCards}}"
-          wx:key="slotIndex"
-          class="deck-slot {{activePinSlot === item.slotIndex ? 'active' : ''}}"
-          data-index="{{item.slotIndex}}"
-          bindtap="onSelectPinSlot"
-        >
-          <text class="slot-idx">槽位 {{item.slotIndex + 1}}</text>
-          <view class="slot-circle" style="border-color: {{item.color}}; color: {{item.color}};">{{item.shortName}}</view>
-          <text class="slot-name">{{item.name}}</text>
-        </view>
+        <text class="ad-supply-txt">✦ 灵石补给</text>
+        <text class="ad-supply-sub">观秘卷领 +{{adSupplyReward}} 💎</text>
+        <text class="ad-supply-count">剩余 {{adSupplyRemaining}}/3</text>
       </view>
     </view>
 
-    <view wx:for="{{pins}}" wx:key="id" class="item-card card">
-      <view class="pin-avatar" style="border-color: {{item.color}}; color: {{item.color}};">{{item.shortName}}</view>
-      <view class="item-body">
-        <view class="item-head">
-          <text class="item-name">{{item.name}}</text>
-          <text class="lv-chip" wx:if="{{item.unlocked}}">Lv.{{item.level}}</text>
-          <view class="tag tag-purple">{{item.tag}}</view>
-        </view>
-        <text class="item-desc text-muted">{{item.effectText}}</text>
-      </view>
-      <view class="dual-actions">
-        <view
-          class="mini-btn equip-btn"
-          wx:if="{{item.unlocked}}"
-          data-id="{{item.id}}"
-          bindtap="onEquipPin"
-        >装配{{item.equipCount > 0 ? ('(' + item.equipCount + ')') : ''}}</view>
-        <view
-          class="mini-btn {{item.canAfford ? 'btn-gold' : 'btn-gold btn-disabled'}}"
-          data-id="{{item.id}}"
-          bindtap="onUpgradePin"
-        >{{item.unlocked ? ('精炼 ' + item.actionCost) : ('参悟 ' + item.actionCost)}}</view>
-      </view>
-    </view>
-  </view>
-
-  <!-- Tab 3: 护法长老 -->
-  <view class="list-wrap" wx:if="{{activeTab === 'captains'}}">
-    <view wx:for="{{captains}}" wx:key="id" class="cap-card card {{item.isSelected ? 'cap-active' : ''}}">
-      <view class="cap-top">
-        <view class="cap-avatar" style="border-color: {{item.color}};">
-          <image class="cap-avatar-img" src="/assets/ui/cap_{{item.id}}.jpg" mode="aspectFill"></image>
-        </view>
-        <view class="cap-info">
-          <view class="item-head">
-            <text class="item-name">{{item.name}}</text>
-            <text class="cap-title text-muted">{{item.title}}</text>
-            <view class="tag tag-gold" wx:if="{{item.isSelected}}">出战中</view>
+    <!-- 右栏：横版立绘展台网格（内部平滑滚动） -->
+    <scroll-view scroll-y class="upgrade-stage card">
+      <!-- Tab 1: 兵营演武 -->
+      <view class="exhibit-grid" wx:if="{{activeTab === 'units'}}">
+        <view wx:for="{{units}}" wx:key="id" class="exhibit-card">
+          <view class="exhibit-stage" style="border-color: {{item.ballColor}};">
+            <image class="unit-sprite-img" src="/assets/sprites/{{item.id}}.png" mode="aspectFit" />
           </view>
-          <text class="star-line text-gold" wx:if="{{item.unlocked}}">{{item.starIcons}}</text>
-          <text class="passive-line text-jade">光环：{{item.passiveDesc}}</text>
+          <view class="exhibit-head">
+            <text class="item-name">{{item.name}}</text>
+            <text class="lv-chip">Lv.{{item.level}}</text>
+          </view>
+          <view class="stat-chips">
+            <text class="stat-chip">血 {{item.hp}}</text>
+            <text class="stat-chip gold">攻 {{item.atk}}</text>
+          </view>
+          <text class="skill-line text-muted" wx:if="{{item.skillName}}">✦ {{item.skillName}}</text>
+          <view
+            class="exhibit-btn {{item.canAfford ? 'btn-primary' : 'btn-primary btn-disabled'}}"
+            data-id="{{item.id}}"
+            bindtap="onUpgradeUnit"
+          >修炼 · 💎{{item.nextCost}}</view>
         </view>
       </view>
 
-      <view class="cap-skill-box">
-        <text class="skill-label">本命神通 · {{item.activeName}}：</text>
-        <text class="text-muted">{{item.activeDesc}}</text>
-      </view>
+      <!-- Tab 2: 阵眼符箓 -->
+      <view class="pins-stage" wx:if="{{activeTab === 'pins'}}">
+        <view class="deck-bar card-gold">
+          <text class="deck-title">✦ 出战符箓槽（点槽位再装配）</text>
+          <view class="deck-slots">
+            <view
+              wx:for="{{equippedPinCards}}"
+              wx:key="slotIndex"
+              class="deck-slot {{activePinSlot === item.slotIndex ? 'active' : ''}}"
+              data-index="{{item.slotIndex}}"
+              bindtap="onSelectPinSlot"
+            >
+              <text class="slot-short" style="color: {{item.color}};">{{item.shortName}}</text>
+              <text class="slot-name">槽{{item.slotIndex + 1}}·{{item.name}}</text>
+            </view>
+          </view>
+        </view>
 
-      <view class="cap-actions">
-        <view
-          class="btn-primary cap-btn {{item.isSelected ? 'btn-disabled' : ''}}"
-          wx:if="{{item.unlocked}}"
-          data-id="{{item.id}}"
-          bindtap="onSelectCaptain"
-        >{{item.isSelected ? '当前出战' : '任命出战'}}</view>
-
-        <view
-          class="btn-gold cap-btn {{(!item.canAfford || item.isMaxStar) ? 'btn-disabled' : ''}}"
-          data-id="{{item.id}}"
-          bindtap="onUpgradeCaptain"
-        >
-          {{!item.unlocked ? ('招募 (' + item.actionCost + ' 灵石)') : (item.isMaxStar ? '五星圆满' : ('升星 (' + item.actionCost + ' 灵石)'))}}
+        <view class="exhibit-grid">
+          <view wx:for="{{pins}}" wx:key="id" class="exhibit-card">
+            <view class="pin-avatar" style="border-color: {{item.color}}; color: {{item.color}};">{{item.shortName}}</view>
+            <view class="exhibit-head">
+              <text class="item-name">{{item.name}}</text>
+              <text class="lv-chip" wx:if="{{item.unlocked}}">Lv.{{item.level}}</text>
+            </view>
+            <text class="skill-line text-muted">{{item.effectText}}</text>
+            <view class="dual-row">
+              <view
+                class="mini-btn equip-btn"
+                wx:if="{{item.unlocked}}"
+                data-id="{{item.id}}"
+                bindtap="onEquipPin"
+              >装配{{item.equipCount > 0 ? ('(' + item.equipCount + ')') : ''}}</view>
+              <view
+                class="mini-btn {{item.canAfford ? 'btn-gold' : 'btn-gold btn-disabled'}}"
+                data-id="{{item.id}}"
+                bindtap="onUpgradePin"
+              >{{item.unlocked ? ('精炼 ' + item.actionCost) : ('参悟 ' + item.actionCost)}}</view>
+            </view>
+          </view>
         </view>
       </view>
-    </view>
-  </view>
 
-  <!-- 底部导航栏 -->
-  <view class="bottom-nav">
-    <view class="nav-item" bindtap="onGoHome">
-      <text class="nav-icon">⛩️</text>
-      <text>大殿</text>
-    </view>
-    <view class="nav-item active">
-      <text class="nav-icon">☯️</text>
-      <text>修炼</text>
-    </view>
-    <view class="nav-item" bindtap="onGoDaily">
-      <text class="nav-icon">⚡</text>
-      <text>天劫</text>
-    </view>
+      <!-- Tab 3: 护法长老 -->
+      <view class="exhibit-grid" wx:if="{{activeTab === 'captains'}}">
+        <view wx:for="{{captains}}" wx:key="id" class="exhibit-card {{item.isSelected ? 'cap-active' : ''}}">
+          <view class="exhibit-stage cap-stage" style="border-color: {{item.color}};">
+            <image class="cap-avatar-img" src="/assets/ui/cap_{{item.id}}.jpg" mode="aspectFill" />
+          </view>
+          <view class="exhibit-head">
+            <text class="item-name">{{item.name}}</text>
+            <text class="lv-chip" wx:if="{{item.unlocked}}">{{item.starIcons}}</text>
+          </view>
+          <text class="skill-line text-jade">神通 · {{item.activeName}}</text>
+          <text class="skill-line text-muted">{{item.passiveDesc}}</text>
+          <view class="dual-row">
+            <view
+              class="mini-btn {{item.isSelected ? 'btn-primary btn-disabled' : 'btn-primary'}}"
+              wx:if="{{item.unlocked}}"
+              data-id="{{item.id}}"
+              bindtap="onSelectCaptain"
+            >{{item.isSelected ? '出战中' : '出战'}}</view>
+            <view
+              class="mini-btn {{(!item.canAfford || item.isMaxStar) ? 'btn-gold btn-disabled' : 'btn-gold'}}"
+              data-id="{{item.id}}"
+              bindtap="onUpgradeCaptain"
+            >{{!item.unlocked ? ('招募 ' + item.actionCost) : (item.isMaxStar ? '圆满' : ('升星 ' + item.actionCost))}}</view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
   </view>
 </view>

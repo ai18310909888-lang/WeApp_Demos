@@ -23,11 +23,110 @@ view, text, scroll-view, button {
 }
 
 .page-shell {
-  min-height: 100vh;
+  width: 100vw;
+  height: 100vh;
   max-width: none;
+  margin: 0;
+  padding: 8px calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+}
+
+/* 顶部融合横版悬浮仙匾（取代底部导航栏，释放整屏高度） */
+.mp-topbar {
+  flex-shrink: 0;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(10, 26, 32, 0.92) 0%, rgba(20, 48, 52, 0.88) 50%, rgba(10, 26, 32, 0.92) 100%);
+  border: 1px solid rgba(226, 198, 134, 0.54);
+  box-shadow: 0 6px 20px rgba(3, 10, 14, 0.46), inset 0 1px 0 rgba(235, 250, 246, 0.18);
+}
+
+.mp-top-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mp-top-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid rgba(242, 220, 155, 0.78);
+  flex-shrink: 0;
+}
+
+.mp-top-title {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  font-size: 14px;
+  font-weight: 900;
+  color: #f5ecd2;
+  letter-spacing: 1.5px;
+  white-space: nowrap;
+}
+
+.mp-top-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px;
+  border-radius: 8px;
+  background: rgba(6, 16, 22, 0.65);
+  border: 1px solid rgba(154, 218, 210, 0.22);
+}
+
+.mp-top-tab {
+  padding: 4px 14px;
+  border-radius: 6px;
+  color: #8fafac;
+  font-size: 12px;
+  font-weight: 800;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  letter-spacing: 1.5px;
+  border: 1px solid transparent;
+}
+
+.mp-top-tab.active {
+  color: #f5e6b8;
+  background: linear-gradient(135deg, rgba(56, 138, 132, 0.36) 0%, rgba(212, 177, 106, 0.20) 100%);
+  border-color: rgba(242, 220, 155, 0.72);
+}
+
+.mp-top-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.mp-res-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(8, 22, 28, 0.76);
+  border: 1px solid rgba(154, 218, 210, 0.28);
+  font-size: 11px;
+  font-weight: 700;
+  color: #edf7f5;
+  white-space: nowrap;
+}
+
+.mp-main-body {
+  flex: 1;
+  min-height: 0;
   width: 100%;
-  margin: 0 auto;
-  padding: 12px calc(14px + env(safe-area-inset-right)) 66px calc(14px + env(safe-area-inset-left));
+  display: flex;
+  overflow: hidden;
 }
 
 /* 苍青琉璃玉简卡片（细青玉边 + 月白内光） */

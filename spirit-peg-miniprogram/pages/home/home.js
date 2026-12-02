@@ -55,7 +55,8 @@ Page({
     puzzleClearedCount: 0,
     dailyPreview: null,
     signedToday: false,
-    captainName: ''
+    captainName: '',
+    captainAvatar: '/assets/ui/cap_xuanyue.jpg'
   },
 
   onShow() {
@@ -135,6 +136,7 @@ Page({
       puzzleClearedCount,
       signedToday: profile.lastSignInDate === today,
       captainName: cap.name,
+      captainAvatar: `/assets/ui/cap_${cap.id}.jpg`,
       dailyPreview: {
         dayNumber: daily.dayNumber,
         bossName: daily.bossName,

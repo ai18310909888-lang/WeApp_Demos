@@ -1,279 +1,30 @@
-.home-page {
-  padding: 24rpx 24rpx calc(150rpx + env(safe-area-inset-bottom));
-}
-
-.hero-header {
-  padding: 24rpx;
-  margin-bottom: 20rpx;
-}
-
-.hero-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 18rpx;
-}
-
-.realm-block {
-  display: flex;
-  align-items: center;
-  gap: 14rpx;
-}
-
-.dao-title {
-  font-size: 34rpx;
-  font-weight: 800;
-  color: #edf7f5;
-  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
-  letter-spacing: 2rpx;
-}
-
-/* 鎏金玉令按键 */
+/* 顶部俸禄小玉令 */
 .sign-btn {
-  padding: 10rpx 22rpx;
-  border-radius: 8rpx;
+  padding: 3px 10px;
+  border-radius: 6px;
   background: linear-gradient(135deg, #f5e6b8 0%, #d4b16a 54%, #a8823c 100%);
   color: #132022;
-  font-size: 22rpx;
+  font-size: 11px;
   font-weight: 800;
   font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
-  letter-spacing: 2rpx;
-  border: 1rpx solid rgba(255, 250, 232, 0.86);
-  box-shadow: 0 4rpx 14rpx rgba(212, 177, 106, 0.30), inset 0 0 0 2rpx rgba(19, 32, 34, 0.20);
+  letter-spacing: 1px;
+  border: 1px solid rgba(255, 250, 232, 0.86);
+  white-space: nowrap;
 }
 
 .sign-btn.signed {
-  background: rgba(26, 44, 50, 0.48);
+  background: rgba(26, 44, 50, 0.52);
   color: #7c9b9a;
   border-color: rgba(154, 218, 210, 0.18);
-  box-shadow: none;
-}
-
-.resource-row {
-  display: flex;
-  gap: 14rpx;
-}
-
-.res-pill {
-  flex: 1;
-  background: rgba(8, 22, 28, 0.72);
-  border: 1rpx solid rgba(154, 218, 210, 0.22);
-  border-radius: 10rpx;
-  padding: 12rpx 16rpx;
-  display: flex;
-  flex-direction: column;
-}
-
-.res-label {
-  font-size: 20rpx;
-  color: #8eb0ac;
-  margin-bottom: 4rpx;
-}
-
-.res-val {
-  font-size: 28rpx;
-  font-weight: 700;
-  color: #edf7f5;
-}
-
-.daily-banner {
-  padding: 24rpx;
-  margin-bottom: 24rpx;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.daily-left {
-  display: flex;
-  flex-direction: column;
-  gap: 6rpx;
-}
-
-.daily-badge {
-  font-size: 20rpx;
-  color: #f2dc9b;
-  font-weight: 700;
-  letter-spacing: 2rpx;
-  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
-}
-
-.daily-title {
-  font-size: 32rpx;
-  font-weight: 800;
-  color: #edf7f5;
-  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
-  letter-spacing: 1rpx;
-}
-
-.daily-sub {
-  font-size: 22rpx;
-  color: #9ebcb8;
-}
-
-.daily-right {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6rpx;
-}
-
-.daily-score-label {
-  font-size: 20rpx;
-  color: #9ebcb8;
-}
-
-.daily-score {
-  font-size: 32rpx;
-  font-weight: 800;
-}
-
-/* 朱砂道印按键 */
-.daily-go {
-  font-size: 22rpx;
-  font-weight: 800;
-  color: #fdf4e7;
-  background: linear-gradient(135deg, #b8423a 0%, #7a2224 100%);
-  padding: 8rpx 18rpx;
-  border-radius: 8rpx;
-  border: 1rpx solid rgba(242, 220, 155, 0.68);
-  box-shadow: 0 4rpx 14rpx rgba(140, 38, 36, 0.34), inset 0 0 0 2rpx rgba(255, 236, 198, 0.16);
-  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
-  letter-spacing: 2rpx;
-}
-
-.section-head {
-  margin-bottom: 14rpx;
-}
-
-.section-title {
-  font-size: 30rpx;
-  font-weight: 700;
-  color: #f2dc9b;
-  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
-  letter-spacing: 2rpx;
-}
-
-.chapter-tabs {
-  display: flex;
-  gap: 14rpx;
-  margin-bottom: 16rpx;
-}
-
-/* 玉简签牌切换 */
-.chapter-tab {
-  flex: 1;
-  text-align: center;
-  padding: 14rpx 0;
-  border-radius: 8rpx;
-  background: rgba(12, 28, 34, 0.78);
-  border: 1rpx solid rgba(154, 218, 210, 0.24);
-  color: #92b2ae;
-  font-weight: 700;
-  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
-  letter-spacing: 2rpx;
-}
-
-.chapter-tab.active {
-  background: linear-gradient(135deg, rgba(56, 138, 132, 0.32) 0%, rgba(212, 177, 106, 0.18) 100%);
-  border-color: rgba(226, 198, 134, 0.72);
-  color: #f5e6b8;
-  box-shadow: 0 4rpx 14rpx rgba(64, 168, 158, 0.24), inset 0 0 0 2rpx rgba(245, 230, 184, 0.14);
-}
-
-.chapter-desc {
-  padding: 18rpx 22rpx;
-  margin-bottom: 18rpx;
-  display: flex;
-  flex-direction: column;
-  gap: 6rpx;
-}
-
-.chapter-name {
-  font-size: 28rpx;
-  font-weight: 700;
-  color: #edf7f5;
-  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
-  letter-spacing: 1rpx;
-}
-
-.chapter-sub, .chapter-boss-tip {
-  font-size: 22rpx;
-}
-
-.stage-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14rpx;
-}
-
-.stage-card {
-  padding: 20rpx 22rpx;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.boss-card {
-  border-color: rgba(214, 108, 98, 0.56);
-  background: linear-gradient(145deg, rgba(58, 22, 28, 0.80) 0%, rgba(14, 26, 34, 0.92) 100%);
-}
-
-.stage-card.locked {
-  opacity: 0.50;
-}
-
-.stage-main {
-  display: flex;
-  flex-direction: column;
-  gap: 8rpx;
-}
-
-.stage-title-row {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
-}
-
-.stage-num {
-  font-size: 24rpx;
-  color: #8ee4d5;
-  font-weight: 700;
-  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
-}
-
-.stage-name {
-  font-size: 30rpx;
-  font-weight: 700;
-  color: #edf7f5;
-  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
-}
-
-.stage-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 4rpx;
-  font-size: 22rpx;
-}
-
-.hazard-text {
-  color: #b7d7e8;
-}
-
-.stage-action {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 8rpx;
 }
 
 .stars-row {
   display: flex;
-  gap: 4rpx;
+  gap: 2px;
 }
 
 .star {
-  font-size: 24rpx;
+  font-size: 10px;
   color: #3a555a;
 }
 
@@ -281,98 +32,49 @@
   color: #f2dc9b;
 }
 
-/* 青玉符牌出战按键 */
 .play-chip {
-  padding: 10rpx 24rpx;
-  border-radius: 8rpx;
-  background: linear-gradient(135deg, rgba(64, 168, 158, 0.92) 0%, rgba(28, 98, 98, 0.96) 100%);
-  color: #effcf9;
-  font-size: 22rpx;
-  font-weight: 800;
+  padding: 6px 14px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #f5e6b8 0%, #d4b16a 54%, #a8823c 100%);
+  color: #132022;
+  font-size: 12px;
+  font-weight: 900;
   font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
-  letter-spacing: 2rpx;
-  border: 1rpx solid rgba(176, 240, 230, 0.72);
-  box-shadow: 0 4rpx 14rpx rgba(48, 156, 148, 0.28), inset 0 0 0 2rpx rgba(226, 252, 246, 0.16);
+  letter-spacing: 1.5px;
+  border: 1px solid rgba(255, 250, 232, 0.86);
+  white-space: nowrap;
 }
 
-.boss-card .play-chip:not(.locked-chip) {
-  background: linear-gradient(135deg, #b8423a 0%, #7a2224 100%);
-  color: #fdf4e7;
-  border-color: rgba(242, 220, 155, 0.68);
-  box-shadow: 0 4rpx 14rpx rgba(140, 38, 36, 0.34), inset 0 0 0 2rpx rgba(255, 236, 198, 0.16);
+.boss-play-chip {
+  background: linear-gradient(135deg, #b8423a 0%, #7a2224 100%) !important;
+  color: #fdf4e7 !important;
+  border-color: rgba(242, 220, 155, 0.72) !important;
 }
 
 .locked-chip {
-  background: rgba(26, 44, 50, 0.50);
-  color: #7c9b9a;
-  border-color: rgba(154, 218, 210, 0.16);
-  box-shadow: none;
+  background: rgba(26, 44, 50, 0.52) !important;
+  color: #7c9b9a !important;
+  border-color: rgba(154, 218, 210, 0.18) !important;
 }
 
-.mode-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14rpx;
-  margin-bottom: 18rpx;
-}
-.mode-card {
-  padding: 16rpx 18rpx;
-  display: flex;
-  flex-direction: column;
-  gap: 6rpx;
-}
-.mode-active {
-  border-color: rgba(226, 198, 134, 0.78) !important;
-  box-shadow: 0 0 16rpx rgba(142, 228, 213, 0.26);
-}
-.mode-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.mode-title {
-  font-size: 26rpx;
-  font-weight: 900;
-  color: #edf7f5;
-  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
-  letter-spacing: 1rpx;
-}
-.mode-tag {
-  font-size: 18rpx;
-  font-weight: 700;
-  padding: 2rpx 10rpx;
-  border-radius: 6rpx;
-  background: rgba(217, 179, 108, 0.18);
-  border: 1rpx solid rgba(226, 198, 134, 0.42);
-  color: #f2dc9b;
-}
-.mode-tag.jade {
-  background: rgba(79, 185, 171, 0.18);
-  border-color: rgba(142, 228, 213, 0.42);
-  color: #9be8da;
-}
-.mode-sub {
-  font-size: 20rpx;
-  color: #9ebcb8;
-}
-.mode-go {
-  font-size: 21rpx;
+.section-title {
+  font-size: 14px;
   font-weight: 800;
   color: #f2dc9b;
-  margin-top: 2rpx;
   font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
-  letter-spacing: 1rpx;
+  letter-spacing: 1.5px;
 }
 
-/* 山河问道 · 仙途云图（小程序端形态关卡画卷） */
-.realm-map {
+/* 全幅横版山河云图 */
+.realm-map.full-lobby {
   position: relative;
+  flex: 1;
   width: 100%;
-  height: 540rpx;
-  border-radius: 16rpx;
+  height: 100%;
+  border-radius: 10px;
   overflow: hidden;
-  border: 1rpx solid rgba(226, 198, 134, 0.38);
-  box-shadow: inset 0 0 40rpx rgba(3, 10, 14, 0.65);
+  border: 1px solid rgba(226, 198, 134, 0.40);
+  box-shadow: inset 0 0 32px rgba(3, 10, 14, 0.65);
 }
 
 .realm-map.ch-1 {
@@ -398,12 +100,12 @@
 
 .realm-orb {
   position: absolute;
-  right: 54rpx;
-  top: 26rpx;
-  width: 68rpx;
-  height: 68rpx;
+  right: 36px;
+  top: 16px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(236, 252, 246, 0.52) 0%, rgba(142, 228, 213, 0.16) 52%, transparent 74%);
+  background: radial-gradient(circle, rgba(236, 252, 246, 0.50) 0%, rgba(142, 228, 213, 0.14) 52%, transparent 74%);
   pointer-events: none;
 }
 
@@ -415,17 +117,63 @@
 }
 
 .realm-mist-a {
-  left: -40rpx;
-  bottom: 120rpx;
-  width: 420rpx;
-  height: 110rpx;
+  left: -30px;
+  bottom: 60px;
+  width: 320px;
+  height: 70px;
 }
 
 .realm-mist-b {
-  right: -60rpx;
-  bottom: 150rpx;
-  width: 440rpx;
-  height: 120rpx;
+  right: -30px;
+  bottom: 80px;
+  width: 340px;
+  height: 80px;
+}
+
+.map-top-overlay {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  right: 10px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.map-ch-float {
+  display: flex;
+  gap: 5px;
+  padding: 3px;
+  border-radius: 8px;
+  background: rgba(7, 19, 24, 0.80);
+  border: 1px solid rgba(154, 218, 210, 0.30);
+}
+
+.ch-float-tab {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #92b2ae;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+  border: 1px solid transparent;
+}
+
+.ch-float-tab.active {
+  color: #f5e6b8;
+  background: linear-gradient(135deg, rgba(56, 138, 132, 0.34) 0%, rgba(212, 177, 106, 0.20) 100%);
+  border-color: rgba(242, 220, 155, 0.72);
+}
+
+.map-prog-float {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(7, 19, 24, 0.80);
+  border: 1px solid rgba(226, 198, 134, 0.42);
+  font-size: 11px;
+  color: #f2dc9b;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
 }
 
 @keyframes mpSpinBagua {
@@ -436,7 +184,7 @@
 .map-node {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 140rpx;
+  width: 84px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -449,45 +197,45 @@
 }
 
 .map-node.boss-node {
-  width: 164rpx;
+  width: 100px;
 }
 
 .node-stage-wrap {
   position: relative;
-  width: 112rpx;
-  height: 112rpx;
+  width: 64px;
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .boss-node .node-stage-wrap {
-  width: 138rpx;
-  height: 138rpx;
+  width: 80px;
+  height: 80px;
 }
 
 .node-pedestal {
   position: absolute;
-  bottom: 6rpx;
+  bottom: 2px;
   left: 50%;
   transform: translateX(-50%);
-  width: 98rpx;
-  height: 34rpx;
+  width: 58px;
+  height: 20px;
   border-radius: 50%;
   background: radial-gradient(ellipse at center, rgba(142, 228, 213, 0.34) 0%, rgba(28, 92, 92, 0.65) 58%, rgba(8, 24, 30, 0.90) 100%);
-  border: 2rpx solid rgba(154, 218, 210, 0.62);
+  border: 1.5px solid rgba(154, 218, 210, 0.62);
 }
 
 .boss-node .node-pedestal {
-  width: 124rpx;
-  height: 40rpx;
+  width: 74px;
+  height: 24px;
   background: radial-gradient(ellipse at center, rgba(242, 200, 128, 0.36) 0%, rgba(148, 42, 42, 0.68) 56%, rgba(26, 12, 18, 0.92) 100%);
   border-color: rgba(242, 220, 155, 0.78);
 }
 
 .map-node.selected .node-pedestal {
   border-color: #f5e6b8;
-  box-shadow: 0 0 22rpx rgba(242, 220, 155, 0.56);
+  box-shadow: 0 0 16px rgba(242, 220, 155, 0.56);
 }
 
 .map-node.locked .node-pedestal {
@@ -499,23 +247,23 @@
   position: absolute;
   left: 50%;
   top: 56%;
-  width: 114rpx;
-  height: 114rpx;
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
-  border: 2rpx dashed rgba(242, 220, 155, 0.76);
+  border: 1.5px dashed rgba(242, 220, 155, 0.76);
   animation: mpSpinBagua 16s linear infinite;
 }
 
 .node-sprite {
   position: relative;
   z-index: 2;
-  width: 94rpx;
-  height: 94rpx;
+  width: 54px;
+  height: 54px;
 }
 
 .boss-node .node-sprite {
-  width: 120rpx;
-  height: 120rpx;
+  width: 72px;
+  height: 72px;
 }
 
 .map-node.locked .node-sprite {
@@ -525,39 +273,38 @@
 .node-lock-seal {
   position: absolute;
   z-index: 4;
-  width: 38rpx;
-  height: 38rpx;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   background: rgba(10, 24, 30, 0.88);
-  border: 1rpx solid rgba(154, 218, 210, 0.38);
+  border: 1px solid rgba(154, 218, 210, 0.38);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18rpx;
+  font-size: 10px;
   color: #8eb0ac;
 }
 
 .node-pointer {
-  font-size: 18rpx;
+  font-size: 11px;
   color: #f5e6b8;
   line-height: 1;
-  margin-bottom: -4rpx;
 }
 
 .node-crest {
   position: absolute;
-  top: 2rpx;
-  right: 2rpx;
+  top: 0;
+  right: 0;
   z-index: 5;
-  width: 34rpx;
-  height: 34rpx;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   background: rgba(10, 26, 32, 0.92);
-  border: 1rpx solid rgba(242, 220, 155, 0.72);
+  border: 1px solid rgba(242, 220, 155, 0.72);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18rpx;
+  font-size: 10px;
   font-weight: 900;
   color: #f5e6b8;
   overflow: hidden;
@@ -574,14 +321,14 @@
 }
 
 .node-foot {
-  margin-top: -4rpx;
+  margin-top: -2px;
   display: inline-flex;
   align-items: center;
-  gap: 6rpx;
-  padding: 2rpx 10rpx;
-  border-radius: 999rpx;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
   background: rgba(7, 19, 24, 0.86);
-  border: 1rpx solid rgba(154, 218, 210, 0.36);
+  border: 1px solid rgba(154, 218, 210, 0.36);
 }
 
 .boss-node .node-foot {
@@ -590,45 +337,71 @@
 }
 
 .node-num-seal {
-  font-size: 18rpx;
+  font-size: 10px;
   font-weight: 800;
   color: #edf7f5;
   font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
 }
 
-.node-foot .star {
-  font-size: 16rpx;
+/* 底部轻透悬浮带 */
+.map-bottom-bar {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 8px;
+  z-index: 12;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
 }
 
+.map-trials-dock {
+  display: flex;
+  gap: 6px;
+}
+
+.trial-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(9, 24, 30, 0.90);
+  border: 1px solid rgba(154, 218, 210, 0.38);
+}
+
+.trial-pill.gold-edge { border-color: rgba(242, 220, 155, 0.56); }
+.trial-pill.red-edge { border-color: rgba(214, 108, 98, 0.56); }
+
+.trial-icon { font-size: 16px; line-height: 1; }
+.trial-txt { display: flex; flex-direction: column; gap: 1px; }
+.trial-name { font-size: 11px; font-weight: 800; font-family: "Songti SC", "STSong", "Noto Serif SC", serif; }
+.trial-sub { font-size: 9px; color: #9ebcb8; }
+
 .map-dock {
-  position: absolute;
-  left: 14rpx;
-  right: 14rpx;
-  bottom: 14rpx;
-  z-index: 12;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14rpx;
-  padding: 12rpx 18rpx;
-  border-radius: 12rpx;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
   background: rgba(8, 22, 28, 0.92);
-  border: 1rpx solid rgba(226, 198, 134, 0.48);
+  border: 1px solid rgba(226, 198, 134, 0.52);
 }
 
 .dock-left {
   display: flex;
   align-items: center;
-  gap: 14rpx;
-  flex: 1;
+  gap: 8px;
   min-width: 0;
 }
 
 .dock-avatar {
-  width: 58rpx;
-  height: 58rpx;
-  border-radius: 10rpx;
-  border: 1rpx solid rgba(154, 218, 210, 0.40);
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  border: 1px solid rgba(154, 218, 210, 0.40);
   background: rgba(16, 40, 46, 0.88);
   display: flex;
   align-items: center;
@@ -636,52 +409,91 @@
   flex-shrink: 0;
 }
 
-.dock-avatar-img {
-  width: 52rpx;
-  height: 52rpx;
-}
+.dock-avatar-img { width: 30px; height: 30px; }
+.dim-img { opacity: 0.36; }
 
-.dim-img {
-  opacity: 0.36;
-}
-
-.dock-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4rpx;
-  min-width: 0;
-}
-
+.dock-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .dock-title {
-  font-size: 24rpx;
+  font-size: 12px;
   font-weight: 800;
   color: #edf7f5;
   font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
 }
-
-.dock-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8rpx;
-}
-
+.dock-chips { display: flex; gap: 5px; flex-wrap: wrap; }
 .dock-chip {
-  font-size: 18rpx;
-  padding: 2rpx 10rpx;
-  border-radius: 6rpx;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
   background: rgba(154, 218, 210, 0.12);
-  border: 1rpx solid rgba(154, 218, 210, 0.24);
+  border: 1px solid rgba(154, 218, 210, 0.24);
   color: #cfece6;
 }
-
 .dock-chip.gold {
   background: rgba(212, 177, 106, 0.16);
   border-color: rgba(242, 220, 155, 0.40);
   color: #f2dc9b;
 }
 
-.boss-play-chip {
-  background: linear-gradient(135deg, #b8423a 0%, #7a2224 100%) !important;
-  color: #fdf4e7 !important;
-  border-color: rgba(242, 220, 155, 0.70) !important;
+/* 残局破阵横版宽幅画廊浮层 */
+.puzzle-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  background: rgba(5, 14, 18, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.puzzle-modal {
+  width: 92%;
+  max-height: 92%;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.puzzle-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.puzzle-close-btn {
+  padding: 3px 12px;
+  font-size: 11px;
+}
+
+.puzzle-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.puzzle-item {
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.puzzle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.puzzle-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.puzzle-sub {
+  font-size: 10px;
 }

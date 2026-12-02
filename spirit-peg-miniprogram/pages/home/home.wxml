@@ -1,115 +1,52 @@
-<view class="page-shell home-page">
-  <!-- 顶部道号、境界与资源栏 -->
-  <view class="hero-header card">
-    <view class="hero-top">
-      <view class="realm-block">
-        <text class="dao-title">{{profile.daoName}}</text>
-        <view class="tag tag-jade realm-tag">{{realm.name}}</view>
-      </view>
-      <view
-        class="sign-btn {{signedToday ? 'signed' : ''}}"
-        bindtap="onSignIn"
-      >
-        {{signedToday ? '今日已签' : '领俸禄 +灵石'}}
+<view class="page-shell home-shell">
+  <!-- 顶部一体化横版悬浮仙匾 -->
+  <view class="mp-topbar">
+    <view class="mp-top-left">
+      <image class="mp-top-avatar" src="{{captainAvatar}}" mode="aspectFill" />
+      <text class="mp-top-title">{{profile.daoName}}</text>
+      <view class="tag tag-jade">{{realm.name}}</view>
+      <view class="sign-btn {{signedToday ? 'signed' : ''}}" bindtap="onSignIn">
+        {{signedToday ? '已领俸禄' : '✦ 俸禄'}}
       </view>
     </view>
 
-    <view class="resource-row">
-      <view class="res-pill">
-        <text class="res-label">灵石</text>
-        <text class="res-val text-gold">{{profile.spiritStones}}</text>
-      </view>
-      <view class="res-pill">
-        <text class="res-label">星辉</text>
-        <text class="res-val text-jade">{{profile.starShards}}</text>
-      </view>
-      <view class="res-pill">
-        <text class="res-label">出战护法</text>
-        <text class="res-val">{{captainName}}</text>
-      </view>
+    <view class="mp-top-nav">
+      <view class="mp-top-tab active">⛩ 大殿</view>
+      <view class="mp-top-tab" bindtap="onGoUpgrade">☯ 修炼</view>
+      <view class="mp-top-tab" bindtap="onGoDaily">⚡ 天劫</view>
+    </view>
+
+    <view class="mp-top-right">
+      <view class="mp-res-chip">💎 <text class="text-gold">{{profile.spiritStones}}</text></view>
+      <view class="mp-res-chip">✦ <text class="text-jade">{{profile.starShards}}</text></view>
     </view>
   </view>
 
-  <!-- 每日天劫快捷横幅 -->
-  <view class="daily-banner card-gold" bindtap="onGoDaily" wx:if="{{dailyPreview}}">
-    <view class="daily-left">
-      <view class="daily-badge">每日天劫 #{{dailyPreview.dayNumber}}</view>
-      <text class="daily-title">讨伐 · {{dailyPreview.bossName}}</text>
-      <text class="daily-sub">{{dailyPreview.twistIcon}} 今日天象：{{dailyPreview.twistName}}</text>
-    </view>
-    <view class="daily-right">
-      <text class="daily-score-label">{{dailyPreview.rankedUsed ? '今日最高分' : '今日排位未战'}}</text>
-      <text class="daily-score text-gold" wx:if="{{dailyPreview.bestScore > 0}}">{{dailyPreview.bestScore}}</text>
-      <view class="daily-go">前往渡劫 →</view>
-    </view>
-  </view>
-
-  <!-- 拓展玩法双入口：无尽镇妖塔 + 残局破阵 -->
-  <view class="mode-grid">
-    <view class="mode-card card-gold" bindtap="onStartTower">
-      <view class="mode-head">
-        <text class="mode-title">🏯 无尽镇妖塔</text>
-        <text class="mode-tag">肉鸽爬塔</text>
-      </view>
-      <text class="mode-sub">最高记录：第 {{profile.towerBestFloor || 0}} 层</text>
-      <text class="mode-go">每层顿悟 · 立即登塔 →</text>
-    </view>
-
-    <view class="mode-card card {{homeTab === 'puzzle' ? 'mode-active' : ''}}" bindtap="onTogglePuzzleTab">
-      <view class="mode-head">
-        <text class="mode-title">🧩 残局破阵</text>
-        <text class="mode-tag jade">{{puzzleClearedCount}}/5</text>
-      </view>
-      <text class="mode-sub">限定死局 · 巧布一击破阵</text>
-      <text class="mode-go">{{homeTab === 'puzzle' ? '返回主线历练' : '查看 5 大残局 →'}}</text>
-    </view>
-  </view>
-
-  <!-- 残局破阵列表 -->
-  <block wx:if="{{homeTab === 'puzzle'}}">
-    <view class="section-head">
-      <text class="section-title">残局破阵（已破 {{puzzleClearedCount}}/5）</text>
-    </view>
-    <view class="stage-list">
-      <view
-        wx:for="{{puzzleList}}"
-        wx:key="id"
-        class="stage-card card"
-        data-id="{{item.id}}"
-        bindtap="onStartPuzzle"
-      >
-        <view class="stage-main">
-          <view class="stage-title-row">
-            <text class="stage-name">{{item.name}}</text>
-            <view class="tag tag-gold">{{item.difficulty}}</view>
-            <view class="tag tag-jade" wx:if="{{item.cleared}}">已破</view>
-          </view>
-          <text class="text-muted">{{item.subtitle}}</text>
-          <text class="hazard-text">首通奖励：{{item.rewardStones}} 灵石 · {{item.rewardShards}} 星辉</text>
-        </view>
-        <view class="play-chip">破局</view>
-      </view>
-    </view>
-  </block>
-
-  <!-- 主线仙途云图（可视化形态关卡） -->
-  <block wx:else>
-    <view class="chapter-tabs">
-      <view
-        wx:for="{{chapters}}"
-        wx:key="id"
-        class="chapter-tab {{selectedChapter === item.id ? 'active' : ''}}"
-        data-id="{{item.id}}"
-        bindtap="onSelectChapter"
-      >
-        {{item.name}}
-      </view>
-    </view>
-
-    <view class="realm-map ch-{{selectedChapter}}">
+  <!-- 下方 100% 全幅横版山河大殿 -->
+  <view class="mp-main-body">
+    <view class="realm-map full-lobby ch-{{selectedChapter}}">
       <view class="realm-orb"></view>
       <view class="realm-mist realm-mist-a"></view>
       <view class="realm-mist realm-mist-b"></view>
+
+      <!-- 左上三章玉签 + 右上破关进度 -->
+      <view class="map-top-overlay">
+        <view class="map-ch-float">
+          <view
+            wx:for="{{chapters}}"
+            wx:key="id"
+            class="ch-float-tab {{selectedChapter === item.id ? 'active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onSelectChapter"
+          >
+            {{item.name}}
+          </view>
+        </view>
+        <view class="map-prog-float">
+          <text>✦ 破关 </text>
+          <text class="text-jade">{{clearedCount}}/15</text>
+        </view>
+      </view>
 
       <!-- 5 座八卦莲台妖影节点 -->
       <view
@@ -142,46 +79,85 @@
         </view>
       </view>
 
-      <!-- 画卷底部御剑令签浮条 -->
-      <view class="map-dock" wx:if="{{selectedStage}}">
-        <view class="dock-left">
-          <view class="dock-avatar">
-            <image class="dock-avatar-img {{selectedStage.unlocked ? '' : 'dim-img'}}" src="{{selectedStage.spritePath}}" mode="aspectFit" />
+      <!-- 底部轻透悬浮带：左下三大秘境 + 右下御剑出战令签 -->
+      <view class="map-bottom-bar">
+        <view class="map-trials-dock">
+          <view class="trial-pill gold-edge" bindtap="onStartTower">
+            <text class="trial-icon">🏯</text>
+            <view class="trial-txt">
+              <text class="trial-name text-gold">镇妖塔</text>
+              <text class="trial-sub">最高{{profile.towerBestFloor || 0}}层</text>
+            </view>
           </view>
-          <view class="dock-info">
-            <text class="dock-title {{selectedStage.isBossStage ? 'text-gold' : ''}}">第{{selectedStage.id}}关 · {{selectedStage.name}}</text>
-            <view class="dock-chips">
-              <text class="dock-chip" wx:if="{{selectedStage.missionTag}}">{{selectedStage.missionTag}}</text>
-              <text class="dock-chip gold">💎 {{selectedStage.rewardStones}}</text>
-              <text class="dock-chip">✦ {{selectedStage.rewardShards}}</text>
+          <view class="trial-pill" bindtap="onTogglePuzzleTab">
+            <text class="trial-icon">☯</text>
+            <view class="trial-txt">
+              <text class="trial-name text-jade">残局破阵</text>
+              <text class="trial-sub">{{puzzleClearedCount}}/5局</text>
+            </view>
+          </view>
+          <view class="trial-pill red-edge" bindtap="onGoDaily" wx:if="{{dailyPreview}}">
+            <text class="trial-icon">⚡</text>
+            <view class="trial-txt">
+              <text class="trial-name text-gold">每日天劫</text>
+              <text class="trial-sub">{{dailyPreview.bestScore > 0 ? (dailyPreview.bestScore + '分') : dailyPreview.bossName}}</text>
             </view>
           </view>
         </view>
-        <view
-          class="play-chip {{selectedStage.unlocked ? (selectedStage.isBossStage ? 'boss-play-chip' : '') : 'locked-chip'}}"
-          data-id="{{selectedStage.id}}"
-          data-unlocked="{{selectedStage.unlocked}}"
-          bindtap="onStartStage"
-        >
-          {{selectedStage.unlocked ? (selectedStage.isBossStage ? '镇魔出战' : '御剑出战') : '前置未破'}}
+
+        <view class="map-dock" wx:if="{{selectedStage}}">
+          <view class="dock-left">
+            <view class="dock-avatar">
+              <image class="dock-avatar-img {{selectedStage.unlocked ? '' : 'dim-img'}}" src="{{selectedStage.spritePath}}" mode="aspectFit" />
+            </view>
+            <view class="dock-info">
+              <text class="dock-title {{selectedStage.isBossStage ? 'text-gold' : ''}}">第{{selectedStage.id}}关 · {{selectedStage.name}}</text>
+              <view class="dock-chips">
+                <text class="dock-chip" wx:if="{{selectedStage.missionTag}}">{{selectedStage.missionTag}}</text>
+                <text class="dock-chip gold">💎 {{selectedStage.rewardStones}}</text>
+                <text class="dock-chip">✦ {{selectedStage.rewardShards}}</text>
+              </view>
+            </view>
+          </view>
+          <view
+            class="play-chip {{selectedStage.unlocked ? (selectedStage.isBossStage ? 'boss-play-chip' : '') : 'locked-chip'}}"
+            data-id="{{selectedStage.id}}"
+            data-unlocked="{{selectedStage.unlocked}}"
+            bindtap="onStartStage"
+          >
+            {{selectedStage.unlocked ? (selectedStage.isBossStage ? '镇魔出战' : '御剑出战') : '前置未破'}}
+          </view>
         </view>
       </view>
-    </view>
-  </block>
 
-  <!-- 底部导航栏 -->
-  <view class="bottom-nav">
-    <view class="nav-item active">
-      <text class="nav-icon">⛩️</text>
-      <text>大殿</text>
-    </view>
-    <view class="nav-item" bindtap="onGoUpgrade">
-      <text class="nav-icon">☯️</text>
-      <text>修炼</text>
-    </view>
-    <view class="nav-item" bindtap="onGoDaily">
-      <text class="nav-icon">⚡</text>
-      <text>天劫</text>
+      <!-- 残局破阵横版宽幅画廊浮层 -->
+      <view class="puzzle-overlay" wx:if="{{homeTab === 'puzzle'}}">
+        <view class="puzzle-modal card">
+          <view class="puzzle-modal-head">
+            <text class="section-title">✦ 残局破阵 · 五大绝境（已破 {{puzzleClearedCount}}/5）</text>
+            <view class="btn-ghost puzzle-close-btn" bindtap="onTogglePuzzleTab">关闭</view>
+          </view>
+          <view class="puzzle-grid">
+            <view
+              wx:for="{{puzzleList}}"
+              wx:key="id"
+              class="puzzle-item card"
+              data-id="{{item.id}}"
+              bindtap="onStartPuzzle"
+            >
+              <view class="puzzle-info">
+                <view class="puzzle-name-row">
+                  <text class="dock-title">{{item.name}}</text>
+                  <text class="dock-chip gold">{{item.difficulty}}</text>
+                  <text class="dock-chip" wx:if="{{item.cleared}}">已破</text>
+                </view>
+                <text class="text-muted puzzle-sub">{{item.subtitle}}</text>
+              </view>
+              <view class="play-chip">破局</view>
+            </view>
+          </view>
+        </view>
+      </view>
     </view>
   </view>
 </view>

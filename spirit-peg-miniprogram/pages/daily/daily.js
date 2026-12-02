@@ -8,6 +8,7 @@ const { buildShareCard } = require('../../services/share');
 
 Page({
   data: {
+    profile: null,
     daily: null,
     record: null,
     pinCards: [],
@@ -55,6 +56,7 @@ Page({
     const selfIdx = board.findIndex((item) => item.isSelf);
 
     this.setData({
+      profile,
       daily,
       record,
       pinCards,
