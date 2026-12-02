@@ -24,9 +24,10 @@ view, text, scroll-view, button {
 
 .page-shell {
   min-height: 100vh;
-  max-width: 860px;
+  max-width: none;
+  width: 100%;
   margin: 0 auto;
-  padding: 12px calc(18px + env(safe-area-inset-right)) 66px calc(18px + env(safe-area-inset-left));
+  padding: 12px calc(14px + env(safe-area-inset-right)) 66px calc(14px + env(safe-area-inset-left));
 }
 
 /* 苍青琉璃玉简卡片（细青玉边 + 月白内光） */

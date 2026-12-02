@@ -56,15 +56,15 @@
     button { background: transparent; border: none; outline: none; }
     .serif { font-family: var(--serif); letter-spacing: 1.8px; }
 
-    /* 全局真横版宽幅壳子 */
+    /* 全局真横版宽幅壳子（满屏铺展，无大块左右留白） */
     .game-shell {
       position: relative;
       z-index: 1;
-      max-width: 1120px;
+      max-width: none;
       width: 100%;
       margin: 0 auto;
       min-height: 100vh;
-      padding: 10px 14px 66px;
+      padding: 10px clamp(12px, 1.8vw, 26px) 66px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -260,20 +260,24 @@
     .grid-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
     .land-split {
       display: grid;
-      grid-template-columns: 330px 1fr;
-      gap: 12px;
+      grid-template-columns: clamp(320px, 26vw, 420px) 1fr;
+      gap: 14px;
       align-items: start;
+      flex: 1 1 auto;
     }
     .land-upgrade {
       display: grid;
-      grid-template-columns: 200px 1fr;
-      gap: 12px;
+      grid-template-columns: clamp(200px, 18vw, 260px) 1fr;
+      gap: 14px;
       align-items: start;
     }
     .cards-2col {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
+    }
+    @media (min-width: 1440px) {
+      .cards-2col { grid-template-columns: repeat(3, 1fr); }
     }
     @media (max-width: 780px) {
       .land-split, .land-upgrade, .cards-2col { grid-template-columns: 1fr; }
@@ -478,7 +482,7 @@
       backdrop-filter: blur(12px);
     }
     .bottom-nav-inner {
-      max-width: 520px; margin: 0 auto;
+      max-width: 680px; margin: 0 auto;
       display: flex; justify-content: center; gap: 14px;
       padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
     }
@@ -564,11 +568,11 @@
       background: radial-gradient(circle at 35% 30%, rgba(184, 66, 58, 0.38), rgba(24, 18, 26, 0.92));
     }
 
-    /* 山河问道 · 仙途云图（可视化关卡画卷） */
+    /* 山河问道 · 仙途云图（可视化关卡画卷，自适应宽屏高度） */
     .realm-map {
       position: relative;
       width: 100%;
-      height: 348px;
+      height: clamp(350px, calc(100vh - 196px), 620px);
       border-radius: 10px;
       overflow: hidden;
       border: 1px solid rgba(226, 198, 134, 0.34);
@@ -860,6 +864,18 @@
       background: rgba(212, 177, 106, 0.14);
       border-color: rgba(242, 220, 155, 0.38);
       color: #f2dc9b;
+    }
+    @media (min-width: 1400px) {
+      .map-node { width: 124px; }
+      .map-node.boss-node { width: 148px; }
+      .node-stage-wrap { width: 92px; height: 92px; }
+      .map-node.boss-node .node-stage-wrap { width: 114px; height: 114px; }
+      .node-sprite { width: 78px; height: 78px; }
+      .map-node.boss-node .node-sprite { width: 102px; height: 102px; }
+      .node-pedestal { width: 82px; height: 28px; }
+      .map-node.boss-node .node-pedestal { width: 104px; height: 34px; }
+      .node-bagua-ring { width: 94px; height: 94px; }
+      .map-node.boss-node .node-bagua-ring { width: 116px; height: 116px; }
     }
     @media (max-width: 780px) {
       .realm-map { height: 320px; }
