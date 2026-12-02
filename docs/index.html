@@ -545,6 +545,333 @@
       border-color: rgba(214, 108, 98, 0.54);
     }
     .stage-card.locked { opacity: 0.48; }
+
+    /* 左栏三大历练图腾印章 */
+    .trial-emblem {
+      width: 36px; height: 36px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+      border: 1px solid rgba(154, 218, 210, 0.36);
+      background: radial-gradient(circle at 35% 30%, rgba(56, 138, 132, 0.38), rgba(9, 22, 28, 0.90));
+      box-shadow: inset 0 0 0 2px rgba(242, 220, 155, 0.10);
+    }
+    .trial-emblem.gold {
+      border-color: rgba(242, 220, 155, 0.56);
+      background: radial-gradient(circle at 35% 30%, rgba(212, 177, 106, 0.36), rgba(22, 34, 34, 0.92));
+    }
+    .trial-emblem.red {
+      border-color: rgba(214, 108, 98, 0.56);
+      background: radial-gradient(circle at 35% 30%, rgba(184, 66, 58, 0.38), rgba(24, 18, 26, 0.92));
+    }
+
+    /* 山河问道 · 仙途云图（可视化关卡画卷） */
+    .realm-map {
+      position: relative;
+      width: 100%;
+      height: 348px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(226, 198, 134, 0.34);
+      box-shadow: inset 0 0 36px rgba(3, 10, 14, 0.65), inset 0 0 0 1px rgba(242, 220, 155, 0.12);
+      user-select: none;
+    }
+    .realm-map.ch-1 {
+      background:
+        radial-gradient(ellipse 68% 48% at 84% 16%, rgba(220, 248, 240, 0.18) 0%, transparent 56%),
+        radial-gradient(ellipse 60% 44% at 18% 82%, rgba(72, 168, 158, 0.22) 0%, transparent 62%),
+        linear-gradient(175deg, #0b2228 0%, #103238 46%, #0c2329 100%);
+    }
+    .realm-map.ch-2 {
+      background:
+        radial-gradient(ellipse 72% 46% at 80% 14%, rgba(168, 224, 255, 0.22) 0%, transparent 56%),
+        radial-gradient(ellipse 62% 44% at 22% 84%, rgba(76, 148, 206, 0.22) 0%, transparent 62%),
+        linear-gradient(175deg, #091a2a 0%, #112d44 48%, #0a1c2d 100%);
+    }
+    .realm-map.ch-3 {
+      background:
+        radial-gradient(ellipse 64% 46% at 85% 18%, rgba(236, 118, 86, 0.24) 0%, transparent 54%),
+        radial-gradient(ellipse 64% 44% at 18% 82%, rgba(146, 56, 78, 0.22) 0%, transparent 62%),
+        linear-gradient(175deg, #1b111c 0%, #2b1822 48%, #121520 100%);
+    }
+    .realm-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .vein-lit {
+      stroke-dasharray: 8 5;
+      animation: dashFlow 18s linear infinite;
+    }
+    @keyframes dashFlow {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: -130; }
+    }
+    @keyframes floatIdle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes spinBagua {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    @keyframes pulseRing {
+      0%, 100% { opacity: 0.45; transform: translate(-50%, -50%) scale(0.96); }
+      50% { opacity: 0.92; transform: translate(-50%, -50%) scale(1.06); }
+    }
+
+    .map-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 106px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      z-index: 4;
+      transition: transform 0.22s ease, filter 0.22s ease;
+    }
+    .map-node:hover {
+      transform: translate(-50%, -53%) scale(1.06);
+      z-index: 8;
+    }
+    .map-node.selected {
+      transform: translate(-50%, -54%) scale(1.09);
+      z-index: 9;
+    }
+    .map-node.boss-node { width: 122px; }
+
+    .node-stage-wrap {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .map-node.boss-node .node-stage-wrap {
+      width: 96px;
+      height: 96px;
+    }
+
+    /* 底座透视八卦莲台 */
+    .node-pedestal {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 68px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(142, 228, 213, 0.34) 0%, rgba(28, 92, 92, 0.62) 55%, rgba(8, 24, 30, 0.88) 100%);
+      border: 1.5px solid rgba(154, 218, 210, 0.62);
+      box-shadow: 0 6px 16px rgba(2, 10, 14, 0.72), 0 0 14px rgba(79, 185, 171, 0.28);
+    }
+    .map-node.boss-node .node-pedestal {
+      width: 86px;
+      height: 29px;
+      background: radial-gradient(ellipse at center, rgba(242, 200, 128, 0.36) 0%, rgba(148, 42, 42, 0.68) 54%, rgba(26, 12, 18, 0.92) 100%);
+      border-color: rgba(242, 220, 155, 0.78);
+      box-shadow: 0 8px 20px rgba(32, 6, 10, 0.75), 0 0 22px rgba(214, 108, 98, 0.42);
+    }
+    .map-node.selected .node-pedestal {
+      border-color: #f5e6b8;
+      box-shadow: 0 6px 18px rgba(4, 14, 18, 0.78), 0 0 22px rgba(242, 220, 155, 0.58);
+    }
+    .map-node.locked .node-pedestal {
+      background: radial-gradient(ellipse at center, rgba(64, 92, 96, 0.26) 0%, rgba(16, 30, 36, 0.78) 70%, rgba(6, 14, 18, 0.90) 100%);
+      border-color: rgba(126, 162, 160, 0.26);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
+    }
+
+    /* 当前可破关旋转八卦金轮 */
+    .node-bagua-ring {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(242, 220, 155, 0.72);
+      box-shadow: 0 0 18px rgba(142, 228, 213, 0.28);
+      pointer-events: none;
+      animation: spinBagua 16s linear infinite;
+    }
+    .map-node.boss-node .node-bagua-ring {
+      width: 96px;
+      height: 96px;
+      border-color: rgba(246, 168, 126, 0.85);
+    }
+    .node-select-halo {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(242, 220, 155, 0.24) 0%, rgba(142, 228, 213, 0.10) 48%, transparent 72%);
+      pointer-events: none;
+      animation: pulseRing 2.2s ease-in-out infinite;
+    }
+    .map-node.boss-node .node-select-halo {
+      width: 104px;
+      height: 104px;
+    }
+
+    /* 2.5D 高清守关妖影立绘 */
+    .node-sprite {
+      position: relative;
+      z-index: 2;
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 10px rgba(2, 10, 14, 0.82));
+      animation: floatIdle 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .map-node.boss-node .node-sprite {
+      width: 84px;
+      height: 84px;
+      filter: drop-shadow(0 8px 14px rgba(120, 22, 24, 0.72));
+    }
+    .map-node.locked .node-sprite {
+      filter: brightness(0.22) saturate(0.25) contrast(1.2) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.75));
+      opacity: 0.72;
+      animation: none;
+    }
+
+    /* 锁印 / 剑指 / 天象图腾印 */
+    .node-lock-seal {
+      position: absolute;
+      z-index: 4;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 24px; height: 24px; border-radius: 50%;
+      background: rgba(10, 24, 30, 0.88);
+      border: 1px solid rgba(154, 218, 210, 0.36);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px;
+      color: #8eb0ac;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+    }
+    .node-pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      color: #f5e6b8;
+      text-shadow: 0 0 10px rgba(242, 220, 155, 0.9);
+      animation: floatIdle 1.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .node-crest {
+      position: absolute;
+      top: 2px; right: 2px;
+      z-index: 5;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: rgba(10, 26, 32, 0.92);
+      border: 1px solid rgba(242, 220, 155, 0.70);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-family: var(--serif); font-weight: 900; color: #f5e6b8;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+    .node-crest.boss-crest {
+      background: linear-gradient(135deg, #c2423a, #7a2024);
+      color: #fdf4e7;
+      border-color: #f5e6b8;
+    }
+    .node-crest img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+
+    /* 节点底标：极简圆玉序号 + 3 颗发光星珠 */
+    .node-foot {
+      margin-top: -2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(7, 19, 24, 0.86);
+      border: 1px solid rgba(154, 218, 210, 0.34);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.52);
+    }
+    .map-node.boss-node .node-foot {
+      border-color: rgba(242, 220, 155, 0.65);
+      background: rgba(42, 16, 22, 0.90);
+    }
+    .map-node.selected .node-foot {
+      border-color: #f5e6b8;
+    }
+    .node-num-seal {
+      font-family: var(--serif);
+      font-size: 11px;
+      font-weight: 900;
+      color: #edf7f5;
+      letter-spacing: 0.5px;
+    }
+    .map-node.boss-node .node-num-seal { color: #f5e6b8; }
+    .node-stars {
+      font-size: 10px;
+      letter-spacing: 1px;
+      color: #f2dc9b;
+      line-height: 1;
+    }
+    .node-stars .dim { opacity: 0.22; }
+
+    /* 画卷底部超薄御剑令签浮条 */
+    .map-dock {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, rgba(8, 22, 28, 0.90) 0%, rgba(16, 39, 44, 0.88) 55%, rgba(8, 22, 28, 0.92) 100%);
+      border: 1px solid rgba(226, 198, 134, 0.48);
+      box-shadow: 0 8px 24px rgba(2, 10, 14, 0.62), inset 0 1px 0 rgba(235, 250, 246, 0.16);
+      backdrop-filter: blur(10px);
+    }
+    .dock-mini-avatar {
+      width: 34px; height: 34px; border-radius: 6px;
+      border: 1px solid rgba(154, 218, 210, 0.40);
+      background: radial-gradient(circle, rgba(44, 118, 114, 0.34), rgba(7, 19, 24, 0.92));
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .dock-mini-avatar img { width: 30px; height: 30px; object-fit: contain; }
+    .dock-chip {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 1px 7px; border-radius: 4px;
+      font-size: 11px; font-weight: 700;
+      background: rgba(154, 218, 210, 0.10);
+      border: 1px solid rgba(154, 218, 210, 0.24);
+      color: #cfece6;
+    }
+    .dock-chip.gold {
+      background: rgba(212, 177, 106, 0.14);
+      border-color: rgba(242, 220, 155, 0.38);
+      color: #f2dc9b;
+    }
+    @media (max-width: 780px) {
+      .realm-map { height: 320px; }
+      .map-node { width: 82px; }
+      .map-node.boss-node { width: 96px; }
+      .node-stage-wrap { width: 62px; height: 62px; }
+      .map-node.boss-node .node-stage-wrap { width: 76px; height: 76px; }
+      .node-sprite { width: 52px; height: 52px; }
+      .map-node.boss-node .node-sprite { width: 68px; height: 68px; }
+      .node-pedestal { width: 54px; height: 20px; }
+      .map-node.boss-node .node-pedestal { width: 68px; height: 24px; }
+    }
   </style>
 </head>
 <body>
@@ -7929,6 +8256,7 @@ module.exports = {
       const appState = {
         route: 'home',
         chapterId: 1,
+        selectedStageId: null,
         upgradeTab: 'units',
         activePinSlot: 0,
         battleParams: null,
@@ -8001,6 +8329,114 @@ module.exports = {
         btn.onclick = () => navigate(btn.dataset.nav);
       });
 
+      const MAP_NODE_POS = [
+        { x: 11, y: 63, sx: 75, sy: 214 },
+        { x: 30, y: 31, sx: 204, sy: 105 },
+        { x: 50, y: 60, sx: 340, sy: 204 },
+        { x: 69, y: 29, sx: 469, sy: 99 },
+        { x: 88, y: 46, sx: 598, sy: 156 }
+      ];
+
+      function getStageVisual(st) {
+        const spriteMap = {
+          1: { key: 'wolf', filter: '' },
+          2: { key: 'boss_bear', filter: 'hue-rotate(-14deg) saturate(0.9)' },
+          3: { key: 'fox', filter: 'hue-rotate(115deg) saturate(1.18)' },
+          4: { key: 'wolf', filter: 'hue-rotate(165deg) brightness(1.08)' },
+          5: { key: 'boss_bear', filter: '' },
+          6: { key: 'golem', filter: 'hue-rotate(150deg) brightness(1.18) saturate(1.1)' },
+          7: { key: 'fox', filter: 'hue-rotate(175deg) brightness(1.12)' },
+          8: { key: 'boss_bear', filter: 'hue-rotate(165deg) brightness(1.15)' },
+          9: { key: 'boss_frost', filter: 'brightness(1.05)' },
+          10: { key: 'boss_frost', filter: 'saturate(1.2) brightness(1.08)' },
+          11: { key: 'boss_bear', filter: 'hue-rotate(-25deg) saturate(1.35)' },
+          12: { key: 'fox', filter: 'hue-rotate(-32deg) saturate(1.35)' },
+          13: { key: 'boss_frost', filter: 'hue-rotate(140deg) saturate(1.35)' },
+          14: { key: 'boss_abyss', filter: 'brightness(0.96)' },
+          15: { key: 'boss_abyss', filter: 'saturate(1.22) brightness(1.08)' }
+        };
+        const vis = spriteMap[st.id] || { key: 'wolf', filter: '' };
+        let crestHtml = '';
+        if (st.isBossStage) {
+          crestHtml = '<span class="node-crest boss-crest" title="章节妖王">王</span>';
+        } else if (st.trialCaptain && window.__EMBEDDED_UI__['cap_' + st.trialCaptain.id]) {
+          crestHtml = `<span class="node-crest" title="护法试炼"><img src="${window.__EMBEDDED_UI__['cap_' + st.trialCaptain.id]}" /></span>`;
+        } else if (st.timeLimit) {
+          crestHtml = `<span class="node-crest" title="限时斩首">⏳</span>`;
+        } else if (st.hazard) {
+          const hIconMap = { wind: '🌀', quake: '⛰', low_gravity: '🌫', frozen_cups: '❄', vortex: '◉' };
+          crestHtml = `<span class="node-crest" title="${st.hazard.label || '天象'}">${hIconMap[st.hazard.type] || '✦'}</span>`;
+        }
+        return {
+          spriteUrl: window.__EMBEDDED_SPRITES__[vis.key] || window.__EMBEDDED_SPRITES__.wolf,
+          filter: vis.filter,
+          crestHtml
+        };
+      }
+
+      function buildChapterMapSvg(chId, stages, maxUnlocked) {
+        const palettes = {
+          1: {
+            orb: '#dff8f0', orbGlow: 'rgba(154,230,212,0.28)',
+            m1: '#153b42', m2: '#102f36', m3: '#0a2026',
+            mist: 'rgba(170,232,222,0.16)', veinGlow: 'rgba(142,228,213,0.45)', veinLine: '#f2dc9b', veinDim: 'rgba(154,218,210,0.24)'
+          },
+          2: {
+            orb: '#d6f0ff', orbGlow: 'rgba(126,204,255,0.32)',
+            m1: '#183c59', m2: '#122f47', m3: '#0a1c2e',
+            mist: 'rgba(164,220,255,0.18)', veinGlow: 'rgba(130,214,255,0.48)', veinLine: '#e8f6ff', veinDim: 'rgba(146,198,236,0.24)'
+          },
+          3: {
+            orb: '#f59c7c', orbGlow: 'rgba(226,96,76,0.34)',
+            m1: '#3b1d2b', m2: '#291420', m3: '#160d18',
+            mist: 'rgba(234,126,98,0.14)', veinGlow: 'rgba(238,132,96,0.48)', veinLine: '#f6d58e', veinDim: 'rgba(218,142,134,0.24)'
+          }
+        };
+        const pal = palettes[chId] || palettes[1];
+        const segPaths = [];
+        for (let i = 0; i < Math.min(stages.length, MAP_NODE_POS.length) - 1; i++) {
+          const a = MAP_NODE_POS[i];
+          const b = MAP_NODE_POS[i + 1];
+          const mx = (a.sx + b.sx) / 2;
+          const d = `M ${a.sx} ${a.sy} C ${mx} ${a.sy}, ${mx} ${b.sy}, ${b.sx} ${b.sy}`;
+          const lit = stages[i + 1].id <= maxUnlocked;
+          if (lit) {
+            segPaths.push(`<path d="${d}" fill="none" stroke="${pal.veinGlow}" stroke-width="6" stroke-linecap="round" />`);
+            segPaths.push(`<path d="${d}" fill="none" stroke="${pal.veinLine}" stroke-width="2" stroke-linecap="round" class="vein-lit" />`);
+          } else {
+            segPaths.push(`<path d="${d}" fill="none" stroke="${pal.veinDim}" stroke-width="2" stroke-dasharray="5 7" stroke-linecap="round" />`);
+          }
+        }
+        return `
+          <svg class="realm-svg" viewBox="0 0 680 340" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <radialGradient id="orbGrad-${chId}" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="${pal.orb}" stop-opacity="0.88" />
+                <stop offset="42%" stop-color="${pal.orbGlow}" />
+                <stop offset="100%" stop-color="${pal.orbGlow}" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="mistGrad-${chId}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${pal.mist}" stop-opacity="0" />
+                <stop offset="55%" stop-color="${pal.mist}" stop-opacity="1" />
+                <stop offset="100%" stop-color="${pal.mist}" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <!-- 仙月 / 寒轮 / 魔日 -->
+            <circle cx="576" cy="54" r="56" fill="url(#orbGrad-${chId})" />
+            <circle cx="576" cy="54" r="18" fill="${pal.orb}" fill-opacity="0.42" />
+            <!-- 远山层峦 -->
+            <path d="M0 198 Q78 130 156 172 T318 144 T486 164 T680 120 L680 340 L0 340 Z" fill="${pal.m1}" fill-opacity="0.62" />
+            <path d="M0 242 Q96 184 198 220 T390 194 T564 214 T680 182 L680 340 L0 340 Z" fill="${pal.m2}" fill-opacity="0.78" />
+            <path d="M0 286 Q130 248 258 274 T502 252 T680 268 L680 340 L0 340 Z" fill="${pal.m3}" fill-opacity="0.92" />
+            <!-- 缥缈仙雾云带 -->
+            <ellipse cx="170" cy="248" rx="190" ry="26" fill="url(#mistGrad-${chId})" />
+            <ellipse cx="520" cy="222" rx="210" ry="28" fill="url(#mistGrad-${chId})" />
+            <!-- 登仙灵脉路径 -->
+            ${segPaths.join('')}
+          </svg>
+        `;
+      }
+
       function renderHome() {
         const p = storage.getProfile();
         const realm = storage.getRealmInfo(p);
@@ -8010,14 +8446,28 @@ module.exports = {
         const dailyRec = storage.getDailyRecord(p, today);
         const signedToday = p.lastSignInDate === today;
         const cap = CAPTAINS[p.selectedCaptain] || CAPTAINS.xuanyue;
-        const chapterInfo = CHAPTERS.find((c) => c.id === appState.chapterId) || CHAPTERS[0];
         const stages = LEVELS.filter((l) => l.chapter === appState.chapterId);
+        const maxUnlocked = p.maxUnlockedStage || 1;
         const clearedPuzzles = p.clearedPuzzles || {};
         const puzzleClearedCount = PUZZLE_STAGES.filter((pz) => clearedPuzzles[String(pz.id)]).length;
 
+        // 默认聚焦当前章节内最新已解锁的关卡（若未手动选中或不在当前章）
+        let selectedStage = stages.find((st) => st.id === appState.selectedStageId);
+        if (!selectedStage) {
+          const unlockedInCh = stages.filter((st) => st.id <= maxUnlocked);
+          selectedStage = unlockedInCh.length ? unlockedInCh[unlockedInCh.length - 1] : stages[0];
+          appState.selectedStageId = selectedStage.id;
+        }
+        const selUnlocked = selectedStage.id <= maxUnlocked;
+        const selStars = (p.stageStars && p.stageStars[String(selectedStage.id)]) || 0;
+        const selVis = getStageVisual(selectedStage);
+        // 当前章节内“前沿可推进关”索引（显示旋转八卦金轮）
+        const frontierStage = stages.find((st) => st.id === maxUnlocked) ||
+          stages.filter((st) => st.id <= maxUnlocked).slice(-1)[0];
+
         viewEl.innerHTML = `
           <div class="land-split">
-            <!-- 左栏：护法境界 + 仙门奇遇三大玩法 -->
+            <!-- 左栏：护法境界 + 仙门奇遇三大历练（图腾精简化） -->
             <div class="col">
               <div class="g-panel-gold col">
                 <div class="row-between">
@@ -8025,7 +8475,7 @@ module.exports = {
                     <img src="${window.__EMBEDDED_UI__['cap_' + cap.id]}" class="cap-thumb" />
                     <div>
                       <div class="row"><span class="t-md t-bold serif">${p.daoName}</span><span class="res-chip c-jade" style="padding:2px 8px;font-size:10px">${realm.name}</span></div>
-                      <div class="t-xs c-muted">出战护法：${cap.name} · 已破 ${cleared}/15 关</div>
+                      <div class="t-xs c-muted">${cap.name} · 破关 ${cleared}/15</div>
                     </div>
                   </div>
                   <button id="btn-signin" class="g-btn ${signedToday ? 'g-btn-off' : 'g-btn-gold'}" style="padding:6px 12px;font-size:11px">
@@ -8035,37 +8485,42 @@ module.exports = {
               </div>
 
               <div class="g-panel col" style="gap:8px">
-                <div class="t-xs c-gold serif t-bold">✦ 仙门三大历练 ✦</div>
+                <div class="t-xs c-gold serif t-bold">✦ 仙门秘境 ✦</div>
                 <div class="row-between stage-card">
-                  <div>
-                    <div class="t-sm t-bold serif c-gold">⛩️ 无尽镇妖塔</div>
-                    <div class="t-xs c-muted">每层顿悟爬塔 · 最高第 ${p.towerBestFloor || 0} 层</div>
+                  <div class="row" style="min-width:0">
+                    <div class="trial-emblem gold">🏯</div>
+                    <div style="min-width:0">
+                      <div class="t-sm t-bold serif c-gold">无尽镇妖塔</div>
+                      <div class="t-xs c-muted">最高 第 ${p.towerBestFloor || 0} 层</div>
+                    </div>
                   </div>
                   <button id="btn-tower" class="g-btn g-btn-gold" style="padding:6px 14px;font-size:12px">登塔</button>
                 </div>
                 <div class="row-between stage-card">
-                  <div>
-                    <div class="t-sm t-bold serif c-jade">🧩 残局破阵</div>
-                    <div class="t-xs c-muted">5大绝境解谜 · 已破 ${puzzleClearedCount}/5 局</div>
+                  <div class="row" style="min-width:0">
+                    <div class="trial-emblem">☯</div>
+                    <div style="min-width:0">
+                      <div class="t-sm t-bold serif c-jade">残局破阵</div>
+                      <div class="t-xs c-muted">已破 ${puzzleClearedCount} / 5 局</div>
+                    </div>
                   </div>
                   <button id="btn-puzzles" class="g-btn g-btn-jade" style="padding:6px 14px;font-size:12px">破阵</button>
                 </div>
                 <div class="row-between stage-card">
-                  <div>
-                    <div class="t-sm t-bold serif" style="color:#fde68a">⚡ 每日天劫 · ${daily.title}</div>
-                    <div class="t-xs c-muted">${dailyRec.bestScore > 0 ? ('今日最高 ' + dailyRec.bestScore + ' 分') : '全服同卦公平排位'}</div>
+                  <div class="row" style="min-width:0">
+                    <div class="trial-emblem red">⚡</div>
+                    <div style="min-width:0">
+                      <div class="t-sm t-bold serif" style="color:#f2dc9b">每日天劫</div>
+                      <div class="t-xs c-muted">${dailyRec.bestScore > 0 ? ('最佳 ' + dailyRec.bestScore + ' 分') : daily.title}</div>
+                    </div>
                   </div>
                   <button id="btn-daily-entry" class="g-btn g-btn-red" style="padding:6px 14px;font-size:12px">渡劫</button>
                 </div>
               </div>
             </div>
 
-            <!-- 右栏：主线三章十五关横版卷轴 -->
-            <div class="g-panel col">
-              <div class="row-between">
-                <div class="t-md t-bold serif c-gold">✦ 宗门主线 · 十五妖关</div>
-                <div class="t-xs c-muted">${chapterInfo.bossMechanicDesc}</div>
-              </div>
+            <!-- 右栏：山河问道 · 仙途云图（可视化形态关卡） -->
+            <div class="g-panel col" style="gap:9px">
               <div class="tab-strip">
                 ${CHAPTERS.map((c) => `
                   <button data-ch="${c.id}" class="ch-btn tab-pill ${c.id === appState.chapterId ? 'active' : ''}">
@@ -8074,28 +8529,71 @@ module.exports = {
                 `).join('')}
               </div>
 
-              <div class="cards-2col">
-                ${stages.map((st) => {
-                  const unlocked = st.id <= (p.maxUnlockedStage || 1);
+              <div class="realm-map ch-${appState.chapterId}">
+                ${buildChapterMapSvg(appState.chapterId, stages, maxUnlocked)}
+
+                ${stages.map((st, idx) => {
+                  const pos = MAP_NODE_POS[idx] || MAP_NODE_POS[0];
+                  const unlocked = st.id <= maxUnlocked;
                   const stars = (p.stageStars && p.stageStars[String(st.id)]) || 0;
+                  const isSel = st.id === selectedStage.id;
+                  const isFrontier = frontierStage && frontierStage.id === st.id && unlocked;
+                  const vis = getStageVisual(st);
                   return `
-                    <div class="stage-card row-between ${st.isBossStage ? 'boss' : ''} ${unlocked ? '' : 'locked'}">
-                      <div class="col" style="gap:2px;min-width:0">
-                        <div class="row" style="gap:5px">
-                          <span class="t-sm t-bold serif truncate">第${st.id}关 · ${st.name}</span>
-                        </div>
-                        <div class="row" style="gap:6px;flex-wrap:wrap">
-                          ${st.missionTag ? `<span class="t-xs c-jade" style="font-size:10px">[${st.missionTag}]</span>` : ''}
-                          <span class="t-xs c-muted">${st.rounds}波 · +${st.rewardStones}灵石</span>
-                        </div>
-                        <div class="t-xs" style="color:#fef08a">${'★'.repeat(stars)}<span style="opacity:.22">${'★'.repeat(3 - stars)}</span></div>
+                    <div
+                      data-stage="${st.id}"
+                      class="map-node ${st.isBossStage ? 'boss-node' : ''} ${unlocked ? '' : 'locked'} ${isSel ? 'selected' : ''}"
+                      style="left:${pos.x}%;top:${pos.y}%"
+                      title="第${st.id}关 · ${st.name}"
+                    >
+                      ${isSel ? '<div class="node-pointer">✦</div>' : ''}
+                      <div class="node-stage-wrap">
+                        ${isFrontier ? '<div class="node-bagua-ring"></div>' : ''}
+                        ${isSel ? '<div class="node-select-halo"></div>' : ''}
+                        <div class="node-pedestal"></div>
+                        <img
+                          src="${vis.spriteUrl}"
+                          class="node-sprite"
+                          style="${unlocked && vis.filter ? 'filter:' + vis.filter + ' drop-shadow(0 6px 10px rgba(2,10,14,0.82));' : ''}animation-delay:${(idx * 0.45).toFixed(2)}s"
+                        />
+                        ${unlocked ? vis.crestHtml : '<div class="node-lock-seal">🔒</div>'}
                       </div>
-                      <button data-stage="${st.id}" class="play-stage-btn g-btn ${unlocked ? (st.isBossStage ? 'g-btn-red' : 'g-btn-gold') : 'g-btn-off'}" style="padding:7px 14px;font-size:12px;flex-shrink:0">
-                        ${unlocked ? '出战' : '未解'}
-                      </button>
+                      <div class="node-foot">
+                        <span class="node-num-seal">${st.isBossStage ? ('王·' + st.id) : st.id}</span>
+                        <span class="node-stars">${'★'.repeat(stars)}<span class="dim">${'★'.repeat(3 - stars)}</span></span>
+                      </div>
                     </div>
                   `;
                 }).join('')}
+
+                <!-- 画卷底部超薄御剑令签条 -->
+                <div class="map-dock">
+                  <div class="row" style="min-width:0;gap:10px">
+                    <div class="dock-mini-avatar">
+                      <img src="${selVis.spriteUrl}" style="${selUnlocked ? '' : 'filter:brightness(0.28) saturate(0.2)'}" />
+                    </div>
+                    <div class="col" style="gap:3px;min-width:0">
+                      <div class="row" style="gap:6px">
+                        <span class="t-sm t-bold serif truncate" style="color:${selectedStage.isBossStage ? '#f2dc9b' : '#edf7f5'}">第${selectedStage.id}关 · ${selectedStage.name}</span>
+                        ${selStars > 0 ? `<span class="t-xs c-gold">${'★'.repeat(selStars)}</span>` : ''}
+                      </div>
+                      <div class="row" style="gap:5px;flex-wrap:wrap">
+                        ${selectedStage.missionTag ? `<span class="dock-chip">${selectedStage.missionTag}</span>` : ''}
+                        <span class="dock-chip gold">💎 ${selectedStage.rewardStones}</span>
+                        <span class="dock-chip">✦ ${selectedStage.rewardShards}</span>
+                        ${selectedStage.hazard ? `<span class="dock-chip">${selectedStage.hazard.label}</span>` : ''}
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    id="btn-dock-play"
+                    data-stage="${selectedStage.id}"
+                    class="g-btn ${selUnlocked ? (selectedStage.isBossStage ? 'g-btn-red' : 'g-btn-gold') : 'g-btn-off'}"
+                    style="padding:7px 16px;font-size:12px"
+                  >
+                    ${selUnlocked ? (selectedStage.isBossStage ? '镇魔出战' : '御剑出战') : '前置未破'}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -8115,18 +8613,38 @@ module.exports = {
         document.getElementById('btn-tower').onclick = () => navigate('battle', { mode: 'tower' });
         document.getElementById('btn-puzzles').onclick = () => showPuzzleListModal();
         viewEl.querySelectorAll('.ch-btn').forEach((b) => {
-          b.onclick = () => { appState.chapterId = Number(b.dataset.ch); renderHome(); };
-        });
-        viewEl.querySelectorAll('.play-stage-btn').forEach((b) => {
           b.onclick = () => {
-            const sid = Number(b.dataset.stage);
+            appState.chapterId = Number(b.dataset.ch);
+            appState.selectedStageId = null;
+            renderHome();
+          };
+        });
+        viewEl.querySelectorAll('.map-node').forEach((node) => {
+          node.onclick = () => {
+            const sid = Number(node.dataset.stage);
+            if (sid === appState.selectedStageId) {
+              if (sid <= maxUnlocked) {
+                navigate('battle', { mode: 'campaign', stageId: sid });
+              } else {
+                wx.showToast({ title: '请先攻克前置关卡' });
+              }
+              return;
+            }
+            appState.selectedStageId = sid;
+            renderHome();
+          };
+        });
+        const dockPlayBtn = document.getElementById('btn-dock-play');
+        if (dockPlayBtn) {
+          dockPlayBtn.onclick = () => {
+            const sid = Number(dockPlayBtn.dataset.stage);
             if (sid > (storage.getProfile().maxUnlockedStage || 1)) {
               wx.showToast({ title: '请先攻克前置关卡' });
               return;
             }
             navigate('battle', { mode: 'campaign', stageId: sid });
           };
-        });
+        }
       }
 
       function showPuzzleListModal() {

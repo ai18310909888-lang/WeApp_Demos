@@ -92,11 +92,8 @@
     </view>
   </block>
 
-  <!-- 主线历练列表 -->
+  <!-- 主线仙途云图（可视化形态关卡） -->
   <block wx:else>
-    <view class="section-head">
-      <text class="section-title">主线历练（已通关 {{clearedCount}}/15）</text>
-    </view>
     <view class="chapter-tabs">
       <view
         wx:for="{{chapters}}"
@@ -105,46 +102,68 @@
         data-id="{{item.id}}"
         bindtap="onSelectChapter"
       >
-        第{{item.id}}章
+        {{item.name}}
       </view>
     </view>
 
-    <view class="chapter-desc card">
-      <text class="chapter-name">{{currentChapterInfo.name}}</text>
-      <text class="chapter-sub text-muted">{{currentChapterInfo.subtitle}}</text>
-      <text class="chapter-boss-tip text-crimson">✦ {{currentChapterInfo.bossMechanicDesc}}</text>
-    </view>
+    <view class="realm-map ch-{{selectedChapter}}">
+      <view class="realm-orb"></view>
+      <view class="realm-mist realm-mist-a"></view>
+      <view class="realm-mist realm-mist-b"></view>
 
-    <view class="stage-list">
+      <!-- 5 座八卦莲台妖影节点 -->
       <view
         wx:for="{{stageList}}"
         wx:key="id"
-        class="stage-card card {{item.isBossStage ? 'boss-card' : ''}} {{!item.unlocked ? 'locked' : ''}}"
+        class="map-node {{item.isBossStage ? 'boss-node' : ''}} {{item.unlocked ? '' : 'locked'}} {{selectedStageId === item.id ? 'selected' : ''}}"
+        style="left: {{item.posLeft}}%; top: {{item.posTop}}%;"
         data-id="{{item.id}}"
         data-unlocked="{{item.unlocked}}"
-        bindtap="onStartStage"
+        bindtap="onSelectStageNode"
       >
-        <view class="stage-main">
-          <view class="stage-title-row">
-            <text class="stage-num">第 {{item.id}} 关</text>
-            <text class="stage-name">{{item.name}}</text>
-            <view class="tag {{item.isBossStage ? 'tag-crimson' : 'tag-jade'}}" wx:if="{{item.missionTag}}">{{item.missionTag}}</view>
-          </view>
-          <view class="stage-meta">
-            <text class="text-muted">波次 {{item.waves.length}} · 奖励 {{item.rewardStones}} 灵石</text>
-            <text class="hazard-text" wx:if="{{item.hazardLabel}}">✦ {{item.hazardLabel}}</text>
+        <text class="node-pointer" wx:if="{{selectedStageId === item.id}}">✦</text>
+        <view class="node-stage-wrap">
+          <view class="node-bagua-ring" wx:if="{{item.isFrontier}}"></view>
+          <view class="node-pedestal"></view>
+          <image class="node-sprite" src="{{item.spritePath}}" mode="aspectFit" />
+          <view class="node-lock-seal" wx:if="{{!item.unlocked}}">🔒</view>
+          <view class="node-crest {{item.isBossStage ? 'boss-crest' : ''}}" wx:elif="{{item.crestAvatar || item.crestText}}">
+            <image wx:if="{{item.crestAvatar}}" class="node-crest-img" src="{{item.crestAvatar}}" mode="aspectFill" />
+            <text wx:else>{{item.crestText}}</text>
           </view>
         </view>
-
-        <view class="stage-action">
-          <view class="stars-row" wx:if="{{item.stars > 0}}">
+        <view class="node-foot">
+          <text class="node-num-seal">{{item.isBossStage ? ('王·' + item.id) : item.id}}</text>
+          <view class="stars-row">
             <text class="star {{item.stars >= 1 ? 'lit' : ''}}">★</text>
             <text class="star {{item.stars >= 2 ? 'lit' : ''}}">★</text>
             <text class="star {{item.stars >= 3 ? 'lit' : ''}}">★</text>
           </view>
-          <view class="play-chip {{item.unlocked ? '' : 'locked-chip'}}">
-            {{item.unlocked ? '挑战' : '未解锁'}}
+        </view>
+      </view>
+
+      <!-- 画卷底部御剑令签浮条 -->
+      <view class="map-dock" wx:if="{{selectedStage}}">
+        <view class="dock-left">
+          <view class="dock-avatar">
+            <image class="dock-avatar-img {{selectedStage.unlocked ? '' : 'dim-img'}}" src="{{selectedStage.spritePath}}" mode="aspectFit" />
           </view>
+          <view class="dock-info">
+            <text class="dock-title {{selectedStage.isBossStage ? 'text-gold' : ''}}">第{{selectedStage.id}}关 · {{selectedStage.name}}</text>
+            <view class="dock-chips">
+              <text class="dock-chip" wx:if="{{selectedStage.missionTag}}">{{selectedStage.missionTag}}</text>
+              <text class="dock-chip gold">💎 {{selectedStage.rewardStones}}</text>
+              <text class="dock-chip">✦ {{selectedStage.rewardShards}}</text>
+            </view>
+          </view>
+        </view>
+        <view
+          class="play-chip {{selectedStage.unlocked ? (selectedStage.isBossStage ? 'boss-play-chip' : '') : 'locked-chip'}}"
+          data-id="{{selectedStage.id}}"
+          data-unlocked="{{selectedStage.unlocked}}"
+          bindtap="onStartStage"
+        >
+          {{selectedStage.unlocked ? (selectedStage.isBossStage ? '镇魔出战' : '御剑出战') : '前置未破'}}
         </view>
       </view>
     </view>
